@@ -51,10 +51,10 @@ body {
   width: 44px;
   height: 44px;
   border-radius: 9999px;
-  background: #142442;
+  background: #15803d;
   color: #ffffff;
-  border: 1.5px solid #f7fcfa;
-  box-shadow: 0 4px 14px rgba(11, 21, 40, 0.28);
+  border: 1.5px solid #ffffff;
+  box-shadow: 0 4px 14px rgba(20, 83, 45, 0.3);
   font-family: 'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', sans-serif;
   font-weight: 600;
   font-size: 13px;

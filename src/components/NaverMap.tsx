@@ -23,22 +23,22 @@ interface NaverMapProps {
 
 type MapStatus = 'no-key' | 'loading' | 'ready' | 'error';
 
-/** 네이버 지도 마커 아이콘(HTML/SVG content 방식) — 진한 네이비 핀 */
-const PIN_NAVY = '#142442';
-const PIN_NAVY_SELECTED = '#0B1528';
+/** 네이버 지도 마커 아이콘(HTML/SVG content 방식) — 선명한 녹색 핀 */
+const PIN_GREEN = '#16A34A';
+const PIN_GREEN_SELECTED = '#14532D';
 
 function pinIcon(naver: NaverMaps, selected: boolean) {
   const width = selected ? 40 : 30;
   const height = selected ? 50 : 38;
-  const fill = selected ? PIN_NAVY_SELECTED : PIN_NAVY;
-  const stroke = selected ? '#DCF3E9' : '#FFFFFF';
+  const fill = selected ? PIN_GREEN_SELECTED : PIN_GREEN;
+  const stroke = '#FFFFFF';
   const inner = selected
-    ? '<circle cx="18" cy="17" r="5.4" fill="#DCF3E9" stroke="#9C7A3C" stroke-width="1.2"/>'
+    ? '<circle cx="18" cy="17" r="5.6" fill="#FFFFFF" stroke="#86EFAC" stroke-width="1.4"/>'
     : '<circle cx="18" cy="17" r="5.2" fill="#FFFFFF"/>';
-  const filter = selected ? ' style="filter: drop-shadow(0 3px 4px rgba(11,21,40,0.45));"' : '';
+  const filter = selected ? ' style="filter: drop-shadow(0 3px 5px rgba(20,83,45,0.5));"' : '';
   const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 36 46" fill="none"${filter}>` +
-    `<path d="M18 1.5C9.44 1.5 2.5 8.44 2.5 17c0 11.9 15.5 27 15.5 27s15.5-15.1 15.5-27C33.5 8.44 26.56 1.5 18 1.5Z" fill="${fill}" stroke="${stroke}" stroke-width="${selected ? 2.4 : 2}"/>` +
+    `<path d="M18 1.5C9.44 1.5 2.5 8.44 2.5 17c0 11.9 15.5 27 15.5 27s15.5-15.1 15.5-27C33.5 8.44 26.56 1.5 18 1.5Z" fill="${fill}" stroke="${stroke}" stroke-width="${selected ? 2.6 : 2}"/>` +
     `${inner}</svg>`;
   return {
     content: svg,
