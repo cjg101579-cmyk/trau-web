@@ -79,19 +79,19 @@ export interface NaverMapRuntimeConfig {
   siteUrl: string;
 }
 
-/** 검색 화면 카테고리 칩 필터 — 'all' 은 활성 카테고리 전체 */
+/** 검색 화면 카테고리 필터 — 'all' 은 활성 카테고리 전체 */
 export type CategoryFilter = 'all' | CategoryId;
 
-/** 검색창 아래 카테고리 칩(전체 · 맞춤정장,예복 · 한복 …) 메타 */
+/** 검색창 앞쪽 카테고리 선택 드롭다운(전체 · 맞춤정장,예복 · 한복 …) 메타 */
 export interface CategoryChipMeta {
   id: CategoryFilter;
   label: string;
-  /** 칩 앞 동그란 점 색 ('전체'는 null) */
+  /** 드롭다운 앞 동그란 점 색 (전체 = #3D1C02) */
   dotColor: string | null;
-  /** 'dot' = 작은 동그란 점 ('전체'는 null) */
+  /** 'dot' = 작은 동그란 점 */
   mark: 'dot' | null;
   /** 선택됐을 때 배경색 */
   activeBg: string;
-  /** 이 칩을 고르고 검색할 때 검색창 placeholder */
+  /** 이 카테고리를 고르고 검색할 때 검색창 placeholder */
   placeholder: string;
 }

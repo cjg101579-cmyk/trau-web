@@ -8,13 +8,13 @@ import type { CategoryChipMeta, CategoryFilter, Vendor } from '@/lib/types';
 export const dynamic = 'force-dynamic';
 
 export default function HomePage() {
-  // 검색창 아래 카테고리 칩: 전체 · 맞춤정장,예복 · 한복 · 웨딩촬영스튜디오 (활성 카테고리를 켜면 자동으로 늘어납니다)
+  // 검색창 앞쪽 카테고리 선택 옵션: 전체 · 맞춤정장,예복 · 한복 · 웨딩촬영스튜디오 (활성 카테고리를 켜면 자동으로 늘어납니다)
   const chips: CategoryChipMeta[] = [
     {
       id: 'all',
       label: ALL_CHIP_CONFIG.label,
-      dotColor: null,
-      mark: null,
+      dotColor: ALL_CHIP_CONFIG.dot,
+      mark: 'dot',
       activeBg: ALL_CHIP_CONFIG.activeBg,
       placeholder: ALL_CHIP_CONFIG.searchPlaceholder,
     },

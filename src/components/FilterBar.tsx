@@ -1,6 +1,9 @@
 'use client';
 
-import { IconClose, IconNavigation, IconSearch } from './icons';
+import { useRef } from 'react';
+import type { CategoryChipMeta, CategoryFilter } from '@/lib/types';
+import CategorySelect from './CategorySelect';
+import { IconClose, IconNavigation } from './icons';
 
 export type GeoStatus = 'idle' | 'locating' | 'ready' | 'error';
 
@@ -11,13 +14,20 @@ interface FilterBarProps {
   geoStatus: GeoStatus;
   geoMessage: string;
   onNearbyClick: () => void;
-  /** 선택한 카테고리 칩에 맞춰 바뀌는 검색창 안내 문구 */
+  /** 검색창 앞쪽 드롭다운 옵션 (전체 · 맞춤정장,예복 · 한복 · 웨딩촬영스튜디오) */
+  categories: CategoryChipMeta[];
+  category: CategoryFilter;
+  onCategoryChange: (id: CategoryFilter) => void;
+  /** 선택한 카테고리에 맞춰 바뀌는 검색창 안내 문구 */
   placeholder?: string;
   /** 'hero' = 첫 화면 정중앙용으로 살짝 크게 */
   size?: 'default' | 'hero';
 }
 
-/** 첫 화면 검색 영역 — 매장·지역 검색창과 '내 위치 기준' 버튼만 둡니다. */
+/**
+ * 첫 화면 검색 영역 — [카테고리 선택 ▾ | 매장·지역 검색] 알약 하나와 '내 위치 기준' 버튼.
+ * 모바일에서는 알약이 한 줄 100% 폭을 쓰고 '내 위치 기준' 버튼이 그 아래에 놓입니다.
+ */
 export default function FilterBar({
   query,
   onQueryChange,
@@ -25,52 +35,72 @@ export default function FilterBar({
   geoStatus,
   geoMessage,
   onNearbyClick,
+  categories,
+  category,
+  onCategoryChange,
   placeholder = '지역·매장명 검색 (예: 강남, 종로)',
   size = 'default',
 }: FilterBarProps) {
+  const inputRef = useRef<HTMLInputElement | null>(null);
   const locating = geoStatus === 'locating';
   const hero = size === 'hero';
 
-  const searchIconClass = hero ? 'left-5 h-5 w-5' : 'left-4 h-[18px] w-[18px]';
-  const inputClass = hero ? 'h-14 pl-12 pr-12 text-[15px]' : 'h-12 pl-11 pr-10 text-[14px]';
-  const clearBtnClass = hero ? 'right-3 h-9 w-9' : 'right-2.5 h-8 w-8';
+  const pillClass = hero ? 'h-14' : 'h-12';
+  // iOS Safari 는 입력창 글자가 16px 미만이면 포커스 시 화면을 자동 확대하므로,
+  // 모바일에서는 16px 로 두고 데스크톱(sm 이상)에서만 살짝 작게 합니다.
+  const inputClass = hero ? 'text-[16px] sm:text-[15px]' : 'text-[16px] sm:text-[14px]';
+  const clearBtnClass = hero ? 'right-1.5 h-9 w-9' : 'right-1.5 h-8 w-8';
   const clearIconClass = hero ? 'h-[18px] w-[18px]' : 'h-4 w-4';
-  const nearbyBtnClass = hero ? 'h-14 gap-2 px-4 text-[14px] sm:px-5' : 'h-12 gap-1.5 px-3.5 text-[13px] sm:px-4 sm:text-[13.5px]';
+  const nearbyBtnClass = hero ? 'h-11 gap-2 px-4 text-[14px] sm:h-14 sm:px-5' : 'h-11 gap-1.5 px-3.5 text-[13px] sm:h-12 sm:px-4 sm:text-[13.5px]';
   const nearbyIconClass = hero ? 'h-[18px] w-[18px]' : 'h-4 w-4';
 
   return (
     <section aria-label="매장·지역 검색">
-      <div className="flex items-center gap-2">
-        <label className="relative min-w-0 flex-1">
-          <span className="sr-only">매장·지역 검색</span>
-          <IconSearch className={`pointer-events-none absolute top-1/2 -translate-y-1/2 text-ink/40 ${searchIconClass}`} />
-          <input
-            value={query}
-            onChange={(event) => onQueryChange(event.target.value)}
-            type="search"
-            inputMode="search"
-            enterKeyHint="search"
-            autoComplete="off"
-            placeholder={placeholder}
-            className={`${inputClass} w-full rounded-full border border-line bg-white text-ink shadow-card outline-none transition placeholder:text-ink/35 focus:border-brass/60 focus:ring-2 focus:ring-brass/15 [&::-webkit-search-cancel-button]:hidden`}
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+        <div
+          className={`flex w-full min-w-0 items-center rounded-full border border-line bg-white shadow-card transition focus-within:border-brass/60 focus-within:ring-2 focus-within:ring-brass/15 sm:w-auto sm:flex-1 ${pillClass}`}
+        >
+          <CategorySelect
+            options={categories}
+            value={category}
+            onChange={onCategoryChange}
+            onAfterSelect={() => inputRef.current?.focus({ preventScroll: true })}
+            size={size}
           />
-          {query && (
-            <button
-              type="button"
-              onClick={() => onQueryChange('')}
-              aria-label="검색어 지우기"
-              className={`absolute top-1/2 grid -translate-y-1/2 place-items-center rounded-full text-ink/40 transition hover:bg-ink/5 hover:text-ink ${clearBtnClass}`}
-            >
-              <IconClose className={clearIconClass} />
-            </button>
-          )}
-        </label>
+          <span aria-hidden="true" className="h-5 w-px shrink-0 bg-line-strong" />
+          <div className="relative h-full min-w-0 flex-1">
+            <input
+              ref={inputRef}
+              value={query}
+              onChange={(event) => onQueryChange(event.target.value)}
+              type="search"
+              inputMode="search"
+              enterKeyHint="search"
+              autoComplete="off"
+              aria-label="매장·지역 검색"
+              placeholder={placeholder}
+              className={`h-full w-full rounded-r-full bg-transparent pl-3 text-ink outline-none transition placeholder:text-ink/35 sm:pl-4 [&::-webkit-search-cancel-button]:hidden ${
+                query ? 'pr-10' : 'pr-3 sm:pr-4'
+              } ${inputClass}`}
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => onQueryChange('')}
+                aria-label="검색어 지우기"
+                className={`absolute top-1/2 grid -translate-y-1/2 place-items-center rounded-full text-ink/40 transition hover:bg-ink/5 hover:text-ink ${clearBtnClass}`}
+              >
+                <IconClose className={clearIconClass} />
+              </button>
+            )}
+          </div>
+        </div>
 
         <button
           type="button"
           onClick={onNearbyClick}
           aria-pressed={nearbyOn}
-          className={`inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-full border font-medium shadow-card transition active:scale-[0.98] ${nearbyBtnClass} ${
+          className={`inline-flex w-full shrink-0 items-center justify-center whitespace-nowrap rounded-full border font-medium shadow-card transition active:scale-[0.98] sm:w-auto ${nearbyBtnClass} ${
             nearbyOn
               ? 'border-brass-ink bg-brass-ink text-ivory'
               : 'border-line-strong bg-white text-ink/75 hover:border-brass/50 hover:text-ink'

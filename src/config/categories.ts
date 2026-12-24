@@ -66,7 +66,7 @@ export const CATEGORIES: CategoryConfig[] = [
       activeBg: '#15803D',
       mark: 'dot',
     },
-    searchPlaceholder: '강남, 종로 등 맞춤정장 지역·매장명 검색',
+    searchPlaceholder: '맞춤정장 지역·매장 검색',
     keywords: ['맞춤정장', '예복', '정장', '수트', '턱시도', '맞춤예복'],
   },
   {
@@ -88,7 +88,7 @@ export const CATEGORIES: CategoryConfig[] = [
       activeBg: '#9F1239',
       mark: 'dot',
     },
-    searchPlaceholder: '종로, 강남 등 한복 지역·매장명 검색',
+    searchPlaceholder: '한복 지역·매장 검색',
     keywords: ['한복', '맞춤한복', '혼주한복', '한복대여', '우리옷'],
   },
   {
@@ -110,7 +110,7 @@ export const CATEGORIES: CategoryConfig[] = [
       activeBg: '#1D4ED8',
       mark: 'dot',
     },
-    searchPlaceholder: '강남, 제주 등 웨딩촬영스튜디오 지역·매장명 검색',
+    searchPlaceholder: '웨딩촬영스튜디오 검색',
     keywords: ['웨딩촬영스튜디오', '웨딩스튜디오', '웨딩촬영', '스튜디오', '리허설촬영', '촬영'],
   },
   {
@@ -150,10 +150,12 @@ export const ENABLED_CATEGORIES: CategoryConfig[] = CATEGORIES.filter((c) => c.e
 
 export const DEFAULT_CATEGORY_ID: CategoryId = (ENABLED_CATEGORIES[0]?.id ?? 'suit') as CategoryId;
 
-/** '전체' 칩(모든 활성 카테고리를 함께 보기)의 표시 설정 */
+/** '전체' 옵션(모든 활성 카테고리를 함께 보기)의 표시 설정 */
 export const ALL_CHIP_CONFIG = {
   id: 'all',
   label: '전체',
+  /** 카테고리 선택 드롭다운 앞 동그란 점 색 (다크 에스프레소) */
+  dot: '#3D1C02',
   activeBg: '#3D1C02',
   cluster: '#3D1C02',
   searchPlaceholder: '지역·매장명 검색 (예: 강남, 종로)',

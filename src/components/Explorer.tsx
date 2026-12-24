@@ -13,7 +13,6 @@ import type {
   UserPosition,
   Vendor,
 } from '@/lib/types';
-import CategoryChips from './CategoryChips';
 import EmptyState from './EmptyState';
 import FilterBar, { type GeoStatus } from './FilterBar';
 import Footer from './Footer';
@@ -431,6 +430,7 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
               />
             </div>
           )}
+          {/* 카테고리 선택(전체 · 맞춤정장,예복 · 한복 · 웨딩촬영스튜디오)은 검색창 알약 왼쪽 앞쪽 드롭다운에서 고릅니다 */}
           <FilterBar
             query={query}
             onQueryChange={handleQueryChange}
@@ -438,11 +438,12 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
             geoStatus={geoStatus}
             geoMessage={geoMessage}
             onNearbyClick={handleNearbyClick}
+            categories={categories}
+            category={category}
+            onCategoryChange={handleCategoryChange}
             placeholder={searchPlaceholder}
             size={isLanding ? 'hero' : 'default'}
           />
-          {/* 카테고리 칩 — 첫 화면·결과 화면 모두 검색창 바로 아래 중앙에 유지 */}
-          <CategoryChips chips={categories} active={category} onChange={handleCategoryChange} />
         </div>
 
         {/* 결과 화면(탭·목록/상세·지도) — 첫 화면 전에는 렌더하지 않고, 한 번 열린 뒤에는 마운트를 유지해 지도 타일을 다시 받지 않습니다 */}
