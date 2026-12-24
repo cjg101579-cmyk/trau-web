@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import AuthButton from './AuthButton';
 import { IconHeart, IconHeartFilled, IconMap } from './icons';
 
 interface SiteHeaderProps {
@@ -18,7 +19,7 @@ export default function SiteHeader({ favCount, favActive = false, onFavClick, on
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-ivory/90 backdrop-blur-md">
-      <div className="mx-auto flex h-16 w-full max-w-[1520px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-16 w-full max-w-[1520px] items-center justify-between gap-2 px-3 sm:gap-3 sm:px-6 lg:px-8">
         <Link
           href="/"
           onClick={
@@ -29,7 +30,7 @@ export default function SiteHeader({ favCount, favActive = false, onFavClick, on
                 }
               : undefined
           }
-          className="group flex min-w-0 items-center gap-2.5"
+          className="group flex min-w-0 items-center gap-2 sm:gap-2.5"
           aria-label="All That Planner · 올댓플래너 홈으로"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -41,22 +42,22 @@ export default function SiteHeader({ favCount, favActive = false, onFavClick, on
             className="h-10 w-10 shrink-0 sm:h-11 sm:w-11"
           />
           <span className="flex min-w-0 items-baseline gap-1.5">
-            <span className="whitespace-nowrap font-serif text-[20px] font-bold leading-none tracking-tight text-ink sm:text-[22px]">
+            <span className="whitespace-nowrap font-serif text-[18px] font-bold leading-none tracking-tight text-ink sm:text-[22px]">
               All That Planner
             </span>
-            <span className="hidden whitespace-nowrap text-[11px] font-medium text-ink/50 lg:inline">올댓플래너</span>
+            <span className="hidden whitespace-nowrap text-[11px] font-medium text-ink/50 lg:inline">올 댓 플래너</span>
           </span>
           <span className="mx-1 hidden h-4 w-px bg-line-strong md:block" aria-hidden="true" />
           <span className="hidden min-w-0 truncate text-[13.5px] font-medium text-ink/85 md:block">{SITE_TAGLINE}</span>
         </Link>
 
-        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
           {showFavToggle ? (
             <button
               type="button"
               onClick={onFavClick}
               aria-pressed={favActive}
-              className={`inline-flex h-10 items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-medium transition ${
+              className={`inline-flex h-9 items-center gap-1 rounded-full border px-2.5 text-[12.5px] font-medium transition sm:h-10 sm:gap-1.5 sm:px-3.5 sm:text-[13px] ${
                 favActive
                   ? 'border-brass bg-brass-wash text-brass-ink'
                   : 'border-line-strong bg-white/80 text-ink/75 hover:border-brass/50 hover:text-ink'
@@ -69,18 +70,20 @@ export default function SiteHeader({ favCount, favActive = false, onFavClick, on
           ) : (
             <Link
               href="/?view=map"
-              className="inline-flex h-10 items-center gap-1.5 rounded-full border border-line-strong bg-white/80 px-3.5 text-[13px] font-medium text-ink/75 transition hover:border-brass/50 hover:text-ink"
+              aria-label="지도 보기"
+              className="inline-flex h-9 items-center gap-1 rounded-full border border-line-strong bg-white/80 px-2.5 text-[12.5px] font-medium text-ink/75 transition hover:border-brass/50 hover:text-ink sm:h-10 sm:gap-1.5 sm:px-3.5 sm:text-[13px]"
             >
               <IconMap className="h-4 w-4" />
-              지도 보기
+              <span className="hidden sm:inline">지도 보기</span>
             </Link>
           )}
           <Link
             href="/contact"
-            className="inline-flex h-10 items-center rounded-full px-3 text-[13px] font-medium text-ink/65 transition hover:bg-ink/5 hover:text-ink"
+            className="inline-flex h-9 items-center whitespace-nowrap rounded-full px-2 text-[12.5px] font-medium text-ink/65 transition hover:bg-ink/5 hover:text-ink sm:h-10 sm:px-3 sm:text-[13px]"
           >
-            문의
+            Contact
           </Link>
+          <AuthButton />
         </div>
       </div>
     </header>

@@ -12,6 +12,26 @@ const DEFAULT_CONTACT_EMAIL = 'cjg101579@gmail.com';
  */
 export const WEB3FORMS_KEY = process.env.NEXT_PUBLIC_WEB3FORMS_KEY?.trim() || 'd0d84ffa-3cf5-47fc-bdda-d4418d6e480c';
 
+/**
+ * Supabase 프로젝트 주소 (클라이언트 공개 안전값).
+ * NEXT_PUBLIC_SUPABASE_URL 이 있으면 우선 사용하고, 없으면 기본 프로젝트 주소를 씁니다.
+ */
+const DEFAULT_SUPABASE_URL = 'https://pymbgmaybznenkqyhuvv.supabase.co';
+
+/**
+ * Supabase Publishable Key (구 anon key — 클라이언트 공개 안전값).
+ * NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY → NEXT_PUBLIC_SUPABASE_ANON_KEY → 기본값 순으로 사용합니다.
+ * (Next.js 는 NEXT_PUBLIC_* 를 빌드 시 직접 치환하므로 각각 정적으로 읽습니다)
+ */
+const DEFAULT_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_pv9HwqhvXhELq31uvN9bsA_N3oBSEr3';
+
+export const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() || DEFAULT_SUPABASE_URL;
+
+export const SUPABASE_PUBLISHABLE_KEY =
+  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim() ||
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim() ||
+  DEFAULT_SUPABASE_PUBLISHABLE_KEY;
+
 function firstEnv(...names: string[]): string {
   for (const name of names) {
     const value = process.env[name];
