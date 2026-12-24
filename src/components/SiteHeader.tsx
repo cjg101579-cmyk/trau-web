@@ -8,15 +8,29 @@ interface SiteHeaderProps {
   favCount?: number;
   favActive?: boolean;
   onFavClick?: () => void;
+  /** 로고 클릭 시 첫 화면으로 되돌리는 처리 (메인 화면에서만 전달) */
+  onHome?: () => void;
 }
 
-export default function SiteHeader({ activeLabel = '맞춤정장 지도', favCount, favActive = false, onFavClick }: SiteHeaderProps) {
+export default function SiteHeader({ activeLabel = '맞춤정장 지도', favCount, favActive = false, onFavClick, onHome }: SiteHeaderProps) {
   const showFavToggle = typeof onFavClick === 'function' && typeof favCount === 'number';
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-ivory/90 backdrop-blur-md">
       <div className="mx-auto flex h-16 w-full max-w-[1520px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-        <Link href="/" className="group flex min-w-0 items-center gap-2.5" aria-label="Trau · 트라우 홈으로">
+        <Link
+          href="/"
+          onClick={
+            onHome
+              ? (event) => {
+                  event.preventDefault();
+                  onHome();
+                }
+              : undefined
+          }
+          className="group flex min-w-0 items-center gap-2.5"
+          aria-label="Trau · 트라우 홈으로"
+        >
           <BrandMark className="h-9 w-9 shrink-0" />
           <span className="flex min-w-0 items-baseline gap-2">
             <span className="font-display text-[24px] font-semibold leading-none tracking-tight text-ink">Trau</span>

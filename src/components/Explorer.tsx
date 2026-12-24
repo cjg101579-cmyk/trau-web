@@ -126,10 +126,39 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
 
   const hasActiveFilters = normalizedQuery !== '' || favOnly;
 
+  /**
+   * 첫 화면(랜딩) = 검색어 없음 AND 내 위치 기준 미활성 AND 찜만 보기 미활성 AND 선택된 매장 없음.
+   * 검색어 입력·내 위치 기준·찜한 매장·공유 링크(?v=) 중 하나라도 걸리면 결과 화면(목록 + 지도)으로 전환합니다.
+   */
+  const isLanding = normalizedQuery === '' && !favOnly && !nearby && selectedId === null;
+
   const resetFilters = useCallback(() => {
     setQuery('');
     setFavOnly(false);
+    setNearby(false);
+    setSelectedId(null);
   }, []);
+
+  /** 로고 클릭 → 깔끔한 첫 화면으로 */
+  const goHome = useCallback(() => {
+    setQuery('');
+    setFavOnly(false);
+    setNearby(false);
+    setSelectedId(null);
+    setMobileView('list');
+    setGeoStatus('idle');
+    setGeoMessage('');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  /** 검색창을 직접 비워 첫 화면으로 돌아가는 경우를 처리 */
+  const handleQueryChange = useCallback(
+    (value: string) => {
+      setQuery(value);
+      if (value.trim() === '' && !favOnly && !nearby) setSelectedId(null);
+    },
+    [favOnly, nearby],
+  );
 
   const toggleFav = useCallback(
     (vendorId: string) => {
@@ -146,16 +175,15 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
   );
 
   const toggleFavOnly = useCallback(() => {
-    if (favorites.size === 0) {
-      notify('아직 찜한 매장이 없어요. 매장의 하트를 눌러 담아 보세요.');
-      return;
-    }
-    setFavOnly((value) => !value);
-  }, [favorites.size, notify]);
+    const next = !favOnly;
+    setFavOnly(next);
+    if (!next && normalizedQuery === '' && !nearby) setSelectedId(null);
+  }, [favOnly, normalizedQuery, nearby]);
 
   const handleNearbyClick = useCallback(() => {
     if (nearby) {
       setNearby(false);
+      if (normalizedQuery === '' && !favOnly) setSelectedId(null);
       return;
     }
     if (typeof navigator === 'undefined' || !('geolocation' in navigator)) {
@@ -189,7 +217,7 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
       },
       { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 },
     );
-  }, [nearby]);
+  }, [nearby, normalizedQuery, favOnly]);
 
   const handleCategoryChange = useCallback((nextCategory: string) => {
     setCategory(nextCategory as CategoryId);
@@ -217,14 +245,32 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
         favCount={favorites.size}
         favActive={favOnly}
         onFavClick={toggleFavOnly}
+        onHome={goHome}
       />
 
+      {isLanding ? (
+        /* 첫 화면(랜딩): 정중앙에 매장·지역 검색창 + 내 위치 기준 버튼 한 줄만 (지도·목록·푸터 숨김) */
+        <main className="animate-fade-in flex flex-1 items-center justify-center px-4 pb-16 sm:px-6">
+          <div className="w-full max-w-2xl">
+            <FilterBar
+              query={query}
+              onQueryChange={handleQueryChange}
+              nearbyOn={nearby}
+              geoStatus={geoStatus}
+              geoMessage={geoMessage}
+              onNearbyClick={handleNearbyClick}
+              size="hero"
+            />
+          </div>
+        </main>
+      ) : (
+        <>
       <main className="mx-auto w-full max-w-[1520px] flex-1 px-4 pb-8 pt-5 sm:px-6 sm:pt-6 lg:px-8">
-        {/* 첫 화면 검색 영역: 매장·지역 검색창 + 내 위치 기준 버튼 */}
+        {/* 결과 화면 상단 검색 영역: 매장·지역 검색창 + 내 위치 기준 버튼 */}
         <div className="mb-4 max-w-3xl">
           <FilterBar
             query={query}
-            onQueryChange={setQuery}
+            onQueryChange={handleQueryChange}
             nearbyOn={nearby}
             geoStatus={geoStatus}
             geoMessage={geoMessage}
@@ -368,6 +414,8 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
       </main>
 
       <Footer />
+        </>
+      )}
 
       {/* 모바일: 바텀시트 상세 */}
       {selectedVendor && (
