@@ -1,0 +1,140 @@
+import dressRaw from '@/data/dress.json';
+import hanbokRaw from '@/data/hanbok.json';
+import studioRaw from '@/data/studio.json';
+import suitsRaw from '@/data/suits.json';
+import { CATEGORIES, ENABLED_CATEGORIES, type CategoryConfig } from '@/config/categories';
+import type { CategoryId, RawNaverRecord, Vendor } from './types';
+
+type RawRecord = RawNaverRecord & Record<string, unknown>;
+
+/**
+ * 카테고리별 원본 JSON.
+ * 데이터가 준비되면 src/data/<파일>.json 내용을 교체하고
+ * src/config/categories.ts 의 enabled 를 true 로 바꾸면 바로 반영됩니다.
+ * (JSON 은 한글 키 원본 형식과 영문 키 정규 형식을 모두 지원합니다)
+ */
+const RAW_BY_CATEGORY: Record<CategoryId, unknown> = {
+  suit: suitsRaw,
+  hanbok: hanbokRaw,
+  studio: studioRaw,
+  dress: dressRaw,
+};
+
+function toStr(value: unknown): string {
+  if (typeof value === 'string') return value.trim();
+  if (value === null || value === undefined) return '';
+  return String(value).trim();
+}
+
+function toNum(value: unknown): number | null {
+  if (value === null || value === undefined || value === '') return null;
+  const n = typeof value === 'number' ? value : Number(String(value).replace(/,/g, ''));
+  return Number.isFinite(n) ? n : null;
+}
+
+function normalizeRecord(
+  raw: RawRecord,
+  category: CategoryId,
+  index: number,
+  usedIds: Set<string>,
+): Vendor | null {
+  const name = toStr(raw.상호명 ?? raw.name);
+  if (!name) return null;
+  if (raw.is_active === false) return null;
+
+  const placeId = toStr(raw.플레이스ID ?? raw.naver_place_id);
+  const order = toNum(raw.번호 ?? raw.number ?? raw.order) ?? index + 1;
+
+  let id = toStr(raw.id) || placeId || `v-${order}`;
+  if (usedIds.has(id)) {
+    let suffix = 2;
+    while (usedIds.has(`${id}-${suffix}`)) suffix += 1;
+    id = `${id}-${suffix}`;
+  }
+  usedIds.add(id);
+
+  const naverMapUrl =
+    toStr(raw['네이버지도 링크'] ?? raw.naver_map_url ?? raw.naverMapUrl) ||
+    (placeId ? `https://map.naver.com/p/entry/place/${placeId}` : '');
+
+  const rawCategory = toStr(raw.category);
+  const subCategory =
+    toStr(raw.sub_category ?? raw.subCategory) || (rawCategory && rawCategory !== category ? rawCategory : '');
+
+  return {
+    id,
+    category,
+    name,
+    sido: toStr(raw.시도 ?? raw.sido),
+    sigungu: toStr(raw.시군구 ?? raw.sigungu),
+    address: toStr(raw.주소 ?? raw.address),
+    phone: toStr(raw.전화번호 ?? raw.phone),
+    hoursNote: toStr(raw['영업시간/상태'] ?? raw.hours_note ?? raw.hoursNote),
+    naverMapUrl,
+    naverPlaceId: placeId,
+    lat: toNum(raw.latitude ?? raw.lat),
+    lng: toNum(raw.longitude ?? raw.lng),
+    regionRank: toNum(raw.지역내순위 ?? raw.region_rank ?? raw.regionRank),
+    naverRank: toNum(raw.naver_rank ?? raw.naverRank),
+    selectionReason: toStr(raw.선정근거 ?? raw.selection_reason ?? raw.selectionReason),
+    note: toStr(raw.비고 ?? raw.note),
+    subCategory,
+    group: toStr(raw.구분 ?? raw.group),
+    order,
+  };
+}
+
+const categoryCache = new Map<CategoryId, Vendor[]>();
+
+export function getVendorsByCategory(category: CategoryId): Vendor[] {
+  const cached = categoryCache.get(category);
+  if (cached) return cached;
+
+  const rawList = RAW_BY_CATEGORY[category];
+  const usedIds = new Set<string>();
+  const vendors: Vendor[] = [];
+  if (Array.isArray(rawList)) {
+    rawList.forEach((entry, index) => {
+      if (!entry || typeof entry !== 'object') return;
+      const record = normalizeRecord(entry as RawRecord, category, index, usedIds);
+      if (record) {
+        vendors.push(record);
+      }
+    });
+  }
+  vendors.sort((a, b) => a.order - b.order);
+  categoryCache.set(category, vendors);
+  return vendors;
+}
+
+/** 모든 카테고리(비활성 포함) 매장 — 상세 페이지·사이트맵에서 사용 */
+export const ALL_VENDORS: Vendor[] = CATEGORIES.flatMap((category) => getVendorsByCategory(category.id));
+
+const VENDOR_BY_ID = new Map<string, Vendor>(ALL_VENDORS.map((vendor) => [vendor.id, vendor]));
+
+export function getVendorById(rawId: string): Vendor | undefined {
+  const direct = VENDOR_BY_ID.get(rawId);
+  if (direct) return direct;
+  try {
+    return VENDOR_BY_ID.get(decodeURIComponent(rawId));
+  } catch {
+    return undefined;
+  }
+}
+
+export function getVendorIds(): string[] {
+  return ALL_VENDORS.map((vendor) => vendor.id);
+}
+
+/** 카테고리 설정 (UI 노출용 enabled 목록은 ENABLED_CATEGORIES) */
+export function getEnabledCategories(): CategoryConfig[] {
+  return ENABLED_CATEGORIES;
+}
+
+export function getCategoryCounts(): Record<CategoryId, number> {
+  const counts: Record<CategoryId, number> = { suit: 0, hanbok: 0, studio: 0, dress: 0 };
+  for (const category of CATEGORIES) {
+    counts[category.id] = getVendorsByCategory(category.id).length;
+  }
+  return counts;
+}
