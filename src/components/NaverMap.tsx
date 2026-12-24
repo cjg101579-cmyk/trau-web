@@ -244,7 +244,7 @@ export default function NaverMap({ vendors, selectedId, onSelect, userPos, nearb
       .filter((vendor): vendor is Vendor & { lat: number; lng: number } => vendor.lat !== null && vendor.lng !== null)
       .map((vendor) => ({ id: vendor.id, name: vendor.name, category: vendor.category, lat: vendor.lat, lng: vendor.lng }));
 
-    // 클러스터 배지 색: 맞춤정장=#15803D, 한복=#9F1239, 전체=다크 잉크(#16211D)
+    // 클러스터 배지 색: 맞춤정장=#15803D, 한복=#9F1239, 전체=다크 에스프레소(#3D1C02)
     const clusterColor =
       filter === 'all'
         ? ALL_CHIP_CONFIG.cluster
@@ -464,8 +464,8 @@ export default function NaverMap({ vendors, selectedId, onSelect, userPos, nearb
       map,
       center: position,
       radius: accuracy,
-      strokeColor: '#9C7A3C',
-      strokeOpacity: 0.55,
+      strokeColor: '#3D1C02',
+      strokeOpacity: 0.45,
       strokeWeight: 1,
       fillColor: '#9C7A3C',
       fillOpacity: 0.1,
@@ -515,19 +515,19 @@ export default function NaverMap({ vendors, selectedId, onSelect, userPos, nearb
 
       {showMapSkeleton && (
         <div className="absolute inset-0 z-30 overflow-hidden bg-sand">
-          {/* 은은한 민트·아이보리 톤 지도 스켈레톤 (타일이 오기 전 빈 흰 박스 대신 표시) */}
+          {/* 은은한 크림·에스프레소 톤 지도 스켈레톤 (타일이 오기 전 빈 흰 박스 대신 표시) */}
           <div
             aria-hidden="true"
             className="absolute inset-0 opacity-70"
             style={{
               backgroundImage:
-                'radial-gradient(circle at 1px 1px, rgba(22,33,29,0.10) 1px, transparent 0), linear-gradient(115deg, rgba(247,252,250,0.85), rgba(199,233,217,0.25) 45%, rgba(156,122,60,0.08))',
+                'radial-gradient(circle at 1px 1px, rgba(61,28,2,0.10) 1px, transparent 0), linear-gradient(115deg, rgba(255,252,240,0.85), rgba(242,229,184,0.35) 45%, rgba(156,122,60,0.10))',
               backgroundSize: '22px 22px, 100% 100%',
             }}
           />
           <div
             aria-hidden="true"
-            className="absolute inset-0 animate-pulse bg-[radial-gradient(ellipse_at_center,rgba(247,252,250,0.65),transparent_70%)]"
+            className="absolute inset-0 animate-pulse bg-[radial-gradient(ellipse_at_center,rgba(255,252,240,0.65),transparent_70%)]"
           />
           <div className="absolute inset-0 grid place-items-center">
             <div

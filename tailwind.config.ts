@@ -17,22 +17,23 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        ivory: '#DCF3E9',
-        paper: '#F7FCFA',
-        sand: '#C7E9D9',
+        // 로고 실제 픽셀에서 샘플링한 따뜻한 크림(#FCEFC5) 바탕 + 다크 에스프레소(#3D1C02) 잉크
+        ivory: '#FCEFC5',
+        paper: '#FFFCF0',
+        sand: '#F2E5B8',
         ink: {
-          DEFAULT: '#16211D',
-          soft: '#2F3D38',
-          muted: '#5F7269',
+          DEFAULT: '#3D1C02',
+          soft: '#5A3314',
+          muted: '#6E4C2E',
         },
         brass: {
           DEFAULT: '#9C7A3C',
           soft: '#B49455',
-          ink: '#6E5426',
-          wash: '#F1E8D6',
+          ink: '#6E4C2E',
+          wash: '#F7E9BC',
         },
-        line: 'rgba(22, 33, 29, 0.12)',
-        'line-strong': 'rgba(22, 33, 29, 0.22)',
+        line: 'rgba(61, 28, 2, 0.14)',
+        'line-strong': 'rgba(61, 28, 2, 0.26)',
       },
       fontFamily: {
         sans: pretendard,
@@ -40,8 +41,8 @@ const config: Config = {
         serif: pretendard,
       },
       boxShadow: {
-        card: '0 1px 2px rgba(16, 42, 34, 0.04), 0 8px 24px -12px rgba(16, 42, 34, 0.18)',
-        lift: '0 18px 48px -16px rgba(16, 42, 34, 0.35)',
+        card: '0 1px 2px rgba(61, 28, 2, 0.05), 0 8px 24px -12px rgba(61, 28, 2, 0.18)',
+        lift: '0 18px 48px -16px rgba(61, 28, 2, 0.32)',
       },
       borderRadius: {
         '4xl': '2rem',

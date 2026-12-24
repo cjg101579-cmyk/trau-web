@@ -1,7 +1,7 @@
 {
-  "name": "Trau · 트라우 — 맞춤정장 지도",
-  "short_name": "트라우",
-  "description": "네이버지도 기준 전국 맞춤정장 매장을 지역·이름·현재 위치로 찾아보는 웨딩 지도",
+  "name": "All That Planner · 올댓플래너 — 맞춤정장·한복 웨딩 지도",
+  "short_name": "올댓플래너",
+  "description": "네이버지도 기준 전국 맞춤정장·한복 매장을 지역·이름·현재 위치로 찾아보는 웨딩 지도",
   "lang": "ko",
   "dir": "ltr",
   "id": "/",
@@ -10,8 +10,8 @@
   "display": "standalone",
   "display_override": ["standalone", "minimal-ui"],
   "orientation": "portrait-primary",
-  "background_color": "#DCF3E9",
-  "theme_color": "#DCF3E9",
+  "background_color": "#FCEFC5",
+  "theme_color": "#FCEFC5",
   "categories": ["lifestyle", "shopping", "travel"],
   "icons": [
     {

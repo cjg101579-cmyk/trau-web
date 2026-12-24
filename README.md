@@ -1,4 +1,4 @@
-# Trau · 트라우 — 전국 맞춤정장 지도 (웹앱)
+# All That Planner · 올댓플래너 — 전국 맞춤정장·한복 웨딩 지도 (웹앱)
 
 결혼을 준비하는 분들이 **네이버지도 기준 전국 맞춤정장 497곳**을 지역·이름·현재 위치로 찾아보고, 마음에 드는 매장을 찜해 두고 네이버지도·전화로 바로 연결되는 웨딩 지도 웹앱입니다.
 
@@ -103,7 +103,7 @@ npm run build                            # 사이트 재배포
 cd trau-web
 git init
 git add .
-git commit -m "feat: Trau 맞춤정장 지도 웹앱 v1"
+git commit -m "feat: All That Planner 웨딩 지도 웹앱 v1"
 git branch -M main
 git remote add origin https://github.com/<계정>/trau-web.git
 git push -u origin main
@@ -135,7 +135,7 @@ git push -u origin main
 ## 5. PWA (홈 화면에 추가) — 앱처럼 사용
 
 - `public/manifest.webmanifest`, `public/sw.js`, `public/icons/*` 가 포함되어 있어 별도 설정 없이 동작합니다.
-- **iPhone (Safari)**: 사이트 열기 → 공유 버튼 → **홈 화면에 추가** → 이름 `트라우`로 설치. (아이콘·스플래시·전체 화면 `standalone` 모드)
+- **iPhone (Safari)**: 사이트 열기 → 공유 버튼 → **홈 화면에 추가** → 이름 `올댓플래너`로 설치. (아이콘·스플래시·전체 화면 `standalone` 모드)
 - **Android (Chrome)**: 주소창 메뉴 → **앱 설치** 또는 **홈 화면에 추가**.
 - 서비스 워커는 프로덕션 빌드에서만 등록됩니다(`PwaRegister.tsx`). 정적 자산 캐시 + 오프라인 시 마지막으로 본 페이지를 보여 주는 가벼운 수준이며, 지도 타일·네이버 API는 캐시하지 않습니다.
 - 아이콘·OG 이미지를 다시 만들려면: `python3 scripts/generate_brand_assets.py` (Pillow 필요)
@@ -151,7 +151,7 @@ git push -u origin main
 ```bash
 cd trau-web
 npm install @capacitor/core @capacitor/cli @capacitor/ios @capacitor/android
-npx cap init "트라우" "kr.trau.app" --web-dir=public
+npx cap init "올댓플래너" "kr.allthatplanner.app" --web-dir=public
 npx cap add ios
 npx cap add android
 ```
@@ -163,7 +163,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'kr.trau.app',
-  appName: '트라우',
+  appName: '올댓플래너',
   webDir: 'public',
   server: {
     url: 'https://trau.vercel.app', // Vercel 배포 주소
@@ -246,12 +246,13 @@ python3 scripts/generate_seed_sql.py     # supabase/seed_hanbok.sql 등 생성
 
 | 토큰 | 값 | 용도 |
 | --- | --- | --- |
-| `ivory` | `#DCF3E9` | 배경 (민트 그린) |
-| `paper` | `#F7FCFA` | 카드·패널 |
-| `ink` | `#16211D` | 본문 (딥 포레스트 잉크) |
+| `ivory` | `#FCEFC5` | 배경 (로고에서 샘플링한 따뜻한 크림) |
+| `paper` | `#FFFCF0` | 카드·패널 |
+| `sand` | `#F2E5B8` | 보조 면 (지도 로딩·뱃지) |
+| `ink` | `#3D1C02` | 본문 (다크 에스프레소) / `ink.muted` `#6E4C2E` |
 | `brass` | `#9C7A3C` | 포인트 (샴페인 브라스) |
-| `brass-ink` | `#6E5426` | 진한 브라스 (버튼·텍스트 대비용) |
-| `line` | `rgba(22,33,29,.12)` | 1px 헤어라인 보더 |
+| `brass-ink` | `#6E4C2E` | 진한 브라스 (버튼·텍스트 대비용) |
+| `line` | `rgba(61,28,2,.14)` | 1px 헤어라인 보더 |
 
 - 폰트: 한글 본문 **Pretendard Variable**, 제목 **Noto Serif KR**, 영문 디스플레이 **Cormorant Garamond** (CDN 로드, 실패 시 시스템 폰트로 폴백)
 

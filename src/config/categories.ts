@@ -148,7 +148,7 @@ export const DEFAULT_CATEGORY_ID: CategoryId = (ENABLED_CATEGORIES[0]?.id ?? 'su
 export const ALL_CHIP_CONFIG = {
   id: 'all',
   label: '전체',
-  activeBg: '#16211D',
-  cluster: '#16211D',
+  activeBg: '#3D1C02',
+  cluster: '#3D1C02',
   searchPlaceholder: '지역·매장명 검색 (예: 강남, 종로)',
 } as const;

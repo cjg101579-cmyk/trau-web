@@ -5,7 +5,7 @@ import { loadFavorites, writeFavorite } from '@/lib/favorites';
 import { telHref } from '@/lib/format';
 import { shareVendor } from '@/lib/share';
 import type { Vendor } from '@/lib/types';
-import { IconHeart, IconHeartFilled, IconPhone, IconShare } from './icons';
+import { IconHeart, IconHeartFilled, IconNavigation, IconPhone, IconShare } from './icons';
 
 interface VendorActionsProps {
   vendor: Vendor;
@@ -17,9 +17,30 @@ interface VendorActionsProps {
 }
 
 const primaryBtn =
-  'inline-flex h-11 items-center justify-center gap-1.5 rounded-full bg-brass-ink px-4 text-[13.5px] font-semibold text-ivory transition hover:bg-ink active:scale-[0.98]';
+  'inline-flex h-11 items-center justify-center gap-1.5 rounded-full bg-ink px-4 text-[13.5px] font-semibold text-ivory transition hover:bg-ink-soft active:scale-[0.98]';
 const ghostBtn =
   'inline-flex h-11 items-center justify-center gap-1.5 rounded-full border border-line-strong bg-white px-4 text-[13.5px] font-medium text-ink transition hover:border-brass/50 hover:text-brass-ink active:scale-[0.98]';
+/* 카카오맵 — 카카오 옐로(#FEE500) / 티맵 — TMAP 블루(#0064FF) */
+const kakaoBtn =
+  'inline-flex h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#F2D900] bg-[#FEE500] px-3 text-[13px] font-semibold text-[#3D1C02] transition hover:brightness-95 active:scale-[0.98]';
+const tmapBtn =
+  'inline-flex h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-transparent bg-[#0064FF] px-3 text-[13px] font-semibold text-white transition hover:bg-[#0052D6] active:scale-[0.98]';
+
+/** 카카오맵 길찾기 링크 — 좌표가 있으면 목적지 길찾기, 없으면 주소·매장명 검색 */
+function kakaoMapHref(vendor: Vendor): string {
+  if (typeof vendor.lat === 'number' && typeof vendor.lng === 'number') {
+    return `https://map.kakao.com/link/to/${encodeURIComponent(vendor.name)},${vendor.lat},${vendor.lng}`;
+  }
+  return `https://map.kakao.com/link/search/${encodeURIComponent(vendor.address || vendor.name)}`;
+}
+
+/** 티맵 길찾기 링크 — 좌표가 있으면 route, 없으면 검색. 모바일에서 누르면 T맵 앱이 바로 열립니다. */
+function tmapHref(vendor: Vendor): string {
+  if (typeof vendor.lat === 'number' && typeof vendor.lng === 'number') {
+    return `tmap://route?goalname=${encodeURIComponent(vendor.name)}&goalx=${vendor.lng}&goaly=${vendor.lat}`;
+  }
+  return `tmap://search?name=${encodeURIComponent(vendor.address || vendor.name)}`;
+}
 
 export default function VendorActions({ vendor, isFavorite, onToggleFavorite, onNotify }: VendorActionsProps) {
   const controlled = typeof onToggleFavorite === 'function';
@@ -44,6 +65,8 @@ export default function VendorActions({ vendor, isFavorite, onToggleFavorite, on
 
   const active = controlled ? Boolean(isFavorite) : internalFav;
   const tel = telHref(vendor.phone);
+  const kakaoHref = kakaoMapHref(vendor);
+  const tmapRouteHref = tmapHref(vendor);
 
   const handleFavorite = () => {
     if (onToggleFavorite) {
@@ -77,6 +100,19 @@ export default function VendorActions({ vendor, isFavorite, onToggleFavorite, on
           </button>
         )}
 
+        {/* 2행: 카카오맵 · 티맵 길찾기 */}
+        <div className="grid grid-cols-2 gap-2">
+          <a href={kakaoHref} target="_blank" rel="noopener noreferrer" className={kakaoBtn} aria-label={`${vendor.name} 카카오맵 길찾기`}>
+            <IconNavigation className="h-4 w-4" />
+            카카오맵 길찾기
+          </a>
+          <a href={tmapRouteHref} className={tmapBtn} aria-label={`${vendor.name} 티맵 길찾기`}>
+            <IconNavigation className="h-4 w-4" />
+            티맵 길찾기
+          </a>
+        </div>
+
+        {/* 3행: 찜하기 · 공유하기 */}
         <div className="grid grid-cols-2 gap-2">
           <button
             type="button"

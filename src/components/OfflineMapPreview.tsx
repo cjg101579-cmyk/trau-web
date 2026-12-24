@@ -83,11 +83,11 @@ export default function OfflineMapPreview({ vendors, selectedId, onSelect, userP
         className="absolute inset-0 opacity-[0.55]"
         style={{
           backgroundImage:
-            'radial-gradient(circle at 1px 1px, rgba(23,22,20,0.16) 1px, transparent 0), linear-gradient(115deg, rgba(156,122,60,0.10), transparent 42%, rgba(23,22,20,0.05))',
+            'radial-gradient(circle at 1px 1px, rgba(61,28,2,0.14) 1px, transparent 0), linear-gradient(115deg, rgba(156,122,60,0.12), transparent 42%, rgba(61,28,2,0.05))',
           backgroundSize: '22px 22px, 100% 100%',
         }}
       />
-      <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_35%,rgba(23,22,20,0.07)_100%)]" />
+      <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_35%,rgba(61,28,2,0.07)_100%)]" />
 
       {!hideBanner && (
         <div className="pointer-events-none absolute left-3 top-3 z-20 max-w-[calc(100%_-_1.5rem)] rounded-full border border-line bg-paper/90 px-3.5 py-1.5 text-[11.5px] text-ink/60 shadow-card backdrop-blur">

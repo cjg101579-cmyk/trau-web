@@ -14,7 +14,7 @@ export function vendorPermalink(vendorId: string): string {
  */
 export async function shareVendor(vendor: Vendor): Promise<ShareResult> {
   const url = vendorPermalink(vendor.id);
-  const title = `${vendor.name} · Trau`;
+  const title = `${vendor.name} · All That Planner`;
   const text = `${vendor.name} — ${vendor.address}`;
 
   if (typeof navigator !== 'undefined') {

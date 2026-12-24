@@ -416,6 +416,20 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
           결과 화면에서는 상단에 기본 크기로. 같은 DOM을 유지해 입력 중 포커스가 끊기지 않습니다.
         */}
         <div className={isLanding ? 'w-full max-w-2xl' : 'mb-4 max-w-3xl'}>
+          {/* 첫 화면: 검색창 위에 브랜드 로고(커플 아이콘 + All That Planner)를 크게 한 번 */}
+          {isLanding && (
+            <div className="mb-7 flex justify-center sm:mb-9">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/logo-full.png"
+                alt="All That Planner 올댓플래너"
+                width={873}
+                height={464}
+                className="h-auto w-[260px] max-w-[78vw] select-none sm:w-[330px] md:w-[360px]"
+                draggable={false}
+              />
+            </div>
+          )}
           <FilterBar
             query={query}
             onQueryChange={handleQueryChange}

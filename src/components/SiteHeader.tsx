@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { BrandMark, IconHeart, IconHeartFilled, IconMap } from './icons';
+import { IconHeart, IconHeartFilled, IconMap } from './icons';
 
 interface SiteHeaderProps {
   /** 찜한 매장 개수 (전달되면 찜 토글 버튼 표시) */
@@ -30,12 +30,21 @@ export default function SiteHeader({ favCount, favActive = false, onFavClick, on
               : undefined
           }
           className="group flex min-w-0 items-center gap-2.5"
-          aria-label="Trau · 트라우 홈으로"
+          aria-label="All That Planner · 올댓플래너 홈으로"
         >
-          <BrandMark className="h-9 w-9 shrink-0" />
-          <span className="flex min-w-0 items-baseline gap-2">
-            <span className="font-display text-[24px] font-semibold leading-none tracking-tight text-ink">Trau</span>
-            <span className="text-[12px] font-medium text-ink/45">트라우</span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/logo-mark.png"
+            alt=""
+            width={80}
+            height={80}
+            className="h-10 w-10 shrink-0 sm:h-11 sm:w-11"
+          />
+          <span className="flex min-w-0 items-baseline gap-1.5">
+            <span className="whitespace-nowrap font-serif text-[20px] font-bold leading-none tracking-tight text-ink sm:text-[22px]">
+              All That Planner
+            </span>
+            <span className="hidden whitespace-nowrap text-[11px] font-medium text-ink/50 lg:inline">올댓플래너</span>
           </span>
           <span className="mx-1 hidden h-4 w-px bg-line-strong md:block" aria-hidden="true" />
           <span className="hidden min-w-0 truncate text-[12.5px] text-ink/55 md:block">{SITE_TAGLINE}</span>

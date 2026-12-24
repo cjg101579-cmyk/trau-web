@@ -32,15 +32,15 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     description,
     alternates: { canonical: path },
     openGraph: {
-      title: `${vendor.name} · Trau`,
+      title: `${vendor.name} · All That Planner`,
       description,
       url: path,
       type: 'website',
-      images: [{ url: '/og/og-cover.png', width: 1200, height: 630, alt: `${vendor.name} · Trau` }],
+      images: [{ url: '/og/og-cover.png', width: 1200, height: 630, alt: `${vendor.name} · All That Planner` }],
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${vendor.name} · Trau`,
+      title: `${vendor.name} · All That Planner`,
       description,
       images: ['/og/og-cover.png'],
     },

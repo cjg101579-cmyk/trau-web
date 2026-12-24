@@ -183,16 +183,3 @@ export function IconInfo(props: IconProps) {
     </Svg>
   );
 }
-
-/** 브랜드 모노그램 (Trau · 트라우) */
-export function BrandMark({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 40 40" aria-hidden="true" className={className ?? 'h-9 w-9'}>
-      <rect x="1" y="1" width="38" height="38" rx="11" fill="#16211D" />
-      <rect x="4.5" y="4.5" width="31" height="31" rx="8" fill="none" stroke="#9C7A3C" strokeWidth="1" opacity="0.85" />
-      <path d="M12.5 13.5h15" stroke="#DCF3E9" strokeWidth="1.7" strokeLinecap="round" />
-      <path d="M20 13.5v13.5" stroke="#DCF3E9" strokeWidth="1.7" strokeLinecap="round" />
-      <circle cx="20" cy="29.2" r="1.5" fill="#9C7A3C" />
-    </svg>
-  );
-}

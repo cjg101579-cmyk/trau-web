@@ -5,8 +5,8 @@ import { getSiteUrl } from '@/lib/env';
 import './globals.css';
 
 const siteUrl = getSiteUrl();
-const siteName = 'Trau · 트라우';
-const defaultTitle = 'Trau · 트라우 — 전국 맞춤정장·한복 웨딩 지도';
+const siteName = 'All That Planner · 올댓플래너';
+const defaultTitle = 'All That Planner · 올댓플래너 — 전국 맞춤정장·한복 웨딩 지도';
 const defaultDescription =
   '네이버지도 기준 전국 맞춤정장·한복 618곳(맞춤정장 497곳 · 한복 121곳)을 지역·이름·현재 위치로 찾아보는 웨딩 지도. 매장 주소와 전화번호를 한눈에.';
 
@@ -14,23 +14,24 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
     default: defaultTitle,
-    template: '%s · Trau',
+    template: '%s · All That Planner',
   },
   description: defaultDescription,
-  applicationName: 'Trau',
-  authors: [{ name: 'Trau' }],
-  creator: 'Trau',
+  applicationName: 'All That Planner',
+  authors: [{ name: 'All That Planner' }],
+  creator: 'All That Planner',
   manifest: '/manifest.webmanifest',
   icons: {
     icon: [
       { url: '/favicon.svg', type: 'image/svg+xml' },
       { url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { url: '/logo-mark.png', type: 'image/png' },
     ],
     apple: [{ url: '/icons/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
   },
   appleWebApp: {
     capable: true,
-    title: '트라우',
+    title: '올댓플래너',
     statusBarStyle: 'default',
   },
   formatDetection: {
@@ -50,7 +51,7 @@ export const metadata: Metadata = {
         url: '/og/og-cover.png',
         width: 1200,
         height: 630,
-        alt: 'Trau · 트라우 — 전국 맞춤정장·한복 웨딩 지도',
+        alt: 'All That Planner · 올댓플래너 — 전국 맞춤정장·한복 웨딩 지도',
       },
     ],
   },
@@ -72,7 +73,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 5,
   viewportFit: 'cover',
-  themeColor: '#DCF3E9',
+  themeColor: '#FCEFC5',
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

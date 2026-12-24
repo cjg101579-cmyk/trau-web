@@ -9,7 +9,7 @@ import { getVendorsByCategory } from '@/lib/vendors';
 export const metadata: Metadata = {
   title: '안내 · 입점 문의',
   description:
-    'Trau · 트라우가 맞춤정장·맞춤한복 매장 정보를 모으고 정리하는 기준, 정보 수정·입점 문의 방법, 개인정보 처리 방식을 안내합니다.',
+    'All That Planner · 올댓플래너가 맞춤정장·맞춤한복 매장 정보를 모으고 정리하는 기준, 정보 수정·입점 문의 방법, 개인정보 처리 방식을 안내합니다.',
   alternates: { canonical: '/about' },
 };
 
@@ -26,7 +26,7 @@ export default function AboutPage() {
   const hanbokCount = getVendorsByCategory('hanbok').length;
   const totalCount = suitCount + hanbokCount;
   const mailto = contactEmail
-    ? `mailto:${contactEmail}?subject=${encodeURIComponent('[Trau] 매장 정보 수정·입점 문의')}&body=${encodeURIComponent(
+    ? `mailto:${contactEmail}?subject=${encodeURIComponent('[올댓플래너] 매장 정보 수정·입점 문의')}&body=${encodeURIComponent(
         '매장명:\n지역(시·도/시·군·구):\n문의 내용:\n',
       )}`
     : null;
@@ -35,14 +35,14 @@ export default function AboutPage() {
     <div className="flex min-h-dvh flex-col bg-ivory">
       <SiteHeader />
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 pb-10 pt-8 sm:px-6">
-        <p className="text-[12px] font-semibold tracking-wide text-brass-ink">Trau · 트라우 소개</p>
+        <p className="text-[12px] font-semibold tracking-wide text-brass-ink">All That Planner · 올댓플래너 소개</p>
         <h1 className="mt-2 font-display text-[32px] font-semibold leading-[1.18] tracking-tight text-ink sm:text-[40px]">
           결혼을 준비하는 분들이
           <br />
           <span className="text-brass-ink">좋은 맞춤정장·한복을 찾도록.</span>
         </h1>
         <p className="mt-3 max-w-xl text-[14px] leading-relaxed text-ink/60">
-          트라우는 네이버지도 기준 전국 맞춤정장·한복 {totalCount}곳(맞춤정장 {suitCount}곳 · 한복 {hanbokCount}곳)을 지역·이름·현재 위치로
+          올댓플래너는 네이버지도 기준 전국 맞춤정장·한복 {totalCount}곳(맞춤정장 {suitCount}곳 · 한복 {hanbokCount}곳)을 지역·이름·현재 위치로
           찾아보는 웨딩 지도입니다. 수선집·기성복·예복 대여와 섞이지 않도록 맞춤정장과 맞춤한복만 골라 정리했어요.
         </p>
 
@@ -72,7 +72,7 @@ export default function AboutPage() {
             <IconPhone className="h-5 w-5 text-brass" />
             <h3 className="mt-2.5 font-serif text-[17px] font-semibold text-ink">지도·전화로 바로 연결</h3>
             <p className="mt-1.5 text-[13px] leading-relaxed text-ink/60">
-              매장 상세에서 지도 위치를 확인하고 전화를 걸 수 있으며, 마음에 드는 매장은 하트를 눌러 <b>찜한 매장</b>에 모아 둘 수 있어요.
+              매장 상세에서 카카오맵·티맵 길찾기와 전화 연결을 바로 할 수 있으며, 마음에 드는 매장은 하트를 눌러 <b>찜한 매장</b>에 모아 둘 수 있어요.
             </p>
           </div>
         </section>
@@ -105,7 +105,7 @@ export default function AboutPage() {
                 <IconArrowUpRight className="h-4 w-4" />
                 {contactEmail} 로 문의하기
               </a>
-              <p className="text-[12px] leading-relaxed text-ink/45">제목에 [Trau] 매장 정보 수정·입점 문의를 붙여 주세요.</p>
+              <p className="text-[12px] leading-relaxed text-ink/45">제목에 [올댓플래너] 매장 정보 수정·입점 문의를 붙여 주세요.</p>
             </div>
           ) : (
             <div className="mt-4 rounded-2xl bg-brass-wash/70 px-4 py-3 text-[12.5px] leading-relaxed text-brass-ink">
