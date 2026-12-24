@@ -44,6 +44,10 @@ function buildWeb3Payload(
       '인스타/홈페이지/플레이스 링크': join.link.trim(),
       '쿠폰 증정': join.coupon === 'yes' ? '있음' : '없음',
       '쿠폰 혜택': join.coupon === 'yes' ? couponBenefitText(join) : '해당 없음',
+      '최소 이용 금액': join.coupon === 'yes' ? couponMinAmountText(join) || '제한 없음' : '해당 없음',
+      ...(join.coupon === 'yes' && join.couponDiscountType === 'percent'
+        ? { '최대 할인 금액': couponMaxDiscountText(join) || '제한 없음' }
+        : {}),
       '쿠폰 조건': join.coupon === 'yes' ? join.couponCondition.trim() : '해당 없음',
       '담당자 연락처': contact,
       '소개·요청 내용': join.message.trim(),
@@ -82,7 +86,7 @@ const selectArrowBg =
   "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%233D1C02' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")";
 
 type CouponOffer = 'none' | 'yes';
-type CouponDiscountType = 'amount' | 'percent';
+type CouponDiscountType = 'amount' | 'percent' | 'gift';
 
 interface JoinFields {
   name: string;
@@ -94,10 +98,16 @@ interface JoinFields {
   message: string;
   /** 쿠폰 증정 여부 */
   coupon: CouponOffer;
-  /** 쿠폰 할인 방식 — 금액(원) / 비율(%) */
+  /** 쿠폰 혜택 방식 — 금액(원) / 비율(%) / 증정품 */
   couponDiscountType: CouponDiscountType;
   /** 쿠폰 할인 금액 또는 비율 (숫자만 저장) */
   couponDiscountValue: string;
+  /** 비율(%) 쿠폰의 최대 할인 금액 (숫자만 저장, 선택) */
+  couponMaxDiscount: string;
+  /** 최소 이용/결제 금액 (숫자만 저장, 선택) */
+  couponMinAmount: string;
+  /** 증정품 혜택 내용 */
+  couponGift: string;
   /** 쿠폰 조건 / 상세 내용 */
   couponCondition: string;
 }
@@ -121,6 +131,9 @@ const EMPTY_JOIN: JoinFields = {
   coupon: 'none',
   couponDiscountType: 'amount',
   couponDiscountValue: '',
+  couponMaxDiscount: '',
+  couponMinAmount: '',
+  couponGift: '',
   couponCondition: '',
 };
 
@@ -143,11 +156,30 @@ function formatCouponValue(raw: string): string {
   return Number(digits).toLocaleString('ko-KR');
 }
 
-/** 쿠폰 혜택 문구 — 예: `금액 50,000원 할인` / `비율 10% 할인` */
-function couponBenefitText(join: Pick<JoinFields, 'couponDiscountType' | 'couponDiscountValue'>): string {
+/** 쿠폰 혜택 문구 — 예: `금액 50,000원 할인` / `비율 10% 할인` / `증정품 수제 보타이` */
+function couponBenefitText(
+  join: Pick<JoinFields, 'couponDiscountType' | 'couponDiscountValue' | 'couponGift'>,
+): string {
+  if (join.couponDiscountType === 'gift') {
+    const gift = join.couponGift.trim();
+    return gift ? `증정품 ${gift}` : '';
+  }
   const value = formatCouponValue(join.couponDiscountValue);
   if (!value) return '';
   return join.couponDiscountType === 'amount' ? `금액 ${value}원 할인` : `비율 ${value}% 할인`;
+}
+
+/** 최소 이용/결제 금액 문구 — 예: `1,000,000원 이상 결제 시` */
+function couponMinAmountText(join: Pick<JoinFields, 'couponMinAmount'>): string {
+  const amount = formatCouponValue(join.couponMinAmount);
+  return amount ? `${amount}원 이상 결제 시` : '';
+}
+
+/** 비율(%) 쿠폰의 최대 할인 금액 문구 — 예: `100,000원` (비율 방식이 아니면 빈 값) */
+function couponMaxDiscountText(join: Pick<JoinFields, 'couponDiscountType' | 'couponMaxDiscount'>): string {
+  if (join.couponDiscountType !== 'percent') return '';
+  const amount = formatCouponValue(join.couponMaxDiscount);
+  return amount ? `${amount}원` : '';
 }
 
 function buildSummary(tab: ContactRequestType, join: JoinFields, edit: EditFields): string {
@@ -159,7 +191,9 @@ function buildSummary(tab: ContactRequestType, join: JoinFields, edit: EditField
       join.phone.trim() ? line('전화번호', join.phone) : '',
       join.link.trim() ? line('인스타/홈페이지/플레이스 링크', join.link) : '',
       line('쿠폰 증정', join.coupon === 'yes' ? '있음' : '없음'),
-      join.coupon === 'yes' ? line('쿠폰 혜택', couponBenefitText(join)) : '',
+      ...(join.coupon === 'yes' && couponBenefitText(join) ? [line('쿠폰 혜택', couponBenefitText(join))] : []),
+      ...(join.coupon === 'yes' && couponMinAmountText(join) ? [line('최소 이용 금액', couponMinAmountText(join))] : []),
+      ...(join.coupon === 'yes' && couponMaxDiscountText(join) ? [line('최대 할인 금액', couponMaxDiscountText(join))] : []),
       ...(join.coupon === 'yes' && join.couponCondition.trim()
         ? ['· 쿠폰 조건:', join.couponCondition.trim()]
         : []),
@@ -290,13 +324,32 @@ export default function ContactForm({ contactEmail, web3formsKey = '' }: Contact
       return;
     }
     if (join.coupon === 'yes') {
-      const couponValue = Number(join.couponDiscountValue);
-      if (!join.couponDiscountValue.trim() || !Number.isFinite(couponValue) || couponValue <= 0) {
-        setError('쿠폰 할인 금액 또는 비율을 0보다 크게 적어 주세요.');
-        return;
+      if (join.couponDiscountType === 'gift') {
+        if (!join.couponGift.trim()) {
+          setError('증정품 내용을 적어 주세요.');
+          return;
+        }
+      } else {
+        const couponValue = Number(join.couponDiscountValue);
+        if (!join.couponDiscountValue.trim() || !Number.isFinite(couponValue) || couponValue <= 0) {
+          setError(
+            join.couponDiscountType === 'amount'
+              ? '쿠폰 할인 금액을 0보다 크게 적어 주세요.'
+              : '쿠폰 할인 비율을 1~100%로 적어 주세요.',
+          );
+          return;
+        }
+        if (join.couponDiscountType === 'percent' && couponValue > 100) {
+          setError('쿠폰 할인 비율은 100% 이하로 적어 주세요.');
+          return;
+        }
+        if (join.couponDiscountType === 'percent' && join.couponMaxDiscount.trim() && Number(join.couponMaxDiscount) <= 0) {
+          setError('최대 할인 금액은 0보다 크게 적어 주세요.');
+          return;
+        }
       }
-      if (join.couponDiscountType === 'percent' && couponValue > 100) {
-        setError('쿠폰 할인 비율은 100% 이하로 적어 주세요.');
+      if (join.couponMinAmount.trim() && Number(join.couponMinAmount) <= 0) {
+        setError('최소 이용 금액은 0보다 크게 적어 주세요.');
         return;
       }
     }
@@ -595,19 +648,19 @@ export default function ContactForm({ contactEmail, web3formsKey = '' }: Contact
 
                 {join.coupon === 'yes' && (
                   <div className="mt-3 space-y-3 rounded-2xl border border-line bg-white p-3.5">
-                    <div className="grid gap-3 sm:grid-cols-2">
                     <div>
                       <span className={fieldLabel} id="join-coupon-type-label">
-                        할인 방식
+                        혜택 방식
                       </span>
                       <div
                         role="radiogroup"
                         aria-labelledby="join-coupon-type-label"
-                        className="mt-1.5 grid grid-cols-2 gap-1 rounded-full border border-line bg-paper p-1"
+                        className="mt-1.5 grid grid-cols-3 gap-1 rounded-full border border-line bg-paper p-1"
                       >
                         {([
                           { value: 'amount', label: '금액(원)' },
                           { value: 'percent', label: '비율(%)' },
+                          { value: 'gift', label: '증정품' },
                         ] as const).map((option) => (
                           <button
                             key={option.value}
@@ -615,7 +668,7 @@ export default function ContactForm({ contactEmail, web3formsKey = '' }: Contact
                             role="radio"
                             aria-checked={join.couponDiscountType === option.value}
                             onClick={() => updateJoin('couponDiscountType', option.value)}
-                            className={`inline-flex h-10 items-center justify-center rounded-full px-2 text-[13px] font-semibold transition ${
+                            className={`inline-flex h-10 items-center justify-center rounded-full px-1 text-[13px] font-semibold transition ${
                               join.couponDiscountType === option.value ? 'bg-ink text-ivory' : 'text-ink/60 hover:text-ink'
                             }`}
                           >
@@ -625,24 +678,83 @@ export default function ContactForm({ contactEmail, web3formsKey = '' }: Contact
                       </div>
                     </div>
 
+                    {join.couponDiscountType === 'gift' ? (
+                      <label className={fieldLabel}>
+                        증정품 내용
+                        <input
+                          type="text"
+                          value={join.couponGift}
+                          onChange={(e) => updateJoin('couponGift', e.target.value)}
+                          placeholder="예: 수제 보타이, 실크 포켓치프, 부토니에 등"
+                          className={inputCls}
+                        />
+                      </label>
+                    ) : (
+                      <div className={`grid gap-3 ${join.couponDiscountType === 'percent' ? 'sm:grid-cols-2' : ''}`}>
+                        <label className={fieldLabel}>
+                          {join.couponDiscountType === 'amount' ? '할인 금액' : '할인 비율'}
+                          <span className="relative mt-1.5 block">
+                            <input
+                              type="text"
+                              inputMode="numeric"
+                              pattern="[0-9]*"
+                              value={join.couponDiscountValue}
+                              onChange={(e) => updateJoin('couponDiscountValue', e.target.value.replace(/[^0-9]/g, ''))}
+                              placeholder={join.couponDiscountType === 'amount' ? '예: 50000' : '예: 10'}
+                              className={`${inputBaseCls} pr-11 tabular-nums`}
+                            />
+                            <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[13.5px] font-semibold text-ink/50">
+                              {join.couponDiscountType === 'amount' ? '원' : '%'}
+                            </span>
+                          </span>
+                        </label>
+
+                        {join.couponDiscountType === 'percent' && (
+                          <label className={fieldLabel}>
+                            최대 할인 금액
+                            <span className="ml-1 text-[11.5px] font-normal text-ink/45">선택</span>
+                            <span className="relative mt-1.5 block">
+                              <input
+                                type="text"
+                                inputMode="numeric"
+                                pattern="[0-9]*"
+                                value={join.couponMaxDiscount}
+                                onChange={(e) => updateJoin('couponMaxDiscount', e.target.value.replace(/[^0-9]/g, ''))}
+                                placeholder="예: 100000"
+                                className={`${inputBaseCls} pr-11 tabular-nums`}
+                              />
+                              <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[13.5px] font-semibold text-ink/50">
+                                원
+                              </span>
+                            </span>
+                          </label>
+                        )}
+                      </div>
+                    )}
+
                     <label className={fieldLabel}>
-                      {join.couponDiscountType === 'amount' ? '할인 금액' : '할인 비율'}
+                      최소 이용/결제 금액
+                      <span className="ml-1 text-[11.5px] font-normal text-ink/45">선택</span>
                       <span className="relative mt-1.5 block">
                         <input
                           type="text"
                           inputMode="numeric"
                           pattern="[0-9]*"
-                          value={join.couponDiscountValue}
-                          onChange={(e) => updateJoin('couponDiscountValue', e.target.value.replace(/[^0-9]/g, ''))}
-                          placeholder={join.couponDiscountType === 'amount' ? '예: 50000' : '예: 10'}
+                          value={join.couponMinAmount}
+                          onChange={(e) => updateJoin('couponMinAmount', e.target.value.replace(/[^0-9]/g, ''))}
+                          placeholder="예: 1000000"
                           className={`${inputBaseCls} pr-11 tabular-nums`}
                         />
                         <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[13.5px] font-semibold text-ink/50">
-                          {join.couponDiscountType === 'amount' ? '원' : '%'}
+                          원
                         </span>
                       </span>
+                      {couponMinAmountText(join) && (
+                        <span className="mt-1.5 block text-[11.5px] font-normal leading-relaxed text-ink/45">
+                          {couponMinAmountText(join)}
+                        </span>
+                      )}
                     </label>
-                    </div>
 
                     <label className={fieldLabel}>
                       쿠폰 조건 / 상세 내용
