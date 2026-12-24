@@ -1,11 +1,11 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { loadFavorites, writeFavorite } from '@/lib/favorites';
 import { telHref } from '@/lib/format';
 import { shareVendor } from '@/lib/share';
 import type { Vendor } from '@/lib/types';
-import { IconHeart, IconHeartFilled, IconNavigation, IconPhone, IconShare } from './icons';
+import { IconClose, IconHeart, IconHeartFilled, IconNavigation, IconPhone, IconShare } from './icons';
 
 interface VendorActionsProps {
   vendor: Vendor;
@@ -37,15 +37,45 @@ function kakaoMapHref(vendor: Vendor): string {
 /** 티맵 길찾기 링크 — 좌표가 있으면 route, 없으면 검색. 모바일에서 누르면 T맵 앱이 바로 열립니다. */
 function tmapHref(vendor: Vendor): string {
   if (typeof vendor.lat === 'number' && typeof vendor.lng === 'number') {
-    return `tmap://route?goalname=${encodeURIComponent(vendor.name)}&goalx=${vendor.lng}&goaly=${vendor.lat}`;
+    return `tmap://route?goalname=${encodeURIComponent(vendor.name)}&goalx=${vendor.lng}&goaly=${vendor.lat}&reqCoordType=WGS84&resCoordType=WGS84`;
   }
   return `tmap://search?name=${encodeURIComponent(vendor.address || vendor.name)}`;
+}
+
+type MobilePlatform = 'ios' | 'android';
+
+const TMAP_STORE_URL: Record<MobilePlatform, string> = {
+  ios: 'https://apps.apple.com/kr/app/id431589174',
+  android: 'https://play.google.com/store/apps/details?id=com.skt.tmap.ku',
+};
+const TMAP_STORE_LABEL: Record<MobilePlatform, string> = {
+  ios: 'App Store에서 티맵 설치',
+  android: 'Google Play에서 티맵 설치',
+};
+const TMAP_PC_MESSAGE = '티맵은 모바일 앱에서만 열려요. PC에서는 카카오맵을 이용해 주세요.';
+const TMAP_FALLBACK_MESSAGE =
+  '티맵 앱이 열리지 않았어요. 앱이 설치되어 있는지 확인하거나, 카카오톡 등에서 열었다면 Safari/Chrome으로 열어 주세요.';
+const TMAP_FALLBACK_DELAY_MS = 1500;
+
+function detectMobilePlatform(ua: string): MobilePlatform | null {
+  if (/iPhone|iPad|iPod/i.test(ua)) return 'ios';
+  if (/Android/i.test(ua)) return 'android';
+  return null;
 }
 
 export default function VendorActions({ vendor, isFavorite, onToggleFavorite, onNotify }: VendorActionsProps) {
   const controlled = typeof onToggleFavorite === 'function';
   const [internalFav, setInternalFav] = useState(false);
   const [feedback, setFeedback] = useState('');
+  const [tmapNotice, setTmapNotice] = useState<MobilePlatform | null>(null);
+  const tmapWatchCleanupRef = useRef<(() => void) | null>(null);
+
+  const clearTmapWatch = () => {
+    tmapWatchCleanupRef.current?.();
+    tmapWatchCleanupRef.current = null;
+  };
+
+  useEffect(() => clearTmapWatch, []);
 
   useEffect(() => {
     if (controlled) return;
@@ -61,6 +91,44 @@ export default function VendorActions({ vendor, isFavorite, onToggleFavorite, on
   const notify = (message: string) => {
     if (onNotify) onNotify(message);
     else setFeedback(message);
+  };
+
+  const handleTmapClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    event.preventDefault();
+    clearTmapWatch();
+    setTmapNotice(null);
+
+    const platform = detectMobilePlatform(navigator.userAgent || '');
+    if (!platform) {
+      notify(TMAP_PC_MESSAGE);
+      return;
+    }
+
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const cleanup = () => {
+      if (timer !== undefined) clearTimeout(timer);
+      timer = undefined;
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      window.removeEventListener('pagehide', onPageHide);
+      if (tmapWatchCleanupRef.current === cleanup) tmapWatchCleanupRef.current = null;
+    };
+    const onVisibilityChange = () => {
+      // 앱이 전환되어 페이지가 숨겨지면 앱이 열린 것으로 보고 안내를 띄우지 않습니다.
+      if (document.hidden) cleanup();
+    };
+    const onPageHide = () => cleanup();
+
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    window.addEventListener('pagehide', onPageHide);
+    timer = setTimeout(() => {
+      const stillVisible = !document.hidden;
+      cleanup();
+      if (stillVisible) setTmapNotice(platform);
+    }, TMAP_FALLBACK_DELAY_MS);
+    tmapWatchCleanupRef.current = cleanup;
+
+    // 인앱 브라우저·iOS Safari 호환성을 위해 location.href로 직접 호출합니다.
+    window.location.href = tmapRouteHref;
   };
 
   const active = controlled ? Boolean(isFavorite) : internalFav;
@@ -106,11 +174,37 @@ export default function VendorActions({ vendor, isFavorite, onToggleFavorite, on
             <IconNavigation className="h-4 w-4" />
             카카오맵 길찾기
           </a>
-          <a href={tmapRouteHref} className={tmapBtn} aria-label={`${vendor.name} 티맵 길찾기`}>
+          <a href={tmapRouteHref} onClick={handleTmapClick} className={tmapBtn} aria-label={`${vendor.name} 티맵 길찾기`}>
             <IconNavigation className="h-4 w-4" />
             티맵 길찾기
           </a>
         </div>
+
+        {tmapNotice && (
+          <div
+            role="status"
+            data-testid="tmap-fallback"
+            className="relative rounded-2xl border border-line-strong bg-paper px-3.5 py-3 pr-9 text-[12.5px] leading-relaxed text-ink shadow-card"
+          >
+            <p>{TMAP_FALLBACK_MESSAGE}</p>
+            <a
+              href={TMAP_STORE_URL[tmapNotice]}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-2 inline-flex h-9 items-center justify-center rounded-full bg-[#0064FF] px-3.5 text-[12.5px] font-semibold text-white transition hover:bg-[#0052D6] active:scale-[0.98]"
+            >
+              {TMAP_STORE_LABEL[tmapNotice]}
+            </a>
+            <button
+              type="button"
+              onClick={() => setTmapNotice(null)}
+              aria-label="티맵 안내 닫기"
+              className="absolute right-2 top-2 grid h-7 w-7 place-items-center rounded-full text-ink/50 transition hover:bg-ink/5 hover:text-ink"
+            >
+              <IconClose className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        )}
 
         {/* 3행: 찜하기 · 공유하기 */}
         <div className="grid grid-cols-2 gap-2">
