@@ -1,5 +1,17 @@
 import type { Config } from 'tailwindcss';
 
+// 제목·본문 모두 Pretendard 하나로 통일합니다.
+const pretendard = [
+  '"Pretendard Variable"',
+  'Pretendard',
+  '-apple-system',
+  'BlinkMacSystemFont',
+  '"Apple SD Gothic Neo"',
+  '"Malgun Gothic"',
+  'system-ui',
+  'sans-serif',
+];
+
 const config: Config = {
   content: ['./src/**/*.{ts,tsx}'],
   theme: {
@@ -23,18 +35,9 @@ const config: Config = {
         'line-strong': 'rgba(22, 33, 29, 0.22)',
       },
       fontFamily: {
-        sans: [
-          '"Pretendard Variable"',
-          'Pretendard',
-          '-apple-system',
-          'BlinkMacSystemFont',
-          '"Apple SD Gothic Neo"',
-          '"Malgun Gothic"',
-          'system-ui',
-          'sans-serif',
-        ],
-        display: ['"Cormorant Garamond"', '"Noto Serif KR"', 'ui-serif', 'Georgia', 'serif'],
-        serif: ['"Noto Serif KR"', '"Cormorant Garamond"', 'ui-serif', 'Georgia', 'serif'],
+        sans: pretendard,
+        display: pretendard,
+        serif: pretendard,
       },
       boxShadow: {
         card: '0 1px 2px rgba(16, 42, 34, 0.04), 0 8px 24px -12px rgba(16, 42, 34, 0.18)',

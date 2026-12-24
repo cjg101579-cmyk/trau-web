@@ -79,17 +79,21 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="ko">
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link rel="preconnect" href="https://cdn.jsdelivr.net" crossOrigin="anonymous" />
-        {/* 한글 본문: Pretendard / 영문·제목 디스플레이: Cormorant Garamond + Noto Serif KR */}
+        {/* 네이버 지도 SDK·스타일·타일 호스트를 미리 연결해 첫 지도 표시를 빠르게 합니다 */}
+        <link rel="preconnect" href="https://oapi.map.naver.com" />
+        <link rel="preconnect" href="https://nrbe.pstatic.net" />
+        <link rel="preconnect" href="https://ssl.pstatic.net" />
+        <link rel="dns-prefetch" href="https://oapi.map.naver.com" />
+        <link rel="dns-prefetch" href="https://nrbe.pstatic.net" />
+        <link rel="dns-prefetch" href="https://nrbe.map.naver.net" />
+        <link rel="dns-prefetch" href="https://map.pstatic.net" />
+        <link rel="dns-prefetch" href="https://ssl.pstatic.net" />
+        <link rel="dns-prefetch" href="https://kr-col-ext.nelo.navercorp.com" />
+        {/* 전 페이지 웹폰트: Pretendard Variable (본문·제목 모두 Pretendard 하나로 통일) */}
         <link
           rel="stylesheet"
           href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
-        />
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Noto+Serif+KR:wght@400;500;600;700&display=swap"
         />
       </head>
       <body className="min-h-dvh bg-ivory font-sans text-ink antialiased">

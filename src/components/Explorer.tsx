@@ -1,9 +1,10 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { shortSidoName } from '@/lib/regions';
 import { distanceToVendor } from '@/lib/geo';
 import { loadFavorites, writeFavorite } from '@/lib/favorites';
+import { preloadNaverMaps } from '@/lib/naverMaps';
 import type { CategoryId, CategoryTabMeta, NaverMapRuntimeConfig, UserPosition, Vendor } from '@/lib/types';
 import CategoryTabs from './CategoryTabs';
 import EmptyState from './EmptyState';
@@ -13,7 +14,7 @@ import NaverMap from './NaverMap';
 import SiteHeader from './SiteHeader';
 import VendorCard from './VendorCard';
 import VendorDetail from './VendorDetail';
-import { IconList, IconMap, IconSearch } from './icons';
+import { IconArrowLeft, IconList, IconMap, IconSearch } from './icons';
 
 interface ExplorerProps {
   categories: CategoryTabMeta[];
@@ -23,6 +24,17 @@ interface ExplorerProps {
 }
 
 const EMPTY_VENDORS: Vendor[] = [];
+
+/** 검색 비교용: 소문자로 바꾸고 모든 공백을 제거합니다. ("제이케이 옴므" ↔ "제이케이옴므") */
+function compactText(value: string): string {
+  return value.toLowerCase().replace(/\s+/g, '');
+}
+
+/** 시·군·구 이름에서 행정 접미사(구·시·군)를 떼어 검색 매칭에 함께 사용합니다. ("강남구" → "강남") */
+function shortSigunguName(sigungu: string): string {
+  const stripped = sigungu.replace(/(특별시|광역시|특별자치시|특별자치도|도|시|군|구)$/, '').trim();
+  return stripped.length >= 2 ? stripped : '';
+}
 
 export default function Explorer({ categories, vendorsByCategory, naver, initialCategory }: ExplorerProps) {
   const [category, setCategory] = useState<CategoryId>(initialCategory);
@@ -35,6 +47,7 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
   const [geoMessage, setGeoMessage] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [mobileView, setMobileView] = useState<'list' | 'map'>('list');
+  const [resultsShownOnce, setResultsShownOnce] = useState(false);
   const [toast, setToast] = useState<{ message: string; at: number } | null>(null);
 
   /* 브라우저 저장소의 찜 목록 불러오기 + 공유 링크(?v=) 초기 선택 */
@@ -64,6 +77,32 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
     return () => clearTimeout(timer);
   }, [toast]);
 
+  /* 첫 화면에서도 네이버 지도 SDK를 백그라운드로 미리 받아 둡니다 (첫 검색 시 지도 로딩 단축) */
+  useEffect(() => {
+    const keyId = naver.keyId;
+    if (!keyId) return;
+    let cancelled = false;
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, options?: { timeout: number }) => number;
+      cancelIdleCallback?: (handle: number) => void;
+    };
+    const run = () => {
+      if (!cancelled) preloadNaverMaps(keyId, naver.keyParam);
+    };
+    let idleId: number | undefined;
+    let timerId: ReturnType<typeof setTimeout> | undefined;
+    if (typeof w.requestIdleCallback === 'function') {
+      idleId = w.requestIdleCallback(run, { timeout: 1500 });
+    } else {
+      timerId = setTimeout(run, 600);
+    }
+    return () => {
+      cancelled = true;
+      if (idleId !== undefined && typeof w.cancelIdleCallback === 'function') w.cancelIdleCallback(idleId);
+      if (timerId !== undefined) clearTimeout(timerId);
+    };
+  }, [naver.keyId, naver.keyParam]);
+
   /* ESC 로 상세 닫기 */
   useEffect(() => {
     if (!selectedId) return;
@@ -92,13 +131,37 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
     [normalizedQuery],
   );
 
+  const categoryLabelById = useMemo(() => {
+    const map: Record<string, string> = {};
+    for (const item of categories) map[item.id] = item.label;
+    return map;
+  }, [categories]);
+
   const filtered = useMemo(() => {
     let list = categoryVendors.filter((vendor) => {
       if (favOnly && !favorites.has(vendor.id)) return false;
       if (queryTokens.length > 0) {
-        // 매장명·시도(약칭 포함)·시군구·주소·업종·전화번호에서 모든 검색어 토큰을 찾습니다.
-        const haystack = `${vendor.name} ${vendor.sido} ${shortSidoName(vendor.sido)} ${vendor.sigungu} ${vendor.address} ${vendor.subCategory} ${vendor.phone}`.toLowerCase();
-        if (!queryTokens.every((token) => haystack.includes(token))) return false;
+        // 매장명·시도(약칭 포함)·시군구(접미사 제외 포함)·업종·주소·전화번호를
+        // ① 띄어쓴 그대로와 ② 공백을 모두 지운 문자열 두 가지로 비교합니다.
+        // 예: "제이케이옴므" ↔ "제이케이 옴므", "리젠트 옴므" ↔ "리젠트옴므 은평점", "강남맞춤" ↔ "강남구 … 맞춤정장"
+        const haystack = [
+          vendor.name,
+          vendor.sido,
+          shortSidoName(vendor.sido),
+          vendor.sigungu,
+          shortSigunguName(vendor.sigungu),
+          categoryLabelById[vendor.category] ?? '',
+          vendor.subCategory,
+          vendor.address,
+          vendor.phone,
+        ]
+          .join(' ')
+          .toLowerCase();
+        const compactHaystack = compactText(haystack);
+        const matches = queryTokens.every(
+          (token) => haystack.includes(token) || compactHaystack.includes(compactText(token)),
+        );
+        if (!matches) return false;
       }
       return true;
     });
@@ -115,7 +178,7 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
       list = withDistance.map((entry) => entry.vendor);
     }
     return list;
-  }, [categoryVendors, favOnly, favorites, queryTokens, nearby, userPos]);
+  }, [categoryVendors, categoryLabelById, favOnly, favorites, queryTokens, nearby, userPos]);
 
   const selectedVendor = useMemo(
     () => (selectedId ? filtered.find((vendor) => vendor.id === selectedId) ?? null : null),
@@ -131,6 +194,11 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
    * 검색어 입력·내 위치 기준·찜한 매장·공유 링크(?v=) 중 하나라도 걸리면 결과 화면(목록 + 지도)으로 전환합니다.
    */
   const isLanding = normalizedQuery === '' && !favOnly && !nearby && selectedId === null;
+
+  /* 결과 화면을 한 번이라도 연 뒤에는 랜딩으로 돌아가도 언마운트하지 않아 지도 타일·인스턴스를 재사용합니다. */
+  useEffect(() => {
+    if (!isLanding) setResultsShownOnce(true);
+  }, [isLanding]);
 
   const resetFilters = useCallback(() => {
     setQuery('');
@@ -238,6 +306,24 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
   const detailFavorite = selectedVendor ? favorites.has(selectedVendor.id) : false;
   const detailDistance = selectedVendor && nearbyPos ? distanceToVendor(nearbyPos, selectedVendor) : null;
 
+  const sidebarRef = useRef<HTMLElement | null>(null);
+  const mobileDetailRef = useRef<HTMLDivElement | null>(null);
+
+  /* 매장 선택 시: 데스크톱은 왼쪽 패널 맨 위로, 모바일은 상세가 보이도록 스크롤 */
+  useEffect(() => {
+    if (!selectedVendor) return;
+    const isDesktop = window.matchMedia('(min-width: 1024px)').matches;
+    if (isDesktop) {
+      if (sidebarRef.current) sidebarRef.current.scrollTop = 0;
+      return;
+    }
+    if (mobileView === 'map') {
+      mobileDetailRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    } else {
+      sidebarRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, [selectedVendor, mobileView]);
+
   return (
     <div className="flex min-h-dvh flex-col bg-ivory">
       <SiteHeader
@@ -271,8 +357,9 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
           />
         </div>
 
-        {!isLanding && (
-          <>
+        {/* 결과 화면(탭·목록/상세·지도) — 첫 화면 전에는 렌더하지 않고, 한 번 열린 뒤에는 마운트를 유지해 지도 타일을 다시 받지 않습니다 */}
+        {resultsShownOnce && (
+        <div className={isLanding ? 'hidden' : undefined} aria-hidden={isLanding || undefined}>
         {/* 카테고리 탭 (활성 카테고리가 2개 이상일 때만 표시) */}
         {categories.length > 1 && (
           <div className="mb-4">
@@ -310,68 +397,105 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
           </div>
         </div>
 
-        {/* 본문: 좌측 목록 / 우측 지도 */}
+        {/* 본문: 좌측 목록/매장 안내 · 우측 지도(핀만 표시) */}
         <div className="mt-4 grid gap-5 lg:grid-cols-[minmax(0,450px)_minmax(0,1fr)] lg:items-start">
-          {/* 목록 */}
+          {/* 목록 — 매장을 선택하면 같은 패널이 매장 안내로 바뀝니다 (지도 위에 겹치지 않음) */}
           <section
-            aria-label="매장 목록"
-            className={`${mobileView === 'list' ? 'block' : 'hidden'} lg:sticky lg:top-[84px] lg:block lg:max-h-[calc(100dvh_-_100px)] lg:overflow-y-auto lg:pr-1.5`}
+            ref={sidebarRef}
+            aria-label={selectedVendor ? '선택한 매장 정보' : '매장 목록'}
+            className={`${mobileView === 'list' ? 'block' : 'hidden'} scroll-mt-24 lg:sticky lg:top-[84px] lg:block lg:max-h-[calc(100dvh_-_100px)] lg:overflow-y-auto lg:pr-1.5 lg:scroll-mt-0`}
           >
-            <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 px-1">
-              <p className="text-[12.5px] text-ink/55">
-                <strong className="font-semibold text-ink">{filtered.length}</strong>곳
-                {nearby && userPos && <span> · 현재 위치에서 가까운 순</span>}
-                {favOnly && <span> · 찜한 매장만</span>}
-              </p>
-              <div className="flex items-center gap-2.5">
-                {hasActiveFilters && (
+            {selectedVendor ? (
+              <div className="animate-fade-in">
+                <div className="mb-2.5 flex items-center justify-between gap-2 px-1">
                   <button
                     type="button"
-                    onClick={resetFilters}
-                    className="shrink-0 text-[11.5px] font-medium text-brass-ink underline-offset-2 hover:underline"
+                    onClick={closeDetail}
+                    className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-line bg-white/80 pl-2.5 pr-3.5 text-[12.5px] font-medium text-ink/75 transition hover:border-brass/50 hover:text-brass-ink"
                   >
-                    검색 초기화
+                    <IconArrowLeft className="h-4 w-4" />
+                    목록으로
                   </button>
-                )}
-                <span className="hidden text-[11.5px] text-ink/35 lg:inline">카드를 누르면 지도에 표시돼요</span>
+                  <p className="text-[12px] text-ink/50">
+                    <strong className="font-semibold text-ink">{filtered.length}</strong>곳 중 선택
+                    {favOnly && <span> · 찜한 매장만</span>}
+                  </p>
+                </div>
+
+                <div className="rounded-[22px] border border-line bg-white p-5 shadow-card">
+                  <VendorDetail
+                    vendor={selectedVendor}
+                    isFavorite={detailFavorite}
+                    onToggleFavorite={toggleFav}
+                    onNotify={notify}
+                    onClose={closeDetail}
+                    distanceKm={detailDistance}
+                  />
+                </div>
+
+                <p className="mt-4 px-1 text-[11px] leading-relaxed text-ink/35 lg:hidden">
+                  매장 정보는 네이버지도 공개 정보 기준이며, 실제 영업시간·가격은 방문 전 매장에 확인해 주세요.
+                </p>
               </div>
-            </div>
-
-            {filtered.length === 0 ? (
-              <EmptyState
-                icon={<IconSearch className="h-7 w-7" />}
-                title={favOnly ? '찜한 매장이 없어요' : '조건에 맞는 매장이 없어요'}
-                message={
-                  favOnly
-                    ? '매장 카드의 하트를 눌러 마음에 드는 곳을 담아 보세요.'
-                    : '검색어를 줄이거나 다른 지역명·매장명으로 검색해 보세요.'
-                }
-                actionLabel="검색 초기화"
-                onAction={resetFilters}
-              />
             ) : (
-              <ol className="space-y-2.5">
-                {filtered.map((vendor) => (
-                  <li key={vendor.id}>
-                    <VendorCard
-                      vendor={vendor}
-                      selected={vendor.id === selectedId}
-                      isFavorite={favorites.has(vendor.id)}
-                      distanceKm={nearbyPos ? distanceToVendor(nearbyPos, vendor) : null}
-                      onSelect={() => handleSelect(vendor.id)}
-                      onToggleFavorite={() => toggleFav(vendor.id)}
-                    />
-                  </li>
-                ))}
-              </ol>
-            )}
+              <>
+                <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 px-1">
+                  <p className="text-[12.5px] text-ink/55">
+                    <strong className="font-semibold text-ink">{filtered.length}</strong>곳
+                    {nearby && userPos && <span> · 현재 위치에서 가까운 순</span>}
+                    {favOnly && <span> · 찜한 매장만</span>}
+                  </p>
+                  <div className="flex items-center gap-2.5">
+                    {hasActiveFilters && (
+                      <button
+                        type="button"
+                        onClick={resetFilters}
+                        className="shrink-0 text-[11.5px] font-medium text-brass-ink underline-offset-2 hover:underline"
+                      >
+                        검색 초기화
+                      </button>
+                    )}
+                    <span className="hidden text-[11.5px] text-ink/35 lg:inline">카드나 핀을 누르면 왼쪽에 매장 안내가 열려요</span>
+                  </div>
+                </div>
 
-            <p className="mt-4 px-1 text-[11px] leading-relaxed text-ink/35 lg:hidden">
-              매장 정보는 네이버지도 공개 정보 기준이며, 실제 영업시간·가격은 방문 전 매장에 확인해 주세요.
-            </p>
+                {filtered.length === 0 ? (
+                  <EmptyState
+                    icon={<IconSearch className="h-7 w-7" />}
+                    title={favOnly ? '찜한 매장이 없어요' : '조건에 맞는 매장이 없어요'}
+                    message={
+                      favOnly
+                        ? '매장 카드의 하트를 눌러 마음에 드는 곳을 담아 보세요.'
+                        : '검색어를 줄이거나 다른 지역명·매장명으로 검색해 보세요.'
+                    }
+                    actionLabel="검색 초기화"
+                    onAction={resetFilters}
+                  />
+                ) : (
+                  <ol className="space-y-2.5">
+                    {filtered.map((vendor) => (
+                      <li key={vendor.id}>
+                        <VendorCard
+                          vendor={vendor}
+                          selected={vendor.id === selectedId}
+                          isFavorite={favorites.has(vendor.id)}
+                          distanceKm={nearbyPos ? distanceToVendor(nearbyPos, vendor) : null}
+                          onSelect={() => handleSelect(vendor.id)}
+                          onToggleFavorite={() => toggleFav(vendor.id)}
+                        />
+                      </li>
+                    ))}
+                  </ol>
+                )}
+
+                <p className="mt-4 px-1 text-[11px] leading-relaxed text-ink/35 lg:hidden">
+                  매장 정보는 네이버지도 공개 정보 기준이며, 실제 영업시간·가격은 방문 전 매장에 확인해 주세요.
+                </p>
+              </>
+            )}
           </section>
 
-          {/* 지도 */}
+          {/* 지도 — 지도 위에는 핀과 클러스터만 표시하고 매장 안내는 겹치지 않습니다 */}
           <section
             aria-label="매장 지도"
             className={`${mobileView === 'map' ? 'block' : 'hidden'} lg:sticky lg:top-[84px] lg:block`}
@@ -386,59 +510,35 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
                 naverKeyId={naver.keyId}
                 naverKeyParam={naver.keyParam}
               />
-
-              {/* 데스크톱: 지도 위 플로팅 상세 패널 */}
-              {selectedVendor && (
-                <div className="absolute bottom-4 left-4 z-30 hidden max-h-[calc(100%_-_2rem)] w-[390px] animate-sheet-up overflow-y-auto rounded-3xl border border-line bg-paper/95 p-5 shadow-lift backdrop-blur lg:block">
-                  <VendorDetail
-                    vendor={selectedVendor}
-                    isFavorite={detailFavorite}
-                    onToggleFavorite={toggleFav}
-                    onNotify={notify}
-                    onClose={closeDetail}
-                    distanceKm={detailDistance}
-                  />
-                </div>
-              )}
             </div>
+
+            {/* 모바일: 지도와 분리된 아래 영역에 매장 안내 표시 */}
+            {selectedVendor && mobileView === 'map' && (
+              <div
+                ref={mobileDetailRef}
+                className="animate-fade-in mt-3 scroll-mt-24 rounded-[22px] border border-line bg-paper p-5 shadow-card lg:hidden"
+              >
+                <VendorDetail
+                  vendor={selectedVendor}
+                  isFavorite={detailFavorite}
+                  onToggleFavorite={toggleFav}
+                  onNotify={notify}
+                  onClose={closeDetail}
+                  distanceKm={detailDistance}
+                />
+              </div>
+            )}
+
             <p className="mt-2 hidden px-1 text-[11px] text-ink/35 lg:block">
               지도 핀을 눌러 매장을 선택하세요. 확대하면 개별 매장 핀이 보입니다.
             </p>
           </section>
         </div>
-          </>
+        </div>
         )}
       </main>
 
       {!isLanding && <Footer />}
-
-      {/* 모바일: 바텀시트 상세 */}
-      {selectedVendor && (
-        <>
-          <button
-            type="button"
-            aria-label="배경을 눌러 상세 닫기"
-            onClick={closeDetail}
-            className="animate-fade-in fixed inset-0 z-40 bg-ink/35 backdrop-blur-[2px] lg:hidden"
-          />
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label={`${selectedVendor.name} 상세 정보`}
-            className="animate-sheet-up fixed inset-x-0 bottom-0 z-50 max-h-[86dvh] overflow-y-auto rounded-t-[28px] border-t border-line bg-paper px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-3 shadow-lift lg:hidden"
-          >
-            <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-ink/15" aria-hidden="true" />
-            <VendorDetail
-              vendor={selectedVendor}
-              isFavorite={detailFavorite}
-              onToggleFavorite={toggleFav}
-              onNotify={notify}
-              onClose={closeDetail}
-              distanceKm={detailDistance}
-            />
-          </div>
-        </>
-      )}
 
       {/* 토스트 */}
       <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-6 z-[70] flex justify-center px-4">

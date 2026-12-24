@@ -23,18 +23,22 @@ interface NaverMapProps {
 
 type MapStatus = 'no-key' | 'loading' | 'ready' | 'error';
 
-/** 네이버 지도 마커 아이콘(HTML/SVG content 방식) */
+/** 네이버 지도 마커 아이콘(HTML/SVG content 방식) — 진한 네이비 핀 */
+const PIN_NAVY = '#142442';
+const PIN_NAVY_SELECTED = '#0B1528';
+
 function pinIcon(naver: NaverMaps, selected: boolean) {
-  const width = selected ? 38 : 30;
-  const height = selected ? 48 : 38;
-  const fill = selected ? '#16211D' : '#9C7A3C';
-  const stroke = selected ? '#9C7A3C' : '#F7FCFA';
+  const width = selected ? 40 : 30;
+  const height = selected ? 50 : 38;
+  const fill = selected ? PIN_NAVY_SELECTED : PIN_NAVY;
+  const stroke = selected ? '#DCF3E9' : '#FFFFFF';
   const inner = selected
-    ? '<circle cx="18" cy="17" r="5.2" fill="#F7FCFA" stroke="#9C7A3C" stroke-width="1.2"/>'
-    : '<circle cx="18" cy="17" r="5.2" fill="#F7FCFA"/>';
+    ? '<circle cx="18" cy="17" r="5.4" fill="#DCF3E9" stroke="#9C7A3C" stroke-width="1.2"/>'
+    : '<circle cx="18" cy="17" r="5.2" fill="#FFFFFF"/>';
+  const filter = selected ? ' style="filter: drop-shadow(0 3px 4px rgba(11,21,40,0.45));"' : '';
   const svg =
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 36 46" fill="none">` +
-    `<path d="M18 1.5C9.44 1.5 2.5 8.44 2.5 17c0 11.9 15.5 27 15.5 27s15.5-15.1 15.5-27C33.5 8.44 26.56 1.5 18 1.5Z" fill="${fill}" stroke="${stroke}" stroke-width="2"/>` +
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 36 46" fill="none"${filter}>` +
+    `<path d="M18 1.5C9.44 1.5 2.5 8.44 2.5 17c0 11.9 15.5 27 15.5 27s15.5-15.1 15.5-27C33.5 8.44 26.56 1.5 18 1.5Z" fill="${fill}" stroke="${stroke}" stroke-width="${selected ? 2.4 : 2}"/>` +
     `${inner}</svg>`;
   return {
     content: svg,
@@ -52,6 +56,7 @@ export default function NaverMap({ vendors, selectedId, onSelect, userPos, nearb
   const onSelectRef = useRef(onSelect);
 
   const [status, setStatus] = useState<MapStatus>(naverKeyId ? 'loading' : 'no-key');
+  const [tilesReady, setTilesReady] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [attempt, setAttempt] = useState(0);
 
@@ -59,50 +64,130 @@ export default function NaverMap({ vendors, selectedId, onSelect, userPos, nearb
     onSelectRef.current = onSelect;
   }, [onSelect]);
 
-  /* 1) 지도 초기화 */
+  /*
+   * 1) 지도 초기화
+   * - 컨테이너가 실제로 보일 때(높이·너비 > 0)만 지도를 만듭니다. 첫 화면·모바일 목록처럼
+   *   숨겨진 동안에는 맵을 유지해 두고, 다시 보일 때 크기 변경(resize)만 알려 타일을 다시 받지 않습니다.
+   */
   useEffect(() => {
     if (!naverKeyId) {
       setStatus('no-key');
       return;
     }
-    let cancelled = false;
-    setStatus('loading');
-    setErrorMessage('');
+    const container = containerRef.current;
+    if (!container) return;
 
-    loadNaverMaps(naverKeyId, naverKeyParam)
-      .then(() => {
-        if (cancelled || !containerRef.current) return;
-        const naver = (window as unknown as { naver?: NaverMaps }).naver;
-        if (!naver?.maps) {
-          setErrorMessage('네이버 지도 객체를 찾지 못했어요. 잠시 후 다시 시도해 주세요.');
-          setStatus('error');
-          return;
-        }
-        const map = new naver.maps.Map(containerRef.current, {
-          center: new naver.maps.LatLng(36.4, 127.8),
-          zoom: 7,
-          minZoom: 5,
-          maxZoom: 19,
-          zoomControl: true,
-          zoomControlOptions: { position: naver.maps.Position.BOTTOM_RIGHT },
-          mapTypeControl: false,
-          scaleControl: false,
-          logoControl: true,
-          mapDataControl: false,
-          keyboardShortcuts: true,
-        });
-        mapRef.current = map;
-        setStatus('ready');
-      })
-      .catch((error: unknown) => {
-        if (cancelled) return;
-        resetNaverMapsLoader();
-        setErrorMessage(error instanceof Error ? error.message : '지도를 불러오지 못했어요.');
-        setStatus('error');
+    let cancelled = false;
+    let started = false;
+    let resizeRaf = 0;
+    let tilesFallback: ReturnType<typeof setTimeout> | undefined;
+
+    const clearTilesFallback = () => {
+      if (tilesFallback !== undefined) {
+        clearTimeout(tilesFallback);
+        tilesFallback = undefined;
+      }
+    };
+
+    const armTilesFallback = () => {
+      clearTilesFallback();
+      // tilesloaded 이벤트가 오지 않아도 로딩 표시가 계속 남지 않도록 5초 뒤 자동 해제
+      tilesFallback = setTimeout(() => {
+        if (!cancelled) setTilesReady(true);
+      }, 5000);
+    };
+
+    const createMap = () => {
+      if (cancelled || mapRef.current || !containerRef.current) return;
+      const el = containerRef.current;
+      if (el.clientWidth === 0 || el.clientHeight === 0) return;
+      const naver = (window as unknown as { naver?: NaverMaps }).naver;
+      if (!naver?.maps) return;
+
+      const map = new naver.maps.Map(el, {
+        center: new naver.maps.LatLng(36.4, 127.8),
+        zoom: 7,
+        minZoom: 5,
+        maxZoom: 19,
+        zoomControl: true,
+        zoomControlOptions: { position: naver.maps.Position.BOTTOM_RIGHT },
+        mapTypeControl: false,
+        scaleControl: false,
+        logoControl: true,
+        mapDataControl: false,
+        keyboardShortcuts: true,
       });
+      mapRef.current = map;
+      setTilesReady(false);
+      armTilesFallback();
+      naver.maps.Event.addListener(map, 'tilesloaded', () => {
+        if (cancelled) return;
+        clearTilesFallback();
+        setTilesReady(true);
+      });
+      setStatus('ready');
+    };
+
+    const start = () => {
+      if (cancelled || started) return;
+      started = true;
+      setStatus('loading');
+      setErrorMessage('');
+      loadNaverMaps(naverKeyId, naverKeyParam)
+        .then(() => {
+          if (cancelled) return;
+          const naver = (window as unknown as { naver?: NaverMaps }).naver;
+          if (!naver?.maps) {
+            setErrorMessage('네이버 지도 객체를 찾지 못했어요. 잠시 후 다시 시도해 주세요.');
+            setStatus('error');
+            return;
+          }
+          createMap();
+        })
+        .catch((error: unknown) => {
+          if (cancelled) return;
+          resetNaverMapsLoader();
+          setErrorMessage(error instanceof Error ? error.message : '지도를 불러오지 못했어요.');
+          setStatus('error');
+        });
+    };
+
+    const resizeObserver = new ResizeObserver(() => {
+      if (cancelled) return;
+      const el = containerRef.current;
+      if (!el || el.clientWidth === 0 || el.clientHeight === 0) return;
+      if (!mapRef.current) {
+        // 지도가 아직 없을 때: SDK가 이미 있으면 바로 생성, 아니면 그때 로드를 시작합니다.
+        const w = window as unknown as { naver?: NaverMaps };
+        if (w.naver?.maps) createMap();
+        else start();
+        return;
+      }
+      const map = mapRef.current;
+      if (resizeRaf) cancelAnimationFrame(resizeRaf);
+      resizeRaf = requestAnimationFrame(() => {
+        resizeRaf = 0;
+        if (cancelled || !mapRef.current) return;
+        try {
+          const naver = (window as unknown as { naver?: NaverMaps }).naver;
+          if (naver?.maps) naver.maps.Event.trigger(map, 'resize');
+          if (typeof map.refresh === 'function') map.refresh();
+        } catch {
+          // noop
+        }
+      });
+    });
+    resizeObserver.observe(container);
+
+    // 지금 보이면(첫 결과 화면) 바로 시작하고, 숨겨진 상태면 보이게 될 때 ResizeObserver가 시작합니다.
+    if (container.clientWidth > 0 && container.clientHeight > 0) start();
+    else setStatus('loading');
 
     return () => {
       cancelled = true;
+      clearTilesFallback();
+      if (resizeRaf) cancelAnimationFrame(resizeRaf);
+      resizeObserver.disconnect();
       const map = mapRef.current;
       if (map) {
         try {
@@ -372,15 +457,37 @@ export default function NaverMap({ vendors, selectedId, onSelect, userPos, nearb
     return <OfflineMapPreview vendors={vendors} selectedId={selectedId} onSelect={onSelect} userPos={userPos} />;
   }
 
+  // SDK 로딩 중이거나, 지도는 떴지만 타일이 아직 도착하지 않은 동안 스켈레톤을 보여 줍니다.
+  const showMapSkeleton = status === 'loading' || (status === 'ready' && !tilesReady);
+
   return (
     <div className="relative h-full w-full overflow-hidden bg-sand">
       <div ref={containerRef} className="h-full w-full" style={{ width: '100%', height: '100%' }} />
 
-      {status === 'loading' && (
-        <div className="absolute inset-0 z-30 grid place-items-center bg-sand">
-          <div className="flex flex-col items-center gap-2.5 text-ink/50">
-            <span className="h-6 w-6 animate-spin rounded-full border-2 border-brass/25 border-t-brass" aria-hidden="true" />
-            <p className="text-[12.5px]">네이버 지도를 불러오는 중…</p>
+      {showMapSkeleton && (
+        <div className="absolute inset-0 z-30 overflow-hidden bg-sand">
+          {/* 은은한 민트·아이보리 톤 지도 스켈레톤 (타일이 오기 전 빈 흰 박스 대신 표시) */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 opacity-70"
+            style={{
+              backgroundImage:
+                'radial-gradient(circle at 1px 1px, rgba(22,33,29,0.10) 1px, transparent 0), linear-gradient(115deg, rgba(247,252,250,0.85), rgba(199,233,217,0.25) 45%, rgba(156,122,60,0.08))',
+              backgroundSize: '22px 22px, 100% 100%',
+            }}
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 animate-pulse bg-[radial-gradient(ellipse_at_center,rgba(247,252,250,0.65),transparent_70%)]"
+          />
+          <div className="absolute inset-0 grid place-items-center">
+            <div
+              role="status"
+              className="flex items-center gap-2.5 rounded-full border border-line bg-paper/90 px-4 py-2.5 text-[12.5px] text-ink/60 shadow-card backdrop-blur"
+            >
+              <span className="h-4 w-4 animate-spin rounded-full border-2 border-brass/25 border-t-brass" aria-hidden="true" />
+              지도를 불러오는 중…
+            </div>
           </div>
         </div>
       )}

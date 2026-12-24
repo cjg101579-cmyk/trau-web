@@ -51,10 +51,10 @@ body {
   width: 44px;
   height: 44px;
   border-radius: 9999px;
-  background: #16211d;
-  color: #dcf3e9;
-  border: 1.5px solid #9c7a3c;
-  box-shadow: 0 4px 14px rgba(16, 42, 34, 0.24);
+  background: #142442;
+  color: #ffffff;
+  border: 1.5px solid #f7fcfa;
+  box-shadow: 0 4px 14px rgba(11, 21, 40, 0.28);
   font-family: 'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', sans-serif;
   font-weight: 600;
   font-size: 13px;
@@ -146,15 +146,18 @@ body {
 /* 스크롤바 (데스크톱 목록) */
 @media (min-width: 1024px) {
   section[aria-label='매장 목록']::-webkit-scrollbar,
+  section[aria-label='선택한 매장 정보']::-webkit-scrollbar,
   .trau-detail-scroll::-webkit-scrollbar {
     width: 6px;
   }
   section[aria-label='매장 목록']::-webkit-scrollbar-thumb,
+  section[aria-label='선택한 매장 정보']::-webkit-scrollbar-thumb,
   .trau-detail-scroll::-webkit-scrollbar-thumb {
     background: rgba(22, 33, 29, 0.16);
     border-radius: 9999px;
   }
-  section[aria-label='매장 목록']::-webkit-scrollbar-track {
+  section[aria-label='매장 목록']::-webkit-scrollbar-track,
+  section[aria-label='선택한 매장 정보']::-webkit-scrollbar-track {
     background: transparent;
   }
 }

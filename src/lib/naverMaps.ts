@@ -39,7 +39,10 @@ export function loadNaverMaps(keyId: string, keyParam: NaverKeyParam): Promise<v
     script.dataset.trauNaverMaps = 'true';
     script.onload = () => {
       if ((window as NaverWindow).naver?.maps) finish();
-      else finish(new Error('네이버 지도 스크립트는 로드됐지만 지도 객체를 찾지 못했어요. 키 종류(ncpKeyId/ncpClientId)를 확인해 주세요.'));
+      else {
+        script.remove();
+        finish(new Error('네이버 지도 스크립트는 로드됐지만 지도 객체를 찾지 못했어요. 키 종류(ncpKeyId/ncpClientId)를 확인해 주세요.'));
+      }
     };
     script.onerror = () => {
       script.remove();
@@ -53,4 +56,18 @@ export function loadNaverMaps(keyId: string, keyParam: NaverKeyParam): Promise<v
 
 export function resetNaverMapsLoader(): void {
   loadPromise = null;
+}
+
+/**
+ * 첫 화면(랜딩)에서도 네이버 지도 SDK를 백그라운드로 미리 받아 둡니다.
+ * 지도 화면에 들어가기 전에 스크립트를 받아 두어 첫 검색 시 지도가 바로 뜨게 합니다.
+ * (이미 로드 중이거나 로드됐으면 같은 로드를 재사용합니다)
+ */
+export function preloadNaverMaps(keyId: string | null, keyParam: NaverKeyParam): void {
+  if (typeof window === 'undefined' || !keyId) return;
+  const w = window as NaverWindow;
+  if (w.naver?.maps) return;
+  loadNaverMaps(keyId, keyParam).catch(() => {
+    // 미리 받기 실패는 지도 화면에 들어갈 때 다시 시도합니다.
+  });
 }
