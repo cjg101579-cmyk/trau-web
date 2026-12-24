@@ -1,5 +1,8 @@
 import type { NaverMapRuntimeConfig } from './types';
 
+/** 환경변수가 없을 때 사용하는 기본 배포 주소 */
+const DEFAULT_SITE_URL = 'https://trau-web-nine.vercel.app';
+
 function firstEnv(...names: string[]): string {
   for (const name of names) {
     const value = process.env[name];
@@ -27,8 +30,7 @@ export function getNaverMapConfig(): NaverMapRuntimeConfig {
   else if (clientIdValue) keyParam = 'ncpClientId';
   else keyParam = 'ncpKeyId';
 
-  const siteUrl = (firstEnv('NEXT_PUBLIC_SITE_URL') || 'http://localhost:3000').replace(/\/+$/, '');
-  return { keyId, keyParam, siteUrl };
+  return { keyId, keyParam, siteUrl: getSiteUrl() };
 }
 
 export function getContactEmail(): string | null {
@@ -36,6 +38,16 @@ export function getContactEmail(): string | null {
   return email || null;
 }
 
+function withProtocol(url: string): string {
+  return /^https?:\/\//i.test(url) ? url : `https://${url}`;
+}
+
+/**
+ * 사이트 기본 URL.
+ * NEXT_PUBLIC_SITE_URL → VERCEL_PROJECT_PRODUCTION_URL → 기본 배포 주소 순으로 사용합니다.
+ * (Vercel 시스템 환경변수는 프로토콜 없이 오기 때문에 https:// 를 붙입니다)
+ */
 export function getSiteUrl(): string {
-  return (firstEnv('NEXT_PUBLIC_SITE_URL') || 'http://localhost:3000').replace(/\/+$/, '');
+  const configured = firstEnv('NEXT_PUBLIC_SITE_URL', 'VERCEL_PROJECT_PRODUCTION_URL');
+  return withProtocol(configured || DEFAULT_SITE_URL).replace(/\/+$/, '');
 }

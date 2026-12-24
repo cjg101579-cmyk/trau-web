@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { buildRegionTree } from '@/lib/regions';
+import { shortSidoName } from '@/lib/regions';
 import { distanceToVendor } from '@/lib/geo';
 import { loadFavorites, writeFavorite } from '@/lib/favorites';
 import type { CategoryId, CategoryTabMeta, NaverMapRuntimeConfig, UserPosition, Vendor } from '@/lib/types';
@@ -10,7 +10,6 @@ import EmptyState from './EmptyState';
 import FilterBar, { type GeoStatus } from './FilterBar';
 import Footer from './Footer';
 import NaverMap from './NaverMap';
-import RegionSummary from './RegionSummary';
 import SiteHeader from './SiteHeader';
 import VendorCard from './VendorCard';
 import VendorDetail from './VendorDetail';
@@ -28,8 +27,6 @@ const EMPTY_VENDORS: Vendor[] = [];
 export default function Explorer({ categories, vendorsByCategory, naver, initialCategory }: ExplorerProps) {
   const [category, setCategory] = useState<CategoryId>(initialCategory);
   const [query, setQuery] = useState('');
-  const [sido, setSido] = useState('all');
-  const [sigungu, setSigungu] = useState('all');
   const [favorites, setFavorites] = useState<Set<string>>(new Set());
   const [favOnly, setFavOnly] = useState(false);
   const [nearby, setNearby] = useState(false);
@@ -89,23 +86,19 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
     return counts;
   }, [categories, vendorsByCategory]);
 
-  const regionTree = useMemo(() => buildRegionTree(categoryVendors), [categoryVendors]);
-
-  const sigunguList = useMemo(() => {
-    if (sido === 'all') return [];
-    return regionTree.sigunguBySido[sido] ?? [];
-  }, [regionTree, sido]);
-
   const normalizedQuery = query.trim().toLowerCase();
+  const queryTokens = useMemo(
+    () => normalizedQuery.split(/\s+/).filter(Boolean),
+    [normalizedQuery],
+  );
 
   const filtered = useMemo(() => {
     let list = categoryVendors.filter((vendor) => {
-      if (sido !== 'all' && vendor.sido !== sido) return false;
-      if (sigungu !== 'all' && vendor.sigungu !== sigungu) return false;
       if (favOnly && !favorites.has(vendor.id)) return false;
-      if (normalizedQuery) {
-        const haystack = `${vendor.name} ${vendor.sido} ${vendor.sigungu} ${vendor.address} ${vendor.phone} ${vendor.subCategory}`.toLowerCase();
-        if (!haystack.includes(normalizedQuery)) return false;
+      if (queryTokens.length > 0) {
+        // 매장명·시도(약칭 포함)·시군구·주소·업종·전화번호에서 모든 검색어 토큰을 찾습니다.
+        const haystack = `${vendor.name} ${vendor.sido} ${shortSidoName(vendor.sido)} ${vendor.sigungu} ${vendor.address} ${vendor.subCategory} ${vendor.phone}`.toLowerCase();
+        if (!queryTokens.every((token) => haystack.includes(token))) return false;
       }
       return true;
     });
@@ -122,7 +115,7 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
       list = withDistance.map((entry) => entry.vendor);
     }
     return list;
-  }, [categoryVendors, sido, sigungu, favOnly, favorites, normalizedQuery, nearby, userPos]);
+  }, [categoryVendors, favOnly, favorites, queryTokens, nearby, userPos]);
 
   const selectedVendor = useMemo(
     () => (selectedId ? filtered.find((vendor) => vendor.id === selectedId) ?? null : null),
@@ -131,12 +124,10 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
 
   const nearbyPos = nearby && userPos ? userPos : null;
 
-  const hasActiveFilters = normalizedQuery !== '' || sido !== 'all' || sigungu !== 'all' || favOnly;
+  const hasActiveFilters = normalizedQuery !== '' || favOnly;
 
   const resetFilters = useCallback(() => {
     setQuery('');
-    setSido('all');
-    setSigungu('all');
     setFavOnly(false);
   }, []);
 
@@ -161,24 +152,6 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
     }
     setFavOnly((value) => !value);
   }, [favorites.size, notify]);
-
-  const handleSidoChange = useCallback((value: string) => {
-    setSido(value);
-    setSigungu('all');
-  }, []);
-
-  const handlePickRegion = useCallback(
-    (pickedSido: string, pickedSigungu: string) => {
-      if (sido === pickedSido && sigungu === pickedSigungu) {
-        setSido('all');
-        setSigungu('all');
-      } else {
-        setSido(pickedSido);
-        setSigungu(pickedSigungu);
-      }
-    },
-    [sido, sigungu],
-  );
 
   const handleNearbyClick = useCallback(() => {
     if (nearby) {
@@ -221,8 +194,6 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
   const handleCategoryChange = useCallback((nextCategory: string) => {
     setCategory(nextCategory as CategoryId);
     setQuery('');
-    setSido('all');
-    setSigungu('all');
     setFavOnly(false);
     setSelectedId(null);
     setMobileView('list');
@@ -235,7 +206,6 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
   const closeDetail = useCallback(() => setSelectedId(null), []);
 
   const activeCategoryMeta = categories.find((item) => item.id === category);
-  const totalCount = categoryVendors.length;
 
   const detailFavorite = selectedVendor ? favorites.has(selectedVendor.id) : false;
   const detailDistance = selectedVendor && nearbyPos ? distanceToVendor(nearbyPos, selectedVendor) : null;
@@ -249,49 +219,25 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
         onFavClick={toggleFavOnly}
       />
 
-      <main className="mx-auto w-full max-w-[1520px] flex-1 px-4 pb-8 pt-6 sm:px-6 lg:px-8">
-        {/* 히어로 */}
-        <section className="mb-5 sm:mb-6">
-          <h1 className="font-display text-[30px] font-semibold leading-[1.18] tracking-tight text-ink sm:text-[38px]">
-            좋은 맞춤정장을, <span className="text-brass-ink">지도에서 한눈에.</span>
-          </h1>
-          <p className="mt-2 max-w-2xl text-[13.5px] leading-relaxed text-ink/55 sm:text-[14px]">
-            네이버지도 기준 전국 맞춤정장 {totalCount}곳을 지역·이름·현재 위치로 찾아보세요. 마음에 드는 매장은 찜해 두고 네이버지도로 바로 연결됩니다.
-          </p>
-        </section>
+      <main className="mx-auto w-full max-w-[1520px] flex-1 px-4 pb-8 pt-5 sm:px-6 sm:pt-6 lg:px-8">
+        {/* 첫 화면 검색 영역: 매장·지역 검색창 + 내 위치 기준 버튼 */}
+        <div className="mb-4 max-w-3xl">
+          <FilterBar
+            query={query}
+            onQueryChange={setQuery}
+            nearbyOn={nearby}
+            geoStatus={geoStatus}
+            geoMessage={geoMessage}
+            onNearbyClick={handleNearbyClick}
+          />
+        </div>
 
         {/* 카테고리 탭 (활성 카테고리가 2개 이상일 때만 표시) */}
-        <div className="mb-4">
-          <CategoryTabs categories={categories} active={category} counts={categoryCounts} onChange={handleCategoryChange} />
-        </div>
-
-        {/* 검색·필터 */}
-        <FilterBar
-          query={query}
-          onQueryChange={setQuery}
-          sidoList={regionTree.sidoList}
-          sigunguList={sigunguList}
-          sido={sido}
-          sigungu={sigungu}
-          onSidoChange={handleSidoChange}
-          onSigunguChange={setSigungu}
-          nearbyOn={nearby}
-          geoStatus={geoStatus}
-          geoMessage={geoMessage}
-          onNearbyClick={handleNearbyClick}
-          favCount={favorites.size}
-          favOnly={favOnly}
-          onFavOnlyChange={setFavOnly}
-          resultCount={filtered.length}
-          totalCount={totalCount}
-          hasActiveFilters={hasActiveFilters}
-          onReset={resetFilters}
-        />
-
-        {/* 지역 요약 칩 */}
-        <div className="mt-3">
-          <RegionSummary vendors={categoryVendors} activeSido={sido} activeSigungu={sigungu} onPick={handlePickRegion} />
-        </div>
+        {categories.length > 1 && (
+          <div className="mb-4">
+            <CategoryTabs categories={categories} active={category} counts={categoryCounts} onChange={handleCategoryChange} />
+          </div>
+        )}
 
         {/* 모바일 목록/지도 토글 */}
         <div className="mt-4 lg:hidden">
@@ -333,17 +279,21 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
             <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 px-1">
               <p className="text-[12.5px] text-ink/55">
                 <strong className="font-semibold text-ink">{filtered.length}</strong>곳
-                {sido !== 'all' && (
-                  <span>
-                    {' '}
-                    · {sido}
-                    {sigungu !== 'all' ? ` ${sigungu}` : ''}
-                  </span>
-                )}
                 {nearby && userPos && <span> · 현재 위치에서 가까운 순</span>}
                 {favOnly && <span> · 찜한 매장만</span>}
               </p>
-              <span className="hidden text-[11.5px] text-ink/35 lg:inline">카드를 누르면 지도에 표시돼요</span>
+              <div className="flex items-center gap-2.5">
+                {hasActiveFilters && (
+                  <button
+                    type="button"
+                    onClick={resetFilters}
+                    className="shrink-0 text-[11.5px] font-medium text-brass-ink underline-offset-2 hover:underline"
+                  >
+                    검색 초기화
+                  </button>
+                )}
+                <span className="hidden text-[11.5px] text-ink/35 lg:inline">카드를 누르면 지도에 표시돼요</span>
+              </div>
             </div>
 
             {filtered.length === 0 ? (
@@ -353,9 +303,9 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
                 message={
                   favOnly
                     ? '매장 카드의 하트를 눌러 마음에 드는 곳을 담아 보세요.'
-                    : '검색어를 줄이거나 지역 필터를 초기화해 보세요.'
+                    : '검색어를 줄이거나 다른 지역명·매장명으로 검색해 보세요.'
                 }
-                actionLabel="필터 초기화"
+                actionLabel="검색 초기화"
                 onAction={resetFilters}
               />
             ) : (

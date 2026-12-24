@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import PwaRegister from '@/components/PwaRegister';
+import { getSiteUrl } from '@/lib/env';
 import './globals.css';
 
-const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/+$/, '');
+const siteUrl = getSiteUrl();
 const siteName = 'Trau · 트라우';
 const defaultTitle = 'Trau · 트라우 — 전국 맞춤정장 지도';
 const defaultDescription =
