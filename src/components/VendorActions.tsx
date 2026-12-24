@@ -279,7 +279,7 @@ export default function VendorActions({ vendor, isFavorite, onToggleFavorite, on
             <strong className="font-semibold">{vendorCoupon.title}</strong>
             <br />
             <span className="text-[11.5px] text-ink/55">
-              {vendorCoupon.badge} · {vendorCoupon.maxDiscount} · {vendorCoupon.expiresAt.replace(/-/g, '.')}까지
+              {vendorCoupon.badge} · {vendorCoupon.maxDiscount} · 발급일로부터 3개월
             </span>
           </p>
         )}

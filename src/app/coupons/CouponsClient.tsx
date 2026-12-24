@@ -44,9 +44,11 @@ function formatDateTime(iso: string): string {
   return `${formatDate(iso)} ${pad2(date.getHours())}:${pad2(date.getMinutes())}`;
 }
 
-/** 2027-06-30 → 2027.06.30 */
-function formatExpiry(date: string): string {
-  return date.replace(/-/g, '.');
+/** 2026-12-24 / 2027.03.24 같은 표기용 — ISO 는 formatDate 로 처리 */
+function formatExpiry(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  return `${date.getFullYear()}.${pad2(date.getMonth() + 1)}.${pad2(date.getDate())}`;
 }
 
 export default function CouponsClient() {
@@ -112,9 +114,14 @@ export default function CouponsClient() {
     }
   };
 
-  /** 확인 모달의 [사용 완료] — usedAt 을 기록하고 1회용으로 잠급니다. */
+  /** 확인 모달의 [사용 완료] — usedAt 을 기록하고 1회용으로 잠급니다. 기간 만료 쿠폰은 잠그지 않습니다. */
   const handleConfirmRedeem = () => {
     if (!user || !pendingRedeem) return;
+    if (pendingRedeem.expired) {
+      setPendingRedeem(null);
+      setNotice('유효기간이 지난 쿠폰이에요.');
+      return;
+    }
     const result = redeemCoupon(user.id, pendingRedeem.couponId);
     setPendingRedeem(null);
     refresh();
@@ -152,50 +159,64 @@ export default function CouponsClient() {
               {claimed.map((item) => {
                 const { coupon } = item;
                 const used = Boolean(item.usedAt);
+                const expired = item.expired && !used;
+                const inactive = used || expired;
                 return (
                   <li key={item.couponId}>
                     <article
                       aria-label={`${coupon.vendorName} 쿠폰`}
                       data-testid="coupon-ticket"
                       className={`overflow-hidden rounded-[26px] border shadow-card ${
-                        used ? 'border-line bg-paper/70' : 'border-[#D4A017]/55 bg-paper'
+                        inactive ? 'border-line bg-paper/70' : 'border-[#D4A017]/55 bg-paper'
                       }`}
                     >
                       {/* 상단 밴드: 매장명 + 혜택 배지 */}
                       <div
                         className={`flex items-center justify-between gap-2 px-5 py-3.5 ${
-                          used ? 'bg-sand/45' : 'bg-[#FFF3D6]'
+                          inactive ? 'bg-sand/45' : 'bg-[#FFF3D6]'
                         }`}
                       >
                         <p
                           className={`inline-flex min-w-0 items-center gap-1.5 text-[13.5px] font-semibold ${
-                            used ? 'text-ink/55' : 'text-[#7A4E00]'
+                            inactive ? 'text-ink/55' : 'text-[#7A4E00]'
                           }`}
                         >
                           <IconTicket className="h-4 w-4 shrink-0" />
                           <span className="truncate">{coupon.vendorName}</span>
                         </p>
-                        <span
-                          className={`inline-flex h-6 shrink-0 items-center rounded-full px-2.5 text-[11.5px] font-bold ${
-                            used ? 'bg-ink/10 text-ink/45' : 'bg-[#D4A017] text-white'
-                          }`}
-                        >
-                          {coupon.badge}
+                        <span className="flex shrink-0 items-center gap-1.5">
+                          {expired && (
+                            <span
+                              data-testid="coupon-expired-badge"
+                              className="inline-flex h-6 items-center rounded-full bg-ink/10 px-2.5 text-[11.5px] font-bold text-ink/55"
+                            >
+                              기간 만료
+                            </span>
+                          )}
+                          <span
+                            className={`inline-flex h-6 shrink-0 items-center rounded-full px-2.5 text-[11.5px] font-bold ${
+                              inactive ? 'bg-ink/10 text-ink/45' : 'bg-[#D4A017] text-white'
+                            }`}
+                          >
+                            {coupon.badge}
+                          </span>
                         </span>
                       </div>
 
                       <div className="px-5 pb-5 pt-4">
-                        <p className={`text-[16.5px] font-bold leading-snug ${used ? 'text-ink/55' : 'text-ink'}`}>
+                        <p className={`text-[16.5px] font-bold leading-snug ${inactive ? 'text-ink/55' : 'text-ink'}`}>
                           {coupon.title}
                         </p>
 
                         <dl className="mt-3.5 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 text-[12.5px] leading-relaxed">
                           <dt className="text-ink/45">최대 할인</dt>
-                          <dd className={`font-semibold ${used ? 'text-ink/50' : 'text-[#7A4E00]'}`}>{coupon.maxDiscount}</dd>
+                          <dd className={`font-semibold ${inactive ? 'text-ink/50' : 'text-[#7A4E00]'}`}>{coupon.maxDiscount}</dd>
                           <dt className="text-ink/45">최소 이용 금액</dt>
                           <dd className="text-ink/80">{coupon.minPurchase}</dd>
                           <dt className="text-ink/45">유효기간</dt>
-                          <dd className="tabular-nums text-ink/80">{formatExpiry(coupon.expiresAt)}까지</dd>
+                          <dd className="tabular-nums text-ink/80">
+                            {formatExpiry(item.expiresAt)}까지 (발급일로부터 3개월)
+                          </dd>
                           <dt className="text-ink/45">조건</dt>
                           <dd className="text-ink/80">{coupon.condition}</dd>
                           <dt className="text-ink/45">발급일</dt>
@@ -222,6 +243,16 @@ export default function CouponsClient() {
                             <IconCheck className="h-4 w-4 shrink-0" />
                             사용 완료 ({formatDateTime(item.usedAt as string)})
                           </p>
+                        ) : expired ? (
+                          <button
+                            type="button"
+                            data-testid="coupon-redeem-button"
+                            disabled
+                            aria-disabled="true"
+                            className="inline-flex h-11 w-full cursor-not-allowed items-center justify-center gap-1.5 rounded-full border border-line bg-sand/50 px-4 text-[13.5px] font-semibold text-ink/40"
+                          >
+                            사용 완료 처리
+                          </button>
                         ) : (
                           <button
                             type="button"

@@ -49,6 +49,7 @@ function buildWeb3Payload(
         ? { '최대 할인 금액': couponMaxDiscountText(join) || '제한 없음' }
         : {}),
       '쿠폰 조건': join.coupon === 'yes' ? join.couponCondition.trim() : '해당 없음',
+      '쿠폰 유효기간': join.coupon === 'yes' ? '발급일로부터 3개월' : '해당 없음',
       '담당자 연락처': contact,
       '소개·요청 내용': join.message.trim(),
     };
@@ -197,6 +198,7 @@ function buildSummary(tab: ContactRequestType, join: JoinFields, edit: EditField
       ...(join.coupon === 'yes' && join.couponCondition.trim()
         ? ['· 쿠폰 조건:', join.couponCondition.trim()]
         : []),
+      line('쿠폰 유효기간', join.coupon === 'yes' ? '발급일로부터 3개월' : '해당 없음'),
       line('담당자 연락처', join.contact),
       '',
       '· 소개·요청 내용:',
@@ -762,10 +764,15 @@ export default function ContactForm({ contactEmail, web3formsKey = '' }: Contact
                         value={join.couponCondition}
                         onChange={(e) => updateJoin('couponCondition', e.target.value)}
                         rows={3}
-                        placeholder="예: 100만 원 이상 계약 시, 사전 예약 필수, 타 할인 중복 불가, 유효기간 등"
+                        placeholder="예: 100만 원 이상 계약 시, 사전 예약 필수, 타 할인 중복 불가 등"
                         className={`${inputCls} resize-y`}
                       />
                     </label>
+
+                    <p className="flex items-start gap-1.5 border-t border-line pt-3 text-[11.5px] leading-relaxed text-brass-ink">
+                      <IconInfo className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brass" />
+                      쿠폰의 유효기간은 발급일로부터 3개월입니다.
+                    </p>
                   </div>
                 )}
               </div>

@@ -9,6 +9,8 @@ import { getCouponById, type VendorCoupon } from '@/config/coupons';
 export const COUPONS_STORAGE_PREFIX = 'atp:coupons:';
 /** 받은 쿠폰 상태가 바뀔 때 window 에 발생하는 이벤트 이름 */
 export const COUPONS_CHANGED_EVENT = 'trau:coupons-changed';
+/** 쿠폰 유효기간 — 발급일로부터 3개월 (마지막 날 당일까지 유효) */
+export const COUPON_VALID_MONTHS = 3;
 
 /** localStorage 에 저장되는 받은 쿠폰 1건 */
 export interface ClaimedCoupon {
@@ -22,6 +24,36 @@ export interface ClaimedCoupon {
 /** 받은 쿠폰 + 쿠폰 정의(config)를 합친 화면용 모델 */
 export interface ClaimedCouponView extends ClaimedCoupon {
   coupon: VendorCoupon;
+  /** 발급일(claimedAt) + 3개월 — ISO 문자열 */
+  expiresAt: string;
+  /** 현재 시각이 유효기간(마지막 날)을 지났는지 */
+  expired: boolean;
+}
+
+/** 월 더하기 — 말일이 짧은 달이면 그 달 마지막 날로 맞춥니다 (예: 1/31 + 1개월 → 2/28). */
+export function addMonths(date: Date, months: number): Date {
+  const result = new Date(date.getTime());
+  const day = result.getDate();
+  result.setDate(1);
+  result.setMonth(result.getMonth() + months);
+  const lastDay = new Date(result.getFullYear(), result.getMonth() + 1, 0).getDate();
+  result.setDate(Math.min(day, lastDay));
+  return result;
+}
+
+/** 발급일(claimedAt) + 3개월이 되는 날 (그날 23:59:59까지 유효) */
+export function getCouponExpiryDate(claimedAt: string): Date | null {
+  const claimed = new Date(claimedAt);
+  if (Number.isNaN(claimed.getTime())) return null;
+  return addMonths(claimed, COUPON_VALID_MONTHS);
+}
+
+/** 발급일 + 3개월 유효기간이 지났는지 (만료일 당일까지는 유효) */
+export function isCouponExpired(claimedAt: string, now = new Date()): boolean {
+  const expiry = getCouponExpiryDate(claimedAt);
+  if (!expiry) return false;
+  const endOfDay = new Date(expiry.getFullYear(), expiry.getMonth(), expiry.getDate(), 23, 59, 59, 999);
+  return now.getTime() > endOfDay.getTime();
 }
 
 function storageKey(userId: string): string {
@@ -81,12 +113,19 @@ export function getClaimedCoupons(userId: string): ClaimedCoupon[] {
   return readRaw(userId).sort((a, b) => b.claimedAt.localeCompare(a.claimedAt));
 }
 
-/** 받은 쿠폰을 쿠폰 정의와 함께 — 정의가 사라진 쿠폰은 제외 */
-export function getClaimedCouponViews(userId: string): ClaimedCouponView[] {
+/** 받은 쿠폰을 쿠폰 정의·발급일 기준 만료일과 함께 — 정의가 사라진 쿠폰은 제외 */
+export function getClaimedCouponViews(userId: string, now = new Date()): ClaimedCouponView[] {
   const views: ClaimedCouponView[] = [];
   for (const claimed of getClaimedCoupons(userId)) {
     const coupon = getCouponById(claimed.couponId);
-    if (coupon) views.push({ ...claimed, coupon });
+    if (!coupon) continue;
+    const expiry = getCouponExpiryDate(claimed.claimedAt);
+    views.push({
+      ...claimed,
+      coupon,
+      expiresAt: (expiry ?? new Date(claimed.claimedAt)).toISOString(),
+      expired: isCouponExpired(claimed.claimedAt, now),
+    });
   }
   return views;
 }
@@ -116,6 +155,7 @@ export function claimCoupon(userId: string, couponId: string): ClaimedCoupon | n
 /**
  * 사용 완료 처리 — 1회용.
  * 이미 사용 완료된 쿠폰은 usedAt 을 바꾸지 않고 그대로 돌려줍니다 (되돌릴 수 없음).
+ * 유효기간(발급일 + 3개월)이 지난 쿠폰도 사용 완료로 바꿀 수 없습니다.
  */
 export function redeemCoupon(userId: string, couponId: string): ClaimedCoupon | null {
   if (!userId || !couponId) return null;
@@ -124,6 +164,7 @@ export function redeemCoupon(userId: string, couponId: string): ClaimedCoupon | 
   if (index < 0) return null;
   const current = list[index];
   if (current.usedAt) return current;
+  if (isCouponExpired(current.claimedAt)) return current;
   const redeemed: ClaimedCoupon = { ...current, usedAt: new Date().toISOString() };
   const next = [...list];
   next[index] = redeemed;
