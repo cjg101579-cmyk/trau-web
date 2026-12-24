@@ -10,7 +10,7 @@ import { shareVendor } from '@/lib/share';
 import type { Vendor } from '@/lib/types';
 import { OPEN_LOGIN_EVENT } from './AuthButton';
 import { useAuth } from './AuthProvider';
-import { IconClose, IconExternalLink, IconHeart, IconHeartFilled, IconNavigation, IconPhone, IconShare, IconTicket } from './icons';
+import { IconClose, IconExternalLink, IconHeart, IconHeartFilled, IconInstagramCamera, IconNavigation, IconPhone, IconShare, IconTicket } from './icons';
 
 interface VendorActionsProps {
   vendor: Vendor;
@@ -266,7 +266,7 @@ export default function VendorActions({ vendor, isFavorite, onToggleFavorite, on
                 className={instagramBtn}
                 aria-label={`${vendor.name} 인스타그램 (새 창)`}
               >
-                <IconExternalLink className="h-4 w-4" />
+                <IconInstagramCamera className="h-4 w-4" />
                 인스타그램
               </a>
             )}
