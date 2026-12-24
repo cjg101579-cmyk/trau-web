@@ -248,26 +248,18 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
         onHome={goHome}
       />
 
-      {isLanding ? (
-        /* 첫 화면(랜딩): 정중앙에 매장·지역 검색창 + 내 위치 기준 버튼 한 줄만 (지도·목록·푸터 숨김) */
-        <main className="animate-fade-in flex flex-1 items-center justify-center px-4 pb-16 sm:px-6">
-          <div className="w-full max-w-2xl">
-            <FilterBar
-              query={query}
-              onQueryChange={handleQueryChange}
-              nearbyOn={nearby}
-              geoStatus={geoStatus}
-              geoMessage={geoMessage}
-              onNearbyClick={handleNearbyClick}
-              size="hero"
-            />
-          </div>
-        </main>
-      ) : (
-        <>
-      <main className="mx-auto w-full max-w-[1520px] flex-1 px-4 pb-8 pt-5 sm:px-6 sm:pt-6 lg:px-8">
-        {/* 결과 화면 상단 검색 영역: 매장·지역 검색창 + 내 위치 기준 버튼 */}
-        <div className="mb-4 max-w-3xl">
+      <main
+        className={
+          isLanding
+            ? 'animate-fade-in flex flex-1 items-center justify-center px-4 pb-16 sm:px-6'
+            : 'mx-auto w-full max-w-[1520px] flex-1 px-4 pb-8 pt-5 sm:px-6 sm:pt-6 lg:px-8'
+        }
+      >
+        {/*
+          검색 영역: 첫 화면(랜딩)에서는 정중앙에 hero 크기 한 줄만,
+          결과 화면에서는 상단에 기본 크기로. 같은 DOM을 유지해 입력 중 포커스가 끊기지 않습니다.
+        */}
+        <div className={isLanding ? 'w-full max-w-2xl' : 'mb-4 max-w-3xl'}>
           <FilterBar
             query={query}
             onQueryChange={handleQueryChange}
@@ -275,9 +267,12 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
             geoStatus={geoStatus}
             geoMessage={geoMessage}
             onNearbyClick={handleNearbyClick}
+            size={isLanding ? 'hero' : 'default'}
           />
         </div>
 
+        {!isLanding && (
+          <>
         {/* 카테고리 탭 (활성 카테고리가 2개 이상일 때만 표시) */}
         {categories.length > 1 && (
           <div className="mb-4">
@@ -411,11 +406,11 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
             </p>
           </section>
         </div>
+          </>
+        )}
       </main>
 
-      <Footer />
-        </>
-      )}
+      {!isLanding && <Footer />}
 
       {/* 모바일: 바텀시트 상세 */}
       {selectedVendor && (
