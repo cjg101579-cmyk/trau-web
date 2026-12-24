@@ -6,6 +6,7 @@ import { ALL_CHIP_CONFIG, CATEGORY_BY_ID } from '@/config/categories';
 import { loadNaverMaps, resetNaverMapsLoader, type NaverKeyParam } from '@/lib/naverMaps';
 import type { CategoryFilter, CategoryId, UserPosition, Vendor } from '@/lib/types';
 import OfflineMapPreview from './OfflineMapPreview';
+import { IconLocate } from './icons';
 
 type NaverMaps = any;
 type NaverMarker = any;
@@ -22,6 +23,10 @@ interface NaverMapProps {
   filter: CategoryFilter;
   naverKeyId: string | null;
   naverKeyParam: NaverKeyParam;
+  /** 지도 오른쪽 하단 내 위치 버튼 클릭 — GPS 권한 요청 후 내 위치 마커·가까운 매장 정렬/줌 이동 */
+  onLocate: () => void;
+  /** 현재 위치를 확인하는 중인지 (버튼 로딩 스핀 표시) */
+  locating: boolean;
 }
 
 type MapStatus = 'no-key' | 'loading' | 'ready' | 'error';
@@ -60,7 +65,18 @@ function pinIcon(naver: NaverMaps, selected: boolean, category: CategoryId | str
   };
 }
 
-export default function NaverMap({ vendors, selectedId, onSelect, userPos, nearbyActive, filter, naverKeyId, naverKeyParam }: NaverMapProps) {
+export default function NaverMap({
+  vendors,
+  selectedId,
+  onSelect,
+  userPos,
+  nearbyActive,
+  filter,
+  naverKeyId,
+  naverKeyParam,
+  onLocate,
+  locating,
+}: NaverMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<NaverMaps>(null);
   const markersRef = useRef<Map<string, NaverMarker>>(new Map());
@@ -125,8 +141,13 @@ export default function NaverMap({ vendors, selectedId, onSelect, userPos, nearb
         zoom: 7,
         minZoom: 5,
         maxZoom: 19,
+        // 줌 컨트롤은 작은 +/- 버튼(SMALL)으로 오른쪽 위에 둡니다.
+        // (기본 LARGE 세로 슬라이더는 오른쪽 하단을 크게 가려 내 위치 버튼과 겹침)
         zoomControl: true,
-        zoomControlOptions: { position: naver.maps.Position.BOTTOM_RIGHT },
+        zoomControlOptions: {
+          position: naver.maps.Position.TOP_RIGHT,
+          style: naver.maps.ZoomControlStyle.SMALL,
+        },
         mapTypeControl: false,
         scaleControl: false,
         logoControl: true,
@@ -518,6 +539,21 @@ export default function NaverMap({ vendors, selectedId, onSelect, userPos, nearb
   return (
     <div className="relative h-full w-full overflow-hidden bg-sand">
       <div ref={containerRef} className="h-full w-full" style={{ width: '100%', height: '100%' }} />
+
+      {/* 지도 오른쪽 하단 내 위치(과녁) 버튼 — NAVER 로고 위쪽에 여백을 두어 로고를 가리지 않습니다 */}
+      {status === 'ready' && (
+        <button
+          type="button"
+          onClick={onLocate}
+          disabled={locating}
+          aria-label="내 위치로 이동"
+          aria-busy={locating || undefined}
+          data-testid="map-locate-button"
+          className="absolute bottom-9 right-3 z-20 grid h-11 w-11 place-items-center rounded-full bg-white text-ink shadow-md ring-1 ring-black/5 transition hover:bg-white active:scale-95 disabled:cursor-wait"
+        >
+          <IconLocate className={`h-[22px] w-[22px] ${locating ? 'animate-[spin_1.4s_linear_infinite]' : ''}`} />
+        </button>
+      )}
 
       {showMapSkeleton && (
         <div className="absolute inset-0 z-30 overflow-hidden bg-sand">

@@ -36,6 +36,17 @@ function compactText(value: string): string {
   return value.toLowerCase().replace(/\s+/g, '');
 }
 
+/** 위치 확인 실패 사유를 사용자 안내 문구로 바꿉니다. (검색줄 '내 위치 기준'과 지도 내 위치 버튼이 같은 문구 사용) */
+function geoErrorMessage(error: GeolocationPositionError): string {
+  if (error.code === error.PERMISSION_DENIED) {
+    return '위치 권한이 꺼져 있어요. 브라우저 주소창의 위치 권한을 허용한 뒤 다시 눌러 주세요.';
+  }
+  if (error.code === error.TIMEOUT) {
+    return '현재 위치를 찾는 데 시간이 오래 걸려요. 잠시 후 다시 시도해 주세요.';
+  }
+  return '현재 위치를 찾지 못했어요. 잠시 후 다시 시도해 주세요.';
+}
+
 /** 시·군·구 이름에서 행정 접미사(구·시·군)를 떼어 검색 매칭에 함께 사용합니다. ("강남구" → "강남") */
 function shortSigunguName(sigungu: string): string {
   const stripped = sigungu.replace(/(특별시|광역시|특별자치시|특별자치도|도|시|군|구)$/, '').trim();
@@ -327,17 +338,46 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
       },
       (error) => {
         setGeoStatus('error');
-        if (error.code === error.PERMISSION_DENIED) {
-          setGeoMessage('위치 권한이 꺼져 있어요. 브라우저 주소창의 위치 권한을 허용한 뒤 다시 눌러 주세요.');
-        } else if (error.code === error.TIMEOUT) {
-          setGeoMessage('현재 위치를 찾는 데 시간이 오래 걸려요. 잠시 후 다시 시도해 주세요.');
-        } else {
-          setGeoMessage('현재 위치를 찾지 못했어요. 잠시 후 다시 시도해 주세요.');
-        }
+        setGeoMessage(geoErrorMessage(error));
       },
       { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 },
     );
   }, [nearby, normalizedQuery, favOnly]);
+
+  /**
+   * 지도 오른쪽 하단 내 위치(과녁) 버튼 — '내 위치 기준'과 같은 위치 확인 흐름을 쓰되,
+   * 이미 내 위치 기준이 켜져 있어도 꺼 버리지 않고 항상 현재 위치를 다시 확인해 지도에 표시합니다.
+   */
+  const handleLocate = useCallback(() => {
+    if (geoStatus === 'locating') return;
+    if (typeof navigator === 'undefined' || !('geolocation' in navigator)) {
+      setGeoStatus('error');
+      setGeoMessage('이 브라우저에서는 현재 위치 기능을 사용할 수 없어요.');
+      return;
+    }
+    setGeoStatus('locating');
+    setGeoMessage('');
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        setUserPos({
+          lat: position.coords.latitude,
+          lng: position.coords.longitude,
+          accuracy: position.coords.accuracy,
+        });
+        setNearby(true);
+        setGeoStatus('ready');
+        setGeoMessage('');
+        setMobileView('map');
+      },
+      (error) => {
+        const message = geoErrorMessage(error);
+        setGeoStatus('error');
+        setGeoMessage(message);
+        notify(message);
+      },
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 },
+    );
+  }, [geoStatus, notify]);
 
   const handleCategoryChange = useCallback(
     (next: CategoryFilter) => {
@@ -593,6 +633,8 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
                 filter={category}
                 naverKeyId={naver.keyId}
                 naverKeyParam={naver.keyParam}
+                onLocate={handleLocate}
+                locating={geoStatus === 'locating'}
               />
             </div>
 

@@ -174,6 +174,19 @@ export function IconCompass(props: IconProps) {
   );
 }
 
+/** 내 위치 버튼용 십자 과녁(crosshair) — 원 안쪽으로 네 방향 짧은 눈금 */
+export function IconLocate(props: IconProps) {
+  return (
+    <Svg strokeWidth={1.8} {...props}>
+      <circle cx="12" cy="12" r="8" />
+      <path d="M12 4.4v3.4" />
+      <path d="M12 16.2v3.4" />
+      <path d="M4.4 12h3.4" />
+      <path d="M16.2 12h3.4" />
+    </Svg>
+  );
+}
+
 export function IconInfo(props: IconProps) {
   return (
     <Svg {...props}>
