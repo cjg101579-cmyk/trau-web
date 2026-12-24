@@ -171,7 +171,21 @@ export default function VendorActions({ vendor, isFavorite, onToggleFavorite, on
           </button>
         )}
 
-        {/* 2행: 카카오맵 · 티맵 길찾기 */}
+        {/* 2행: 매장 자세히 보기 — 네이버 플레이스(지도·리뷰) 링크가 있는 매장만 */}
+        {vendor.naverMapUrl && (
+          <a
+            href={vendor.naverMapUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={naverDetailBtn}
+            aria-label={`${vendor.name} 매장 자세히 보기 (네이버 플레이스, 새 창)`}
+          >
+            <IconExternalLink className="h-4 w-4" />
+            매장 자세히 보기
+          </a>
+        )}
+
+        {/* 3행: 카카오맵 · 티맵 길찾기 */}
         <div className="grid grid-cols-2 gap-2">
           <a href={kakaoHref} target="_blank" rel="noopener noreferrer" className={kakaoBtn} aria-label={`${vendor.name} 카카오맵 길찾기`}>
             <IconNavigation className="h-4 w-4" />
@@ -207,20 +221,6 @@ export default function VendorActions({ vendor, isFavorite, onToggleFavorite, on
               <IconClose className="h-3.5 w-3.5" />
             </button>
           </div>
-        )}
-
-        {/* 3행: 매장 자세히 보기 — 네이버 플레이스(지도·리뷰) 링크가 있는 매장만 */}
-        {vendor.naverMapUrl && (
-          <a
-            href={vendor.naverMapUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={naverDetailBtn}
-            aria-label={`${vendor.name} 매장 자세히 보기 (네이버 플레이스, 새 창)`}
-          >
-            <IconExternalLink className="h-4 w-4" />
-            매장 자세히 보기
-          </a>
         )}
 
         {/* 4행: 찜하기 · 공유하기 */}
