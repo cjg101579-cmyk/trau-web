@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 const principles = [
   '매장 목록은 네이버지도 검색 결과만을 기준으로 수집했습니다. 카카오·구글 등 다른 지도 데이터는 섞지 않았어요.',
   '매장의 기본 사실 정보(상호, 주소, 전화번호, 영업 안내)와 실제 네이버지도 링크만 담았습니다. 리뷰·평점·사진은 수집하지 않아요.',
-  '지역별로 네이버지도 검색 노출, 영업 상태 표기, 맞춤정장 전문성 점수를 함께 살펴 대표 매장을 골랐고, 매장마다 선정 근거를 표시합니다.',
+  '지역별로 네이버지도 검색 노출, 영업 상태 표기, 맞춤정장 전문성을 함께 살펴 대표 매장을 골랐어요.',
   '매장 정보는 자주 바뀔 수 있어요. 방문 전 전화로 영업시간·예약 가능 여부를 확인하시길 권합니다.',
 ];
 
@@ -107,10 +107,7 @@ export default function AboutPage() {
             </div>
           ) : (
             <div className="mt-4 rounded-2xl bg-brass-wash/70 px-4 py-3 text-[12.5px] leading-relaxed text-brass-ink">
-              문의 이메일을 준비 중입니다. 운영자가 이메일을 연결하면 이 자리에서 바로 문의할 수 있어요.
-              <span className="mt-1 block text-[11.5px] text-brass-ink/70">
-                (운영자 메모: <code className="rounded bg-white/60 px-1">NEXT_PUBLIC_CONTACT_EMAIL</code> 환경변수를 넣으면 문의 버튼이 자동으로 나타납니다.)
-              </span>
+              문의 이메일을 준비 중입니다. 이메일이 연결되면 이 자리에서 바로 문의할 수 있어요.
             </div>
           )}
         </section>

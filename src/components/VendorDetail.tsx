@@ -68,14 +68,6 @@ export default function VendorDetail({ vendor, isFavorite, onToggleFavorite, onC
         )}
       </div>
 
-      {vendor.selectionReason && (
-        <div className="mt-4 rounded-2xl bg-brass-wash/60 px-3.5 py-3 text-[12px] leading-relaxed text-ink/70">
-          <p className="mb-1 text-[11px] font-semibold tracking-wide text-brass-ink">선정 근거</p>
-          <p>{vendor.selectionReason}</p>
-        </div>
-      )}
-      {vendor.note && <p className="mt-2 text-[11.5px] leading-relaxed text-ink/45">참고 · {vendor.note}</p>}
-
       <div className="mt-5">
         <VendorActions vendor={vendor} isFavorite={isFavorite} onToggleFavorite={onToggleFavorite} onNotify={onNotify} />
       </div>

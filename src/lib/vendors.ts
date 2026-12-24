@@ -76,8 +76,7 @@ function normalizeRecord(
     lng: toNum(raw.longitude ?? raw.lng),
     regionRank: toNum(raw.지역내순위 ?? raw.region_rank ?? raw.regionRank),
     naverRank: toNum(raw.naver_rank ?? raw.naverRank),
-    selectionReason: toStr(raw.선정근거 ?? raw.selection_reason ?? raw.selectionReason),
-    note: toStr(raw.비고 ?? raw.note),
+    // 내부 선정 메모(선정근거·비고)는 고객 화면·클라이언트 데이터에 포함하지 않습니다.
     subCategory,
     group: toStr(raw.구분 ?? raw.group),
     order,

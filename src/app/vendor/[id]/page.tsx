@@ -67,9 +67,9 @@ export default async function VendorDetailPage({ params }: { params: Promise<{ i
     '@context': 'https://schema.org',
     '@type': 'LocalBusiness',
     name: vendor.name,
-    description:
-      vendor.selectionReason ||
-      `${vendor.sido} ${vendor.sigungu} ${categoryLabel} 매장. 네이버지도 기준 지역 ${vendor.regionRank ?? '-'}위.`,
+    description: `${vendor.sido} ${vendor.sigungu} ${categoryLabel} 매장.${
+      vendor.regionRank ? ` 네이버지도 기준 ${vendor.sigungu} 지역 ${vendor.regionRank}위.` : ''
+    }`,
     address: {
       '@type': 'PostalAddress',
       streetAddress: vendor.address,
@@ -139,15 +139,6 @@ export default async function VendorDetailPage({ params }: { params: Promise<{ i
             <VendorActions vendor={vendor} />
           </div>
         </section>
-
-        {vendor.selectionReason && (
-          <section className="mt-4 rounded-[24px] bg-brass-wash/60 px-5 py-4" aria-label="선정 근거">
-            <h2 className="text-[12px] font-semibold tracking-wide text-brass-ink">이 매장을 고른 이유</h2>
-            <p className="mt-1.5 text-[13px] leading-relaxed text-ink/70">{vendor.selectionReason}</p>
-          </section>
-        )}
-
-        {vendor.note && <p className="mt-3 px-1 text-[12px] leading-relaxed text-ink/45">참고 · {vendor.note}</p>}
 
         <p className="mt-4 px-1 text-[11.5px] leading-relaxed text-ink/40">
           매장 정보는 네이버지도 공개 정보를 기준으로 정리했으며, 실제 영업시간·가격·예약 가능 여부는 다를 수 있어요. 방문 전 매장에 확인해 주세요.

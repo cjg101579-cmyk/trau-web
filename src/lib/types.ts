@@ -18,8 +18,6 @@ export interface RawNaverRecord {
   '영업시간/상태'?: string;
   '네이버지도 링크'?: string;
   플레이스ID?: string | number | null;
-  선정근거?: string;
-  비고?: string;
   latitude?: number | null;
   longitude?: number | null;
   category?: string;
@@ -40,9 +38,7 @@ export interface RawNaverRecord {
   lat?: number | null;
   lng?: number | null;
   region_rank?: number | null;
-  selection_reason?: string;
   sub_category?: string;
-  note?: string;
   is_active?: boolean;
   order?: number;
   group?: string;
@@ -67,8 +63,6 @@ export interface Vendor {
   regionRank: number | null;
   /** 네이버지도 검색 노출 순위(원본 수집값) */
   naverRank: number | null;
-  selectionReason: string;
-  note: string;
   /** 원본의 업종 분류 (예: 남성정장, 정장제작) */
   subCategory: string;
   /** 원본의 지역 구분 (서울 / 광역시 / 중소도시) */
