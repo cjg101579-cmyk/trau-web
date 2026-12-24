@@ -494,6 +494,13 @@ export default function NaverMap({
         const sw = new naver.maps.LatLng(Math.min(...lats), Math.min(...lngs));
         const ne = new naver.maps.LatLng(Math.max(...lats), Math.max(...lngs));
         map.fitBounds(new naver.maps.LatLngBounds(sw, ne));
+        // 대표 지역만으로 맞춘 경우(멀리 튄 매장 제외) 범위가 동네 단위로 좁으면 최소 줌 14까지 당겨
+        // 개별 3색 핀이 더 잘 보이게 합니다.
+        const latSpan = Math.max(...lats) - Math.min(...lats);
+        const lngSpan = Math.max(...lngs) - Math.min(...lngs);
+        if (fitPoints.length < points.length && latSpan < 0.12 && lngSpan < 0.12 && map.getZoom() < 14) {
+          map.setZoom(14);
+        }
       }
     }
 
