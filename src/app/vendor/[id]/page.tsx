@@ -24,9 +24,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const categoryLabel = CATEGORY_BY_ID[vendor.category]?.label ?? '맞춤정장';
   const title = `${vendor.name} — ${vendor.sido} ${vendor.sigungu} ${categoryLabel}`;
   const summary = [vendor.address, vendor.phone ? `전화 ${vendor.phone}` : '', vendor.hoursNote].filter(Boolean).join(' · ');
-  const description = `${vendor.name} · ${summary}. 네이버지도 기준 ${vendor.sido} ${vendor.sigungu} ${categoryLabel}${
-    vendor.regionRank ? ` 지역 ${vendor.regionRank}위` : ''
-  } 매장 정보와 지도 링크.`;
+  const description = `${vendor.name} · ${summary}. 네이버지도 기준 ${vendor.sido} ${vendor.sigungu} ${categoryLabel} 매장 정보와 지도 링크.`;
   const path = vendorPath(vendor.id);
 
   return {
@@ -67,9 +65,7 @@ export default async function VendorDetailPage({ params }: { params: Promise<{ i
     '@context': 'https://schema.org',
     '@type': 'LocalBusiness',
     name: vendor.name,
-    description: `${vendor.sido} ${vendor.sigungu} ${categoryLabel} 매장.${
-      vendor.regionRank ? ` 네이버지도 기준 ${vendor.sigungu} 지역 ${vendor.regionRank}위.` : ''
-    }`,
+    description: `${vendor.sido} ${vendor.sigungu} ${categoryLabel} 매장.`,
     address: {
       '@type': 'PostalAddress',
       streetAddress: vendor.address,
@@ -105,7 +101,6 @@ export default async function VendorDetailPage({ params }: { params: Promise<{ i
           <h1 className="mt-1.5 font-serif text-[30px] font-semibold leading-[1.2] text-ink sm:text-[36px]">{vendor.name}</h1>
           <p className="mt-2 text-[13px] text-ink/50">
             {vendor.subCategory || categoryLabel}
-            {vendor.naverRank ? ` · 네이버지도 검색 노출 ${vendor.naverRank}위` : ''}
             {vendor.group ? ` · ${vendor.group}` : ''}
           </p>
         </header>
@@ -156,10 +151,7 @@ export default async function VendorDetailPage({ params }: { params: Promise<{ i
                   href={vendorPath(item.id)}
                   className="group rounded-2xl border border-line bg-white/70 p-4 transition hover:border-brass/50 hover:bg-white hover:shadow-card"
                 >
-                  <p className="text-[11.5px] font-medium text-brass-ink">
-                    {item.sigungu}
-                    {item.regionRank ? ` ${item.regionRank}위` : ''}
-                  </p>
+                  <p className="text-[11.5px] font-medium text-brass-ink">{item.sigungu}</p>
                   <p className="mt-1 flex items-center justify-between gap-2 font-serif text-[16px] font-semibold text-ink">
                     <span className="line-clamp-1">{item.name}</span>
                     <IconArrowUpRight className="h-4 w-4 shrink-0 text-ink/25 transition group-hover:text-brass" />

@@ -26,10 +26,7 @@ export default function VendorDetail({ vendor, isFavorite, onToggleFavorite, onC
         <div className="min-w-0">
           <p className="text-[11.5px] font-semibold tracking-wide text-brass-ink">{regionLabel(vendor)}</p>
           <h2 className="mt-1 font-serif text-[22px] font-semibold leading-snug text-ink">{vendor.name}</h2>
-          <p className="mt-1 text-[12px] text-ink/50">
-            {vendor.subCategory || '맞춤정장'}
-            {vendor.naverRank ? ` · 네이버지도 검색 노출 ${vendor.naverRank}위` : ''}
-          </p>
+          <p className="mt-1 text-[12px] text-ink/50">{vendor.subCategory || '맞춤정장'}</p>
         </div>
         {onClose && (
           <button

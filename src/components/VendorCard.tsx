@@ -1,7 +1,6 @@
 'use client';
 
 import { formatDistance } from '@/lib/geo';
-import { rankBadgeLabel } from '@/lib/format';
 import type { Vendor } from '@/lib/types';
 import FavoriteButton from './FavoriteButton';
 import { IconClock, IconMapPin, IconPhone } from './icons';
@@ -17,8 +16,6 @@ interface VendorCardProps {
 }
 
 export default function VendorCard({ vendor, selected, isFavorite, distanceKm, onSelect, onToggleFavorite }: VendorCardProps) {
-  const rank = rankBadgeLabel(vendor);
-
   return (
     <article
       className={`relative overflow-hidden rounded-[22px] border transition ${
@@ -29,11 +26,7 @@ export default function VendorCard({ vendor, selected, isFavorite, distanceKm, o
     >
       <button type="button" onClick={onSelect} className="block w-full px-4 py-4 pr-14 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brass/50">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11.5px]">
-          {rank && <span className="font-semibold tracking-wide text-brass-ink">{rank}</span>}
-          <span className="text-ink/35" aria-hidden="true">
-            ·
-          </span>
-          <span className="text-ink/50">{vendor.sido} {vendor.sigungu}</span>
+          <span className="font-semibold tracking-wide text-brass-ink">{vendor.sido} {vendor.sigungu}</span>
           {vendor.subCategory && (
             <span className="rounded-full border border-line bg-sand/60 px-2 py-0.5 text-[10.5px] text-ink/55">{vendor.subCategory}</span>
           )}
