@@ -22,7 +22,8 @@ interface AuthContextValue {
   user: AuthUser | null;
   loading: boolean;
   error: string | null;
-  signInWithKakao: () => Promise<void>;
+  /** redirectPath: 로그인 후 돌아올 경로 (기본 '/') */
+  signInWithKakao: (redirectPath?: string) => Promise<void>;
   signOut: () => Promise<void>;
 }
 
@@ -122,15 +123,16 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const signInWithKakao = useCallback(async () => {
+  const signInWithKakao = useCallback(async (redirectPath?: string) => {
     setError(null);
+    const safePath = redirectPath && redirectPath.startsWith('/') ? redirectPath : '/';
     try {
       // 카카오 비즈 앱 전환 전에는 account_email 스코프를 요청하면 KOE205 오류가 나므로
       // 프로필(닉네임·프로필 이미지)만 요청합니다.
       const { error: signInError } = await getSupabase().auth.signInWithOAuth({
         provider: 'kakao',
         options: {
-          redirectTo: `${window.location.origin}/`,
+          redirectTo: `${window.location.origin}${safePath}`,
           scopes: 'profile_nickname profile_image',
         },
       });

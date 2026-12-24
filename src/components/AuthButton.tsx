@@ -2,7 +2,10 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useRouter } from 'next/navigation';
+import { FAVORITES_CHANGED_EVENT, loadFavorites } from '@/lib/favorites';
 import { useAuth } from './AuthProvider';
+import { IconHeart, IconTicket } from './icons';
 
 /** 카카오 공식 말풍선 로고 */
 function KakaoBubbleIcon({ className }: { className?: string }) {
@@ -34,9 +37,14 @@ interface AuthButtonProps {
  */
 export default function AuthButton({ siteName = 'All That Planner' }: AuthButtonProps) {
   const { user, loading, error, signInWithKakao, signOut } = useAuth();
+  const router = useRouter();
   const [loginOpen, setLoginOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  /** 찜한 업체 수(localStorage 기준) — 메뉴를 열 때마다 새로 읽습니다 */
+  const [favCount, setFavCount] = useState(0);
+  /** 받은 쿠폰 수 — 쿠폰 제휴 전이라 항상 0 */
+  const couponCount = 0;
   const rootRef = useRef<HTMLDivElement>(null);
   const modalRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
@@ -86,6 +94,20 @@ export default function AuthButton({ siteName = 'All That Planner' }: AuthButton
     if (user) setLoginOpen(false);
   }, [user]);
 
+  // 찜 개수 배지: 메뉴가 열릴 때 · 찜 목록이 바뀔 때 · 다른 탭에서 바뀔 때 갱신
+  useEffect(() => {
+    const refresh = () => setFavCount(loadFavorites().size);
+    refresh();
+    if (!menuOpen) return;
+    refresh();
+    window.addEventListener(FAVORITES_CHANGED_EVENT, refresh);
+    window.addEventListener('storage', refresh);
+    return () => {
+      window.removeEventListener(FAVORITES_CHANGED_EVENT, refresh);
+      window.removeEventListener('storage', refresh);
+    };
+  }, [menuOpen, user]);
+
   const handleKakao = async () => {
     if (busy) return;
     setBusy(true);
@@ -99,6 +121,23 @@ export default function AuthButton({ siteName = 'All That Planner' }: AuthButton
   const handleSignOut = async () => {
     setMenuOpen(false);
     await signOut();
+  };
+
+  /** 찜한 업체 — 홈이면 바로 찜 필터를 켜고, 다른 페이지면 /?fav=1 로 이동 */
+  const handleOpenFavorites = () => {
+    setMenuOpen(false);
+    if (typeof window !== 'undefined' && window.location.pathname === '/') {
+      window.dispatchEvent(new Event('trau:open-favorites'));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      router.push('/?fav=1');
+    }
+  };
+
+  /** 받은 쿠폰 — /coupons 로 이동 */
+  const handleOpenCoupons = () => {
+    setMenuOpen(false);
+    router.push('/coupons');
   };
 
   if (loading) {
@@ -247,6 +286,41 @@ export default function AuthButton({ siteName = 'All That Planner' }: AuthButton
             <p className="truncate text-[13.5px] font-semibold text-ink">{user.nickname}</p>
             <p className="mt-0.5 text-[11.5px] text-ink/45">카카오 계정으로 로그인됨</p>
           </div>
+          <div className="my-1 h-px bg-line" aria-hidden="true" />
+          <button
+            type="button"
+            role="menuitem"
+            onClick={handleOpenFavorites}
+            className="flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left text-[13px] font-medium text-ink/85 transition hover:bg-ink/5 hover:text-ink"
+          >
+            <span className="inline-flex items-center gap-2">
+              <IconHeart className="h-4 w-4 text-brass-ink" />
+              찜한 업체
+            </span>
+            <span
+              aria-label={`${favCount}곳`}
+              className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-brass-wash px-1.5 text-[11.5px] font-semibold tabular-nums text-brass-ink"
+            >
+              {favCount}
+            </span>
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            onClick={handleOpenCoupons}
+            className="flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left text-[13px] font-medium text-ink/85 transition hover:bg-ink/5 hover:text-ink"
+          >
+            <span className="inline-flex items-center gap-2">
+              <IconTicket className="h-4 w-4 text-brass-ink" />
+              받은 쿠폰
+            </span>
+            <span
+              aria-label={`${couponCount}장`}
+              className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-brass-wash px-1.5 text-[11.5px] font-semibold tabular-nums text-brass-ink"
+            >
+              {couponCount}
+            </span>
+          </button>
           <div className="my-1 h-px bg-line" aria-hidden="true" />
           <button
             type="button"

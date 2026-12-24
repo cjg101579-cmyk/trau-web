@@ -71,6 +71,7 @@ function normalizeRecord(
     phone: toStr(raw.전화번호 ?? raw.phone),
     // 영업시간 스냅샷(hoursNote)은 혼동을 줄 수 있어 매장 모델에서 제외합니다.
     naverMapUrl,
+    instagramUrl: toStr(raw.instagram_url ?? raw.instagramUrl ?? raw.instagram) || null,
     naverPlaceId: placeId,
     lat: toNum(raw.latitude ?? raw.lat),
     lng: toNum(raw.longitude ?? raw.lng),

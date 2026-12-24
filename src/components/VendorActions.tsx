@@ -27,7 +27,10 @@ const tmapBtn =
   'inline-flex h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-transparent bg-[#0064FF] px-3 text-[13px] font-semibold text-white transition hover:bg-[#0052D6] active:scale-[0.98]';
 /* 매장 자세히 보기(네이버 플레이스) — 흰 배경 + 네이버 그린(#03C75A) 테두리, 읽기 좋은 진한 그린 글씨 */
 const naverDetailBtn =
-  'inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full border border-[#03C75A] bg-white px-4 text-[13.5px] font-semibold text-[#02994A] transition hover:bg-[#E8FBF0] active:scale-[0.98]';
+  'inline-flex h-11 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#03C75A] bg-white px-3 text-[13.5px] font-semibold text-[#02994A] transition hover:bg-[#E8FBF0] active:scale-[0.98]';
+/* 인스타그램 — 인스타그램 그라데이션을 닮은 핑크 테두리·글씨 (instagramUrl 이 있는 매장만 노출) */
+const instagramBtn =
+  'inline-flex h-11 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#E1306C]/60 bg-white px-3 text-[13.5px] font-semibold text-[#C13584] transition hover:bg-[#FDECF3] active:scale-[0.98]';
 /* 쿠폰 받기 — 따뜻한 크림 배경 + 앰버/골드 테두리·글씨 */
 const couponBtn =
   'inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full border border-[#D4A017]/50 bg-[#FFF3D6] px-4 text-[13.5px] font-semibold text-[#7A4E00] transition hover:border-[#D4A017] hover:bg-[#FFE9B8] active:scale-[0.98]';
@@ -141,6 +144,8 @@ export default function VendorActions({ vendor, isFavorite, onToggleFavorite, on
   const tel = telHref(vendor.phone);
   const kakaoHref = kakaoMapHref(vendor);
   const tmapRouteHref = tmapHref(vendor);
+  const instagramUrl = vendor.instagramUrl?.trim() || null;
+  const hasDetailRow = Boolean(vendor.naverMapUrl || instagramUrl);
 
   const handleFavorite = () => {
     if (onToggleFavorite) {
@@ -179,21 +184,43 @@ export default function VendorActions({ vendor, isFavorite, onToggleFavorite, on
           </button>
         )}
 
-        {/* 2행: 매장 자세히 보기 — 네이버 플레이스(지도·리뷰) 링크가 있는 매장만 */}
-        {vendor.naverMapUrl && (
-          <a
-            href={vendor.naverMapUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={naverDetailBtn}
-            aria-label={`${vendor.name} 매장 자세히 보기 (네이버 플레이스, 새 창)`}
-          >
-            <IconExternalLink className="h-4 w-4" />
-            매장 자세히 보기
-          </a>
+        {/* 2행: 매장 자세히 보기 — 인스타그램 링크가 있는 매장은 '매장 자세히 보기 · 인스타그램' 2열로 자동 전환 */}
+        {hasDetailRow && (
+          <div className={vendor.naverMapUrl && instagramUrl ? 'grid grid-cols-2 gap-2' : undefined}>
+            {vendor.naverMapUrl && (
+              <a
+                href={vendor.naverMapUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={naverDetailBtn}
+                aria-label={`${vendor.name} 매장 자세히 보기 (네이버 플레이스, 새 창)`}
+              >
+                <IconExternalLink className="h-4 w-4" />
+                매장 자세히 보기
+              </a>
+            )}
+            {instagramUrl && (
+              <a
+                href={instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={instagramBtn}
+                aria-label={`${vendor.name} 인스타그램 (새 창)`}
+              >
+                <IconExternalLink className="h-4 w-4" />
+                인스타그램
+              </a>
+            )}
+          </div>
         )}
 
-        {/* 3행: 카카오맵 · 티맵 길찾기 */}
+        {/* 3행: 쿠폰 받기 */}
+        <button type="button" onClick={handleCoupon} className={couponBtn} data-testid="coupon-button">
+          <IconTicket className="h-4 w-4" />
+          쿠폰 받기
+        </button>
+
+        {/* 4행: 카카오맵 · 티맵 길찾기 */}
         <div className="grid grid-cols-2 gap-2">
           <a href={kakaoHref} target="_blank" rel="noopener noreferrer" className={kakaoBtn} aria-label={`${vendor.name} 카카오맵 길찾기`}>
             <IconNavigation className="h-4 w-4" />
@@ -230,12 +257,6 @@ export default function VendorActions({ vendor, isFavorite, onToggleFavorite, on
             </button>
           </div>
         )}
-
-        {/* 4행: 쿠폰 받기 */}
-        <button type="button" onClick={handleCoupon} className={couponBtn} data-testid="coupon-button">
-          <IconTicket className="h-4 w-4" />
-          쿠폰 받기
-        </button>
 
         {/* 5행: 찜하기 · 공유하기 */}
         <div className="grid grid-cols-2 gap-2">

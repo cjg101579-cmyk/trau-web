@@ -83,6 +83,7 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
     const params = new URLSearchParams(window.location.search);
     const sharedId = params.get('v');
     const wantMap = params.get('view') === 'map';
+    const wantFav = params.get('fav') === '1';
     const catParam = params.get('cat');
     let nextCategory: CategoryFilter | null = null;
     let dirty = false;
@@ -102,6 +103,13 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
       setMapBrowse(true);
       setMobileView('map');
       params.delete('view');
+      dirty = true;
+    }
+
+    if (wantFav) {
+      // 프로필 메뉴 '찜한 업체' 진입: 찜한 매장만 보기를 바로 켭니다.
+      setFavOnly(true);
+      params.delete('fav');
       dirty = true;
     }
 
@@ -129,6 +137,13 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
     }
     // 최초 1회만 실행
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  /* 프로필 메뉴의 '찜한 업체' — 홈에서 이미 보고 있을 때는 새로고침 없이 찜 필터만 켭니다 */
+  useEffect(() => {
+    const onOpenFavorites = () => setFavOnly(true);
+    window.addEventListener('trau:open-favorites', onOpenFavorites);
+    return () => window.removeEventListener('trau:open-favorites', onOpenFavorites);
   }, []);
 
   /* 토스트 자동 닫힘 */
@@ -327,12 +342,6 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
     [favorites, notify],
   );
 
-  const toggleFavOnly = useCallback(() => {
-    const next = !favOnly;
-    setFavOnly(next);
-    if (!next && normalizedQuery === '' && !nearby) setSelectedId(null);
-  }, [favOnly, normalizedQuery, nearby]);
-
   const handleNearbyClick = useCallback(() => {
     if (nearby) {
       setNearby(false);
@@ -480,12 +489,7 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
 
   return (
     <div className="flex min-h-dvh flex-col bg-ivory">
-      <SiteHeader
-        favCount={favorites.size}
-        favActive={favOnly}
-        onFavClick={toggleFavOnly}
-        onHome={goHome}
-      />
+      <SiteHeader onHome={goHome} />
 
       <main
         className={
