@@ -25,19 +25,14 @@ export default function VendorCard({ vendor, selected, isFavorite, distanceKm, o
       }`}
     >
       <button type="button" onClick={onSelect} className="block w-full px-4 py-4 pr-14 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brass/50">
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11.5px]">
-          <span className="font-semibold tracking-wide text-brass-ink">{vendor.sido} {vendor.sigungu}</span>
-          {vendor.subCategory && (
-            <span className="rounded-full border border-line bg-sand/60 px-2 py-0.5 text-[10.5px] text-ink/55">{vendor.subCategory}</span>
-          )}
+        <div className="flex items-start gap-2">
+          <h3 className="min-w-0 flex-1 font-serif text-[17px] font-semibold leading-snug text-ink">{vendor.name}</h3>
           {distanceKm !== null && (
-            <span className="rounded-full bg-brass-wash px-2 py-0.5 text-[10.5px] font-semibold text-brass-ink">
+            <span className="mt-0.5 shrink-0 rounded-full bg-brass-wash px-2 py-0.5 text-[10.5px] font-semibold text-brass-ink">
               {formatDistance(distanceKm)}
             </span>
           )}
         </div>
-
-        <h3 className="mt-1.5 font-serif text-[17px] font-semibold leading-snug text-ink">{vendor.name}</h3>
 
         <p className="mt-1.5 flex items-start gap-1.5 text-[12.5px] leading-relaxed text-ink/60">
           <IconMapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brass/80" />

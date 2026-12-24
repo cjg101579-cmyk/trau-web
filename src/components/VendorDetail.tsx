@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { formatDistance } from '@/lib/geo';
-import { regionLabel, telHref, vendorPath } from '@/lib/format';
+import { telHref, vendorPath } from '@/lib/format';
 import type { Vendor } from '@/lib/types';
 import VendorActions from './VendorActions';
 import { IconArrowUpRight, IconClock, IconClose, IconMapPin, IconNavigation, IconPhone } from './icons';
@@ -24,9 +24,7 @@ export default function VendorDetail({ vendor, isFavorite, onToggleFavorite, onC
     <div className={className}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[11.5px] font-semibold tracking-wide text-brass-ink">{regionLabel(vendor)}</p>
-          <h2 className="mt-1 font-serif text-[22px] font-semibold leading-snug text-ink">{vendor.name}</h2>
-          <p className="mt-1 text-[12px] text-ink/50">{vendor.subCategory || '맞춤정장'}</p>
+          <h2 className="font-serif text-[22px] font-semibold leading-snug text-ink">{vendor.name}</h2>
         </div>
         {onClose && (
           <button
