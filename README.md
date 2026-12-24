@@ -246,12 +246,12 @@ python3 scripts/generate_seed_sql.py     # supabase/seed_hanbok.sql 등 생성
 
 | 토큰 | 값 | 용도 |
 | --- | --- | --- |
-| `ivory` | `#F7F4EE` | 배경 (아이보리 리넨) |
-| `paper` | `#FCFAF6` | 카드·패널 |
-| `ink` | `#171614` | 본문 (옵시디언 잉크) |
+| `ivory` | `#DCF3E9` | 배경 (민트 그린) |
+| `paper` | `#F7FCFA` | 카드·패널 |
+| `ink` | `#16211D` | 본문 (딥 포레스트 잉크) |
 | `brass` | `#9C7A3C` | 포인트 (샴페인 브라스) |
 | `brass-ink` | `#6E5426` | 진한 브라스 (버튼·텍스트 대비용) |
-| `line` | `rgba(23,22,20,.10)` | 1px 헤어라인 보더 |
+| `line` | `rgba(22,33,29,.12)` | 1px 헤어라인 보더 |
 
 - 폰트: 한글 본문 **Pretendard Variable**, 제목 **Noto Serif KR**, 영문 디스플레이 **Cormorant Garamond** (CDN 로드, 실패 시 시스템 폰트로 폴백)
 

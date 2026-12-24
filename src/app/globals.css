@@ -3,12 +3,12 @@
 @tailwind utilities;
 
 :root {
-  --ivory: #f7f4ee;
-  --paper: #fcfaf6;
-  --ink: #171614;
+  --ivory: #dcf3e9;
+  --paper: #f7fcfa;
+  --ink: #16211d;
   --brass: #9c7a3c;
   --brass-ink: #6e5426;
-  --sand: #efebe2;
+  --sand: #c7e9d9;
 }
 
 html {
@@ -51,10 +51,10 @@ body {
   width: 44px;
   height: 44px;
   border-radius: 9999px;
-  background: #171614;
-  color: #f7f4ee;
+  background: #16211d;
+  color: #dcf3e9;
   border: 1.5px solid #9c7a3c;
-  box-shadow: 0 4px 14px rgba(23, 22, 20, 0.24);
+  box-shadow: 0 4px 14px rgba(16, 42, 34, 0.24);
   font-family: 'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', sans-serif;
   font-weight: 600;
   font-size: 13px;
@@ -89,8 +89,8 @@ body {
   height: 14px;
   border-radius: 9999px;
   background: #9c7a3c;
-  border: 2.5px solid #f7f4ee;
-  box-shadow: 0 1px 4px rgba(23, 22, 20, 0.35);
+  border: 2.5px solid #f7fcfa;
+  box-shadow: 0 1px 4px rgba(16, 42, 34, 0.35);
 }
 
 @keyframes trau-pulse {
@@ -151,7 +151,7 @@ body {
   }
   section[aria-label='매장 목록']::-webkit-scrollbar-thumb,
   .trau-detail-scroll::-webkit-scrollbar-thumb {
-    background: rgba(23, 22, 20, 0.16);
+    background: rgba(22, 33, 29, 0.16);
     border-radius: 9999px;
   }
   section[aria-label='매장 목록']::-webkit-scrollbar-track {

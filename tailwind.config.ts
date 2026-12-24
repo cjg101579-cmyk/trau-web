@@ -5,13 +5,13 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        ivory: '#F7F4EE',
-        paper: '#FCFAF6',
-        sand: '#EFEBE2',
+        ivory: '#DCF3E9',
+        paper: '#F7FCFA',
+        sand: '#C7E9D9',
         ink: {
-          DEFAULT: '#171614',
-          soft: '#3A3733',
-          muted: '#6F6A62',
+          DEFAULT: '#16211D',
+          soft: '#2F3D38',
+          muted: '#5F7269',
         },
         brass: {
           DEFAULT: '#9C7A3C',
@@ -19,8 +19,8 @@ const config: Config = {
           ink: '#6E5426',
           wash: '#F1E8D6',
         },
-        line: 'rgba(23, 22, 20, 0.10)',
-        'line-strong': 'rgba(23, 22, 20, 0.20)',
+        line: 'rgba(22, 33, 29, 0.12)',
+        'line-strong': 'rgba(22, 33, 29, 0.22)',
       },
       fontFamily: {
         sans: [
@@ -37,8 +37,8 @@ const config: Config = {
         serif: ['"Noto Serif KR"', '"Cormorant Garamond"', 'ui-serif', 'Georgia', 'serif'],
       },
       boxShadow: {
-        card: '0 1px 2px rgba(23, 22, 20, 0.04), 0 8px 24px -12px rgba(23, 22, 20, 0.18)',
-        lift: '0 18px 48px -16px rgba(23, 22, 20, 0.35)',
+        card: '0 1px 2px rgba(16, 42, 34, 0.04), 0 8px 24px -12px rgba(16, 42, 34, 0.18)',
+        lift: '0 18px 48px -16px rgba(16, 42, 34, 0.35)',
       },
       borderRadius: {
         '4xl': '2rem',

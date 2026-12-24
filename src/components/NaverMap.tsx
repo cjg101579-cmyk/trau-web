@@ -27,11 +27,11 @@ type MapStatus = 'no-key' | 'loading' | 'ready' | 'error';
 function pinIcon(naver: NaverMaps, selected: boolean) {
   const width = selected ? 38 : 30;
   const height = selected ? 48 : 38;
-  const fill = selected ? '#171614' : '#9C7A3C';
-  const stroke = selected ? '#9C7A3C' : '#F7F4EE';
+  const fill = selected ? '#16211D' : '#9C7A3C';
+  const stroke = selected ? '#9C7A3C' : '#F7FCFA';
   const inner = selected
-    ? '<circle cx="18" cy="17" r="5.2" fill="#F7F4EE" stroke="#9C7A3C" stroke-width="1.2"/>'
-    : '<circle cx="18" cy="17" r="5.2" fill="#F7F4EE"/>';
+    ? '<circle cx="18" cy="17" r="5.2" fill="#F7FCFA" stroke="#9C7A3C" stroke-width="1.2"/>'
+    : '<circle cx="18" cy="17" r="5.2" fill="#F7FCFA"/>';
   const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 36 46" fill="none">` +
     `<path d="M18 1.5C9.44 1.5 2.5 8.44 2.5 17c0 11.9 15.5 27 15.5 27s15.5-15.1 15.5-27C33.5 8.44 26.56 1.5 18 1.5Z" fill="${fill}" stroke="${stroke}" stroke-width="2"/>` +
