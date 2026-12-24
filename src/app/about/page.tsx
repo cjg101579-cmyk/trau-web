@@ -9,14 +9,14 @@ import { getVendorsByCategory } from '@/lib/vendors';
 export const metadata: Metadata = {
   title: '안내 · 입점 문의',
   description:
-    'All That Planner · 올댓플래너가 맞춤정장·맞춤한복 매장 정보를 모으고 정리하는 기준, 정보 수정·입점 문의 방법, 개인정보 처리 방식을 안내합니다.',
+    'All That Planner · 올댓플래너가 맞춤정장·맞춤한복·웨딩촬영스튜디오 매장 정보를 모으고 정리하는 기준, 정보 수정·입점 문의 방법, 개인정보 처리 방식을 안내합니다.',
   alternates: { canonical: '/about' },
 };
 
 const principles = [
   '매장 목록은 네이버지도 검색 결과만을 기준으로 수집했습니다. 카카오·구글 등 다른 지도 데이터는 섞지 않았어요.',
   '매장의 기본 사실 정보(상호, 주소, 전화번호)와 실제 네이버지도 링크만 담았습니다. 리뷰·평점·사진은 수집하지 않아요.',
-  '지역별로 네이버지도 검색 노출, 영업 상태 표기, 맞춤정장·맞춤한복 전문성을 함께 살펴 대표 매장을 골랐어요.',
+  '지역별로 네이버지도 검색 노출, 영업 상태 표기, 맞춤정장·맞춤한복·웨딩촬영스튜디오 전문성을 함께 살펴 대표 매장을 골랐어요.',
   '매장 정보는 자주 바뀔 수 있어요. 방문 전 전화로 영업시간·예약 가능 여부를 확인하시길 권합니다.',
 ];
 
@@ -24,7 +24,8 @@ export default function AboutPage() {
   const contactEmail = getContactEmail();
   const suitCount = getVendorsByCategory('suit').length;
   const hanbokCount = getVendorsByCategory('hanbok').length;
-  const totalCount = suitCount + hanbokCount;
+  const studioCount = getVendorsByCategory('studio').length;
+  const totalCount = suitCount + hanbokCount + studioCount;
   const mailto = contactEmail
     ? `mailto:${contactEmail}?subject=${encodeURIComponent('[올댓플래너] 매장 정보 수정·입점 문의')}&body=${encodeURIComponent(
         '매장명:\n지역(시·도/시·군·구):\n문의 내용:\n',
@@ -39,11 +40,11 @@ export default function AboutPage() {
         <h1 className="mt-2 font-display text-[32px] font-semibold leading-[1.18] tracking-tight text-ink sm:text-[40px]">
           결혼을 준비하는 분들이
           <br />
-          <span className="text-brass-ink">좋은 맞춤정장·한복을 찾도록.</span>
+          <span className="text-brass-ink">좋은 맞춤정장·한복·웨딩촬영스튜디오를 찾도록.</span>
         </h1>
         <p className="mt-3 max-w-xl text-[14px] leading-relaxed text-ink/60">
-          올댓플래너는 네이버지도 기준 전국 맞춤정장·한복 {totalCount}곳(맞춤정장 {suitCount}곳 · 한복 {hanbokCount}곳)을 지역·이름·현재 위치로
-          찾아보는 웨딩 지도입니다. 수선집·기성복·예복 대여와 섞이지 않도록 맞춤정장과 맞춤한복만 골라 정리했어요.
+          올댓플래너는 네이버지도 기준 전국 맞춤정장·한복·웨딩촬영스튜디오 {totalCount.toLocaleString()}곳(맞춤정장 {suitCount}곳 · 한복 {hanbokCount}곳 · 웨딩촬영스튜디오 {studioCount}곳)을
+          지역·이름·현재 위치로 찾아보는 웨딩 지도입니다. 수선집·기성복·예복 대여와 섞이지 않도록 맞춤정장과 맞춤한복, 웨딩촬영스튜디오만 골라 정리했어요.
         </p>
 
         <section className="mt-8 rounded-[28px] border border-line bg-paper p-5 shadow-card sm:p-6" aria-label="정보 수집 원칙">
@@ -80,10 +81,10 @@ export default function AboutPage() {
         <section className="mt-4 rounded-[28px] border border-line bg-paper p-5 sm:p-6" aria-label="다음 카테고리">
           <h2 className="font-serif text-[21px] font-semibold text-ink">차례로 넓혀 갑니다</h2>
           <p className="mt-2 text-[13.5px] leading-relaxed text-ink/60">
-            지금은 <b className="text-ink">맞춤정장·한복</b>이 열려 있어요. 결혼 준비에 꼭 필요한 아래 카테고리를 순서대로 추가할 예정입니다.
+            지금은 <b className="text-ink">맞춤정장·한복·웨딩촬영스튜디오</b>가 열려 있어요. 결혼 준비에 꼭 필요한 아래 카테고리를 순서대로 추가할 예정입니다.
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
-            {['웨딩촬영 스튜디오', '드레스 대여·맞춤'].map((label) => (
+            {['드레스 대여·맞춤'].map((label) => (
               <span key={label} className="rounded-full border border-line bg-sand/70 px-3.5 py-1.5 text-[12.5px] text-ink/55">
                 {label} <span className="text-ink/35">준비 중</span>
               </span>

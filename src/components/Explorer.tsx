@@ -196,6 +196,7 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
           shortSigunguName(vendor.sigungu),
           category?.label ?? '',
           category?.chipLabel ?? '',
+          ...(category?.keywords ?? []),
           vendor.subCategory,
           vendor.address,
           vendor.phone,

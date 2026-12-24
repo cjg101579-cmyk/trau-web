@@ -6,9 +6,9 @@ import './globals.css';
 
 const siteUrl = getSiteUrl();
 const siteName = 'All That Planner · 올댓플래너';
-const defaultTitle = 'All That Planner · 올댓플래너 — 전국 맞춤정장·한복 웨딩 지도';
+const defaultTitle = 'All That Planner · 올댓플래너 — 전국 맞춤정장·한복·웨딩촬영스튜디오 웨딩 지도';
 const defaultDescription =
-  '네이버지도 기준 전국 맞춤정장·한복 618곳(맞춤정장 497곳 · 한복 121곳)을 지역·이름·현재 위치로 찾아보는 웨딩 지도. 매장 주소와 전화번호를 한눈에.';
+  '네이버지도 기준 전국 맞춤정장·한복·웨딩촬영스튜디오 1,266곳(맞춤정장 497곳 · 한복 121곳 · 웨딩촬영스튜디오 648곳)을 지역·이름·현재 위치로 찾아보는 웨딩 지도. 매장 주소와 전화번호를 한눈에.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -51,7 +51,7 @@ export const metadata: Metadata = {
         url: '/og/og-cover.png',
         width: 1200,
         height: 630,
-        alt: 'All That Planner · 올댓플래너 — 전국 맞춤정장·한복 웨딩 지도',
+        alt: 'All That Planner · 올댓플래너 — 전국 맞춤정장·한복·웨딩촬영스튜디오 웨딩 지도',
       },
     ],
   },

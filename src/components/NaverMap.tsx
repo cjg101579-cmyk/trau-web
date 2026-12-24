@@ -18,7 +18,7 @@ interface NaverMapProps {
   userPos: UserPosition | null;
   /** '내 근처 보기' 활성 여부 — 켜지면 현재 위치를 중심으로 표시 */
   nearbyActive: boolean;
-  /** 현재 선택한 카테고리 칩 ('all' | 'suit' | 'hanbok') — 클러스터 배지 색에 사용 */
+  /** 현재 선택한 카테고리 칩 ('all' | 'suit' | 'hanbok' | 'studio') — 클러스터 배지 색에 사용 */
   filter: CategoryFilter;
   naverKeyId: string | null;
   naverKeyParam: NaverKeyParam;
@@ -30,6 +30,7 @@ type MapStatus = 'no-key' | 'loading' | 'ready' | 'error';
  * 네이버 지도 마커 아이콘(HTML/SVG content 방식)
  * — 맞춤정장: 녹색 핀(#16A34A / 선택 #14532D)
  * — 한복: 버건디 핀(#9F1239 / 선택 #6E0D28)
+ * — 웨딩촬영스튜디오: 파란 핀(#2563EB / 선택 #1E3A8A)
  */
 function pinIcon(naver: NaverMaps, selected: boolean, category: CategoryId | string) {
   const meta = CATEGORY_BY_ID[category as CategoryId]?.map;
@@ -41,7 +42,12 @@ function pinIcon(naver: NaverMaps, selected: boolean, category: CategoryId | str
   const inner = selected
     ? `<circle cx="18" cy="17" r="5.6" fill="#FFFFFF" stroke="${ring}" stroke-width="1.4"/>`
     : '<circle cx="18" cy="17" r="5.2" fill="#FFFFFF"/>';
-  const shadowColor = category === 'hanbok' ? 'rgba(110,13,40,0.5)' : 'rgba(20,83,45,0.5)';
+  const shadowColor =
+    category === 'hanbok'
+      ? 'rgba(110,13,40,0.5)'
+      : category === 'studio'
+        ? 'rgba(30,58,138,0.5)'
+        : 'rgba(20,83,45,0.5)';
   const filter = selected ? ` style="filter: drop-shadow(0 3px 5px ${shadowColor});"` : '';
   const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 36 46" fill="none"${filter}>` +
@@ -244,7 +250,7 @@ export default function NaverMap({ vendors, selectedId, onSelect, userPos, nearb
       .filter((vendor): vendor is Vendor & { lat: number; lng: number } => vendor.lat !== null && vendor.lng !== null)
       .map((vendor) => ({ id: vendor.id, name: vendor.name, category: vendor.category, lat: vendor.lat, lng: vendor.lng }));
 
-    // 클러스터 배지 색: 맞춤정장=#15803D, 한복=#9F1239, 전체=다크 에스프레소(#3D1C02)
+    // 클러스터 배지 색: 맞춤정장=#15803D, 한복=#9F1239, 웨딩촬영스튜디오=#1D4ED8, 전체=다크 에스프레소(#3D1C02)
     const clusterColor =
       filter === 'all'
         ? ALL_CHIP_CONFIG.cluster

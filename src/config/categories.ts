@@ -14,7 +14,7 @@ export interface CategoryConfig {
   dataFile: string;
   /**
    * false 이면 UI(탭·목록)에 노출되지 않습니다.
-   * 스튜디오·드레스 데이터가 준비되면
+   * 드레스 데이터가 준비되면
    *   1) src/data/<파일>.json 에 매장 목록을 넣고
    *   2) 이 값을 true 로 바꾸기만 하면
    * 탭·검색·지도·필터·상세 페이지가 자동으로 켜집니다.
@@ -42,6 +42,8 @@ export interface CategoryConfig {
   };
   /** 이 카테고리를 고르고 검색할 때 검색창에 보여 줄 안내 문구 */
   searchPlaceholder: string;
+  /** 검색 매칭에 함께 쓰는 동의어·키워드 (화면에는 표시하지 않음) */
+  keywords: string[];
 }
 
 export const CATEGORIES: CategoryConfig[] = [
@@ -65,6 +67,7 @@ export const CATEGORIES: CategoryConfig[] = [
       mark: 'dot',
     },
     searchPlaceholder: '강남, 종로 등 맞춤정장 지역·매장명 검색',
+    keywords: ['맞춤정장', '예복', '정장', '수트', '턱시도', '맞춤예복'],
   },
   {
     id: 'hanbok',
@@ -86,27 +89,29 @@ export const CATEGORIES: CategoryConfig[] = [
       mark: 'dot',
     },
     searchPlaceholder: '종로, 강남 등 한복 지역·매장명 검색',
+    keywords: ['한복', '맞춤한복', '혼주한복', '한복대여', '우리옷'],
   },
   {
     id: 'studio',
-    label: '웨딩스튜디오',
-    chipLabel: '스튜디오',
-    labelEn: 'Wedding Studios',
-    tagline: '웨딩 촬영 스튜디오 — 준비 중',
+    label: '웨딩촬영스튜디오',
+    chipLabel: '웨딩촬영스튜디오',
+    labelEn: 'Wedding Photo Studios',
+    tagline: '네이버지도 기준 전국 웨딩촬영스튜디오',
     dataFile: 'studio.json',
-    enabled: false,
+    enabled: true,
     map: {
-      pin: '#1D4ED8',
+      pin: '#2563EB',
       pinSelected: '#1E3A8A',
-      pinSelectedRing: '#BFDBFE',
+      pinSelectedRing: '#93C5FD',
       cluster: '#1D4ED8',
     },
     chip: {
-      dot: '#1D4ED8',
+      dot: '#2563EB',
       activeBg: '#1D4ED8',
       mark: 'dot',
     },
-    searchPlaceholder: '지역·매장명 검색',
+    searchPlaceholder: '강남, 제주 등 웨딩촬영스튜디오 지역·매장명 검색',
+    keywords: ['웨딩촬영스튜디오', '웨딩스튜디오', '웨딩촬영', '스튜디오', '리허설촬영', '촬영'],
   },
   {
     id: 'dress',
@@ -128,6 +133,7 @@ export const CATEGORIES: CategoryConfig[] = [
       mark: 'dot',
     },
     searchPlaceholder: '지역·매장명 검색',
+    keywords: ['드레스', '웨딩드레스', '대여'],
   },
 ];
 

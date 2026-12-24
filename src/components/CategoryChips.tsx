@@ -9,7 +9,7 @@ interface CategoryChipsProps {
 }
 
 /**
- * 검색창 바로 아래 중앙에 놓는 카테고리 알약 칩 (전체 · 맞춤정장,예복 · 한복).
+ * 검색창 바로 아래 중앙에 놓는 카테고리 알약 칩 (전체 · 맞춤정장,예복 · 한복 · 웨딩촬영스튜디오).
  * 첫 화면과 결과 화면 모두에서 같은 칩을 유지해 검색 전후로 자유롭게 전환할 수 있습니다.
  */
 export default function CategoryChips({ chips, active, onChange }: CategoryChipsProps) {
