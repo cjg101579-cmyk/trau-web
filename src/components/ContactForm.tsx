@@ -248,7 +248,7 @@ export default function ContactForm({ contactEmail, web3formsKey = '' }: Contact
     event.preventDefault();
     if (submitting) return;
     if (!join.name.trim() || !join.contact.trim()) {
-      setError('매장명과 담당자 연락처(이메일 또는 카톡 ID)를 꼭 적어 주세요.');
+      setError('매장명과 담당자 연락처(전화번호 또는 이메일)를 꼭 적어 주세요.');
       return;
     }
     void submitRequest('join');
@@ -495,7 +495,7 @@ export default function ContactForm({ contactEmail, web3formsKey = '' }: Contact
                     value={join.contact}
                     onChange={(e) => updateJoin('contact', e.target.value)}
                     required
-                    placeholder="이메일 또는 카톡 ID"
+                    placeholder="전화번호 또는 이메일"
                     className={inputCls}
                   />
                 </label>
@@ -587,7 +587,7 @@ export default function ContactForm({ contactEmail, web3formsKey = '' }: Contact
                   value={edit.contact}
                   onChange={(e) => updateEdit('contact', e.target.value)}
                   required
-                  placeholder="이메일 또는 카톡 ID"
+                  placeholder="전화번호 또는 이메일"
                   className={inputCls}
                 />
               </label>
