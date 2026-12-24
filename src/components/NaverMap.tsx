@@ -4,9 +4,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { ALL_CHIP_CONFIG, CATEGORY_BY_ID } from '@/config/categories';
 import { loadNaverMaps, resetNaverMapsLoader, type NaverKeyParam } from '@/lib/naverMaps';
-import type { CategoryFilter, CategoryId, UserPosition, Vendor } from '@/lib/types';
+import type { CategoryFilter, CategoryId, MapBounds, UserPosition, Vendor } from '@/lib/types';
 import OfflineMapPreview from './OfflineMapPreview';
-import { IconLocate } from './icons';
+import { IconLocate, IconRefresh } from './icons';
 
 type NaverMaps = any;
 type NaverMarker = any;
@@ -27,6 +27,10 @@ interface NaverMapProps {
   onLocate: () => void;
   /** 현재 위치를 확인하는 중인지 (버튼 로딩 스핀 표시) */
   locating: boolean;
+  /** '현 지도에서 검색' 버튼 클릭 — 사용자가 움직인 현재 지도 영역으로 검색합니다 */
+  onSearchInBounds: (bounds: MapBounds) => void;
+  /** 결과가 바뀌어도 지도를 결과 전체에 자동으로 맞추지 않고 보던 영역을 유지할지 ('현 지도에서 검색' 결과) */
+  keepView?: boolean;
 }
 
 type MapStatus = 'no-key' | 'loading' | 'ready' | 'error';
@@ -76,6 +80,8 @@ export default function NaverMap({
   naverKeyParam,
   onLocate,
   locating,
+  onSearchInBounds,
+  keepView = false,
 }: NaverMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<NaverMaps>(null);
@@ -85,11 +91,17 @@ export default function NaverMap({
   const onSelectRef = useRef(onSelect);
   const selectedIdRef = useRef(selectedId);
   const refreshClustersRef = useRef<(() => void) | null>(null);
+  /** 프로그램에 의한 지도 이동(검색 결과 맞춤·선택 매장으로 이동 등) 중에는 사용자 이동으로 보지 않습니다 */
+  const suppressMoveUntilRef = useRef(0);
+  const userMovedRef = useRef(false);
+  const userDraggedRef = useRef(false);
 
   const [status, setStatus] = useState<MapStatus>(naverKeyId ? 'loading' : 'no-key');
   const [tilesReady, setTilesReady] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [attempt, setAttempt] = useState(0);
+  /** 사용자가 지도를 직접 움직인 뒤의 영역 — 값이 있으면 '현 지도에서 검색' 버튼을 보여 줍니다 */
+  const [pendingBounds, setPendingBounds] = useState<MapBounds | null>(null);
 
   useEffect(() => {
     onSelectRef.current = onSelect;
@@ -249,6 +261,16 @@ export default function NaverMap({
 
     let active = true;
 
+    // 결과가 바뀌면 이전에 움직여 둔 영역 버튼은 닫습니다.
+    setPendingBounds(null);
+
+    /** 프로그램에 의한 지도 이동을 표시해 사용자 이동 감지에서 제외합니다 */
+    const markProgrammaticMove = () => {
+      suppressMoveUntilRef.current = Date.now() + 900;
+      userMovedRef.current = false;
+      userDraggedRef.current = false;
+    };
+
     // 이전 마커/클러스터 정리
     clusterMarkersRef.current.forEach((marker) => {
       try {
@@ -363,23 +385,51 @@ export default function NaverMap({
       });
     };
 
-    const idleListener = naver.maps.Event.addListener(map, 'idle', refreshClusters);
+    // 사용자가 직접 드래그하거나 줌을 바꿈 경우에만 현재 영역을 알려 '현 지도에서 검색' 버튼을 띄우게 합니다.
+    const dragStartListener = naver.maps.Event.addListener(map, 'dragstart', () => {
+      userDraggedRef.current = true;
+      userMovedRef.current = true;
+    });
+    const zoomChangedListener = naver.maps.Event.addListener(map, 'zoom_changed', () => {
+      if (Date.now() < suppressMoveUntilRef.current) return;
+      userMovedRef.current = true;
+    });
+    const idleListener = naver.maps.Event.addListener(map, 'idle', () => {
+      refreshClusters();
+      const dragged = userDraggedRef.current;
+      const moved = userMovedRef.current;
+      userDraggedRef.current = false;
+      userMovedRef.current = false;
+      if (!dragged) {
+        // 드래그가 아니면 프로그램 이동 직후의 zoom_changed/idle 은 건너뜁니다.
+        if (Date.now() < suppressMoveUntilRef.current || !moved) return;
+      }
+      const b = map.getBounds();
+      if (!b) return;
+      setPendingBounds({ south: b.south(), west: b.west(), north: b.north(), east: b.east() });
+    });
     refreshClustersRef.current = refreshClusters;
     refreshClusters();
 
     if (nearbyActive && userPos) {
+      markProgrammaticMove();
       map.setZoom(13);
       map.setCenter(new naver.maps.LatLng(userPos.lat, userPos.lng));
+    } else if (keepView) {
+      // '현 지도에서 검색' 결과: 사용자가 보고 있던 지도 영역을 그대로 유지합니다.
     } else if (points.length === 0) {
+      markProgrammaticMove();
       map.setCenter(new naver.maps.LatLng(36.4, 127.8));
       map.setZoom(7);
     } else if (points.length === 1) {
+      markProgrammaticMove();
       map.setCenter(new naver.maps.LatLng(points[0].lat, points[0].lng));
       map.setZoom(15);
     } else {
       // 공유 링크(?v=) 등으로 이미 선택된 매장이 있으면 전국 화면 대신 그 매장으로 바로 줌인합니다.
       const selectedNow = selectedIdRef.current;
       const selectedPoint = selectedNow ? points.find((point) => point.id === selectedNow) : undefined;
+      markProgrammaticMove();
       if (selectedPoint) {
         map.setZoom(15);
         map.setCenter(new naver.maps.LatLng(selectedPoint.lat, selectedPoint.lng));
@@ -402,6 +452,8 @@ export default function NaverMap({
       if (refreshClustersRef.current === refreshClusters) refreshClustersRef.current = null;
       try {
         naver.maps.Event.removeListener(idleListener);
+        naver.maps.Event.removeListener(dragStartListener);
+        naver.maps.Event.removeListener(zoomChangedListener);
       } catch {
         // noop
       }
@@ -422,7 +474,7 @@ export default function NaverMap({
       });
       markersRef.current.clear();
     };
-  }, [status, vendors, userPos, nearbyActive, filter]);
+  }, [status, vendors, userPos, nearbyActive, filter, keepView]);
 
   /* 3) 선택 변경 → 마커 강조 + 해당 위치로 이동 */
   useEffect(() => {
@@ -448,6 +500,9 @@ export default function NaverMap({
 
     const position = new naver.maps.LatLng(target.lat, target.lng);
     const zoom: number = map.getZoom();
+    suppressMoveUntilRef.current = Date.now() + 900;
+    userMovedRef.current = false;
+    userDraggedRef.current = false;
     if (zoom < 15) map.setZoom(15);
     // 선택한 매장이 지도 중앙에 오도록 이동합니다. (morph가 있으면 이동+줌을 한 번에 처리)
     if (typeof map.morph === 'function') {
@@ -539,6 +594,23 @@ export default function NaverMap({
   return (
     <div className="relative h-full w-full overflow-hidden bg-sand">
       <div ref={containerRef} className="h-full w-full" style={{ width: '100%', height: '100%' }} />
+
+      {/* 지도 상단 가운데 '현 지도에서 검색' — 사용자가 지도를 직접 움직였을 때만 표시 */}
+      {status === 'ready' && pendingBounds && (
+        <button
+          type="button"
+          onClick={() => {
+            const bounds = pendingBounds;
+            setPendingBounds(null);
+            onSearchInBounds(bounds);
+          }}
+          data-testid="search-in-bounds-button"
+          className="absolute left-1/2 top-3 z-20 inline-flex h-10 -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full bg-white px-4 text-[13px] font-semibold text-ink shadow-md ring-1 ring-black/5 transition hover:bg-white active:scale-[0.98]"
+        >
+          <IconRefresh className="h-[15px] w-[15px] text-ink/75" />
+          현 지도에서 검색
+        </button>
+      )}
 
       {/* 지도 오른쪽 하단 내 위치(과녁) 버튼 — NAVER 로고 위쪽에 여백을 두어 로고를 가리지 않습니다 */}
       {status === 'ready' && (

@@ -11,6 +11,7 @@ import { CATEGORY_BY_ID } from '@/config/categories';
 import type {
   CategoryChipMeta,
   CategoryFilter,
+  MapBounds,
   NaverMapRuntimeConfig,
   UserPosition,
   Vendor,
@@ -66,6 +67,8 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
   const [geoStatus, setGeoStatus] = useState<GeoStatus>('idle');
   const [geoMessage, setGeoMessage] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  /** '현 지도에서 검색'으로 선택한 지도 영역 — 카테고리·찜 필터와 함께 이 영역 안의 매장만 보여 줍니다 */
+  const [boundsFilter, setBoundsFilter] = useState<MapBounds | null>(null);
   const [mobileView, setMobileView] = useState<'list' | 'map'>('list');
   const [mapBrowse, setMapBrowse] = useState(false);
   const [resultsShownOnce, setResultsShownOnce] = useState(false);
@@ -196,6 +199,17 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
   const filtered = useMemo(() => {
     let list = categoryVendors.filter((vendor) => {
       if (favOnly && !favorites.has(vendor.id)) return false;
+      if (boundsFilter) {
+        if (vendor.lat === null || vendor.lng === null) return false;
+        if (
+          vendor.lat < boundsFilter.south ||
+          vendor.lat > boundsFilter.north ||
+          vendor.lng < boundsFilter.west ||
+          vendor.lng > boundsFilter.east
+        ) {
+          return false;
+        }
+      }
       if (queryTokens.length > 0) {
         // 매장명·시도(약칭 포함)·시군구(접미사 제외 포함)·업종·주소·전화번호를
         // ① 띄어쓴 그대로와 ② 공백을 모두 지운 문자열 두 가지로 비교합니다.
@@ -237,7 +251,7 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
       list = withDistance.map((entry) => entry.vendor);
     }
     return list;
-  }, [categoryVendors, favOnly, favorites, queryTokens, nearby, userPos]);
+  }, [categoryVendors, favOnly, favorites, boundsFilter, queryTokens, nearby, userPos]);
 
   const selectedVendor = useMemo(
     () => (selectedId ? filtered.find((vendor) => vendor.id === selectedId) ?? null : null),
@@ -246,13 +260,14 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
 
   const nearbyPos = nearby && userPos ? userPos : null;
 
-  const hasActiveFilters = normalizedQuery !== '' || favOnly;
+  const hasActiveFilters = normalizedQuery !== '' || favOnly || boundsFilter !== null;
 
   /**
-   * 첫 화면(랜딩) = 검색어 없음 AND 내 위치 기준 미활성 AND 찜만 보기 미활성 AND 선택된 매장 없음.
-   * 검색어 입력·내 위치 기준·찜한 매장·공유 링크(?v=) 중 하나라도 걸리면 결과 화면(목록 + 지도)으로 전환합니다.
+   * 첫 화면(랜딩) = 검색어 없음 AND 내 위치 기준 미활성 AND 찜만 보기 미활성 AND 선택된 매장 없음 AND 지도 영역 검색 미활성.
+   * 검색어 입력·내 위치 기준·찜한 매장·공유 링크(?v=)·현 지도 검색 중 하나라도 걸리면 결과 화면(목록 + 지도)으로 전환합니다.
    */
-  const isLanding = normalizedQuery === '' && !favOnly && !nearby && selectedId === null && !mapBrowse;
+  const isLanding =
+    normalizedQuery === '' && !favOnly && !nearby && selectedId === null && !mapBrowse && boundsFilter === null;
 
   /* 결과 화면을 한 번이라도 연 뒤에는 랜딩으로 돌아가도 언마운트하지 않아 지도 타일·인스턴스를 재사용합니다. */
   useEffect(() => {
@@ -264,6 +279,7 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
     setFavOnly(false);
     setNearby(false);
     setSelectedId(null);
+    setBoundsFilter(null);
   }, []);
 
   /** 로고 클릭 → 깔끔한 첫 화면으로 */
@@ -272,6 +288,7 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
     setFavOnly(false);
     setNearby(false);
     setSelectedId(null);
+    setBoundsFilter(null);
     setMapBrowse(false);
     setMobileView('list');
     setGeoStatus('idle');
@@ -289,6 +306,8 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
   const handleQueryChange = useCallback(
     (value: string) => {
       setQuery(value);
+      // 새 검색어를 입력하면 이전 지도 영역 필터는 해제하고 글자 검색으로 전환합니다.
+      if (value.trim() !== '') setBoundsFilter(null);
       if (value.trim() === '' && !favOnly && !nearby) setSelectedId(null);
     },
     [favOnly, nearby],
@@ -335,6 +354,7 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
           accuracy: position.coords.accuracy,
         });
         setNearby(true);
+        setBoundsFilter(null);
         setGeoStatus('ready');
         setGeoMessage('');
         setMobileView('map');
@@ -368,6 +388,7 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
           accuracy: position.coords.accuracy,
         });
         setNearby(true);
+        setBoundsFilter(null);
         setGeoStatus('ready');
         setGeoMessage('');
         setMobileView('map');
@@ -419,6 +440,15 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
     },
     [mobileView, router],
   );
+
+  /** '현 지도에서 검색' — 텍스트 검색어를 비우고, 지금 지도 영역 안의 매장을 카테고리 필터와 함께 표시합니다. */
+  const handleSearchInBounds = useCallback((bounds: MapBounds) => {
+    setQuery('');
+    setFavOnly(false);
+    setNearby(false);
+    setSelectedId(null);
+    setBoundsFilter(bounds);
+  }, []);
 
   const closeDetail = useCallback(() => setSelectedId(null), []);
 
@@ -558,6 +588,7 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
                   </button>
                   <p className="text-[12px] text-ink/50">
                     <strong className="font-semibold text-ink">{filtered.length}</strong>곳 중 선택
+                    {boundsFilter && <span> · 지도 영역 안</span>}
                     {favOnly && <span> · 찜한 매장만</span>}
                   </p>
                 </div>
@@ -580,6 +611,7 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
                 <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 px-1">
                   <p className="text-[12.5px] text-ink/55">
                     <strong className="font-semibold text-ink">{filtered.length}</strong>곳
+                    {boundsFilter && <span> · 지도 영역 안</span>}
                     {nearby && userPos && <span> · 현재 위치에서 가까운 순</span>}
                     {favOnly && <span> · 찜한 매장만</span>}
                   </p>
@@ -649,6 +681,8 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
                 naverKeyParam={naver.keyParam}
                 onLocate={handleLocate}
                 locating={geoStatus === 'locating'}
+                onSearchInBounds={handleSearchInBounds}
+                keepView={boundsFilter !== null}
               />
             </div>
 

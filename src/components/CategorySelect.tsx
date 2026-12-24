@@ -84,7 +84,7 @@ export default function CategorySelect({ options, value, onChange, onAfterSelect
             setOpen(true);
           }
         }}
-        className={`inline-flex h-full touch-manipulation items-center gap-1 rounded-l-full pl-3 pr-2 font-medium text-ink transition hover:bg-ink/[0.04] active:bg-ink/[0.07] sm:gap-2 sm:pl-4 sm:pr-3 ${
+        className={`inline-flex h-full max-w-[150px] touch-manipulation items-center gap-1 rounded-l-full pl-3 pr-2 font-medium text-ink transition hover:bg-ink/[0.04] active:bg-ink/[0.07] sm:max-w-none sm:gap-2 sm:pl-4 sm:pr-3 ${
           hero ? 'text-[13.5px]' : 'text-[13px]'
         }`}
       >
@@ -93,7 +93,8 @@ export default function CategorySelect({ options, value, onChange, onAfterSelect
           className="h-2 w-2 shrink-0 rounded-full"
           style={{ backgroundColor: current.dotColor ?? FALLBACK_DOT }}
         />
-        <span className="whitespace-nowrap">{current.label}</span>
+        {/* 모바일에서는 긴 카테고리 이름이 검색 입력칸을 잡아먹지 않게 말줄임, 메뉴에서는 풀네임 표시 */}
+        <span className="min-w-0 truncate">{current.label}</span>
         <IconChevronDown
           className={`h-3 w-3 shrink-0 text-ink/45 transition-transform sm:h-3.5 sm:w-3.5 ${open ? 'rotate-180' : ''}`}
         />
@@ -118,7 +119,7 @@ export default function CategorySelect({ options, value, onChange, onAfterSelect
                 : (currentIndex - 1 + items.length) % items.length;
             items[nextIndex]?.focus();
           }}
-          className="animate-fade-in absolute left-0 top-[calc(100%+8px)] z-50 min-w-[208px] rounded-2xl border border-line bg-white p-1.5 shadow-lift"
+          className="animate-fade-in absolute left-0 top-[calc(100%+8px)] z-50 min-w-[240px] rounded-2xl border border-line bg-white p-1.5 shadow-lift"
         >
           {options.map((option) => {
             const selected = option.id === value;

@@ -187,6 +187,18 @@ export function IconLocate(props: IconProps) {
   );
 }
 
+/** 현 지도에서 검색 — 얇은 새로고침(원형 화살표) 아이콘 */
+export function IconRefresh(props: IconProps) {
+  return (
+    <Svg strokeWidth={1.5} {...props}>
+      <path d="M20 11a8 8 0 0 0-14.3-4.9L4 8" />
+      <path d="M4 4v4h4" />
+      <path d="M4 13a8 8 0 0 0 14.3 4.9L20 16" />
+      <path d="M20 20v-4h-4" />
+    </Svg>
+  );
+}
+
 export function IconInfo(props: IconProps) {
   return (
     <Svg {...props}>

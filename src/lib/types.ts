@@ -73,6 +73,14 @@ export interface UserPosition {
   accuracy?: number;
 }
 
+/** 지도 현재 영역 (위경도 경계) — '현 지도에서 검색'에 사용 */
+export interface MapBounds {
+  south: number;
+  west: number;
+  north: number;
+  east: number;
+}
+
 export interface NaverMapRuntimeConfig {
   keyId: string | null;
   keyParam: 'ncpKeyId' | 'ncpClientId';
