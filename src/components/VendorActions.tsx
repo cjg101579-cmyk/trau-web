@@ -1,10 +1,15 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
+import { getVendorCoupon } from '@/config/coupons';
+import { claimCoupon, COUPONS_CHANGED_EVENT, getClaimedCoupon, type ClaimedCoupon } from '@/lib/coupons';
 import { loadFavorites, writeFavorite } from '@/lib/favorites';
 import { telHref } from '@/lib/format';
 import { shareVendor } from '@/lib/share';
 import type { Vendor } from '@/lib/types';
+import { OPEN_LOGIN_EVENT } from './AuthButton';
+import { useAuth } from './AuthProvider';
 import { IconClose, IconExternalLink, IconHeart, IconHeartFilled, IconNavigation, IconPhone, IconShare, IconTicket } from './icons';
 
 interface VendorActionsProps {
@@ -34,6 +39,9 @@ const instagramBtn =
 /* 쿠폰 받기 — 따뜻한 크림 배경 + 앰버/골드 테두리·글씨 */
 const couponBtn =
   'inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full border border-[#D4A017]/50 bg-[#FFF3D6] px-4 text-[13.5px] font-semibold text-[#7A4E00] transition hover:border-[#D4A017] hover:bg-[#FFE9B8] active:scale-[0.98]';
+/* 쿠폰 사용 완료 — 1회용이라 다시 받을 수 없어 잠긴 느낌으로 */
+const couponBtnUsed =
+  'inline-flex h-11 w-full cursor-not-allowed items-center justify-center gap-1.5 rounded-full border border-line bg-white/60 px-4 text-[13.5px] font-semibold text-ink/40';
 
 /** 카카오맵 길찾기 링크 — 좌표가 있으면 목적지 길찾기, 없으면 주소·매장명 검색 */
 function kakaoMapHref(vendor: Vendor): string {
@@ -74,7 +82,12 @@ function detectMobilePlatform(ua: string): MobilePlatform | null {
 
 export default function VendorActions({ vendor, isFavorite, onToggleFavorite, onNotify }: VendorActionsProps) {
   const controlled = typeof onToggleFavorite === 'function';
+  const { user } = useAuth();
+  /** 이 매장에 지금 발급 가능한 제휴 쿠폰 (나머지 매장은 null) */
+  const vendorCoupon = getVendorCoupon(vendor.id);
   const [internalFav, setInternalFav] = useState(false);
+  /** 로그인 사용자가 이 매장의 쿠폰을 받았는지 (usedAt 이 있으면 사용 완료) */
+  const [claimedCoupon, setClaimedCoupon] = useState<ClaimedCoupon | null>(null);
   const [feedback, setFeedback] = useState('');
   const [tmapNotice, setTmapNotice] = useState<MobilePlatform | null>(null);
   const tmapWatchCleanupRef = useRef<(() => void) | null>(null);
@@ -90,6 +103,25 @@ export default function VendorActions({ vendor, isFavorite, onToggleFavorite, on
     if (controlled) return;
     setInternalFav(loadFavorites().has(vendor.id));
   }, [controlled, vendor.id]);
+
+  /* 이 매장의 제휴 쿠폰을 내가 받았는지 — 로그인 사용자가 바뀌거나 쿠폰 상태가 바뀌면 갱신 */
+  useEffect(() => {
+    const refresh = () => {
+      if (!user || !vendorCoupon) {
+        setClaimedCoupon(null);
+        return;
+      }
+      setClaimedCoupon(getClaimedCoupon(user.id, vendorCoupon.id));
+    };
+    refresh();
+    if (!vendorCoupon) return;
+    window.addEventListener(COUPONS_CHANGED_EVENT, refresh);
+    window.addEventListener('storage', refresh);
+    return () => {
+      window.removeEventListener(COUPONS_CHANGED_EVENT, refresh);
+      window.removeEventListener('storage', refresh);
+    };
+  }, [user, vendorCoupon]);
 
   useEffect(() => {
     if (!feedback) return;
@@ -164,9 +196,36 @@ export default function VendorActions({ vendor, isFavorite, onToggleFavorite, on
     else if (result === 'failed') notify('공유에 실패했어요. 주소를 길게 눌러 복사해 주세요.');
   };
 
-  /* 아직 쿠폰 제휴된 매장이 없어, 누르면 안내만 띄웁니다. */
+  const couponUsed = Boolean(vendorCoupon && claimedCoupon?.usedAt);
+
+  /**
+   * 쿠폰 받기 — 제휴 쿠폰이 있는 매장에서만 동작합니다.
+   * - 쿠폰 없는 매장: 기존처럼 안내만
+   * - 비로그인: 안내 + 로그인 모달 열기
+   * - 로그인: 즉시 발급(쿠폰당 1장) + 토스트, 이미 쓴 쿠폰은 다시 받을 수 없음
+   */
   const handleCoupon = () => {
-    notify('현재 제휴 쿠폰이 없는 매장입니다.');
+    if (!vendorCoupon) {
+      notify('현재 제휴 쿠폰이 없는 매장입니다.');
+      return;
+    }
+    if (!user) {
+      notify('로그인 후 쿠폰을 받을 수 있어요.');
+      window.dispatchEvent(new Event(OPEN_LOGIN_EVENT));
+      return;
+    }
+    const existing = getClaimedCoupon(user.id, vendorCoupon.id);
+    if (existing?.usedAt) {
+      notify('이미 사용 완료한 쿠폰이에요.');
+      return;
+    }
+    if (existing) {
+      setClaimedCoupon(existing);
+      return;
+    }
+    const claimed = claimCoupon(user.id, vendorCoupon.id);
+    setClaimedCoupon(claimed);
+    notify('쿠폰을 받았어요! 프로필 → 받은 쿠폰에서 확인하세요.');
   };
 
   return (
@@ -214,11 +273,38 @@ export default function VendorActions({ vendor, isFavorite, onToggleFavorite, on
           </div>
         )}
 
-        {/* 3행: 쿠폰 받기 */}
-        <button type="button" onClick={handleCoupon} className={couponBtn} data-testid="coupon-button">
-          <IconTicket className="h-4 w-4" />
-          쿠폰 받기
-        </button>
+        {/* 3행: 쿠폰 받기 — 제휴 쿠폰이 있는 매장은 혜택 한 줄을 함께 보여 줍니다 */}
+        {vendorCoupon && (
+          <p className="px-1 text-center text-[12px] leading-relaxed text-[#7A4E00]" data-testid="coupon-offer">
+            <strong className="font-semibold">{vendorCoupon.title}</strong>
+            <br />
+            <span className="text-[11.5px] text-ink/55">
+              {vendorCoupon.badge} · {vendorCoupon.maxDiscount} · {vendorCoupon.expiresAt.replace(/-/g, '.')}까지
+            </span>
+          </p>
+        )}
+        {vendorCoupon && claimedCoupon && !claimedCoupon.usedAt ? (
+          <Link
+            href="/coupons"
+            className={couponBtn}
+            data-testid="coupon-button"
+            aria-label={`${vendor.name} 받은 쿠폰 보기`}
+          >
+            <IconTicket className="h-4 w-4" />
+            받은 쿠폰 보기
+          </Link>
+        ) : (
+          <button
+            type="button"
+            onClick={handleCoupon}
+            className={couponUsed ? couponBtnUsed : couponBtn}
+            data-testid="coupon-button"
+            aria-disabled={couponUsed || undefined}
+          >
+            <IconTicket className="h-4 w-4" />
+            {couponUsed ? '쿠폰 사용 완료' : '쿠폰 받기'}
+          </button>
+        )}
 
         {/* 4행: 카카오맵 · 티맵 길찾기 */}
         <div className="grid grid-cols-2 gap-2">

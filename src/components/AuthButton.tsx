@@ -4,8 +4,12 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import { FAVORITES_CHANGED_EVENT, loadFavorites } from '@/lib/favorites';
+import { COUPONS_CHANGED_EVENT, countClaimedCoupons } from '@/lib/coupons';
 import { useAuth } from './AuthProvider';
 import { IconHeart, IconTicket } from './icons';
+
+/** 다른 화면(매장 상세의 '쿠폰 받기' 등)에서 로그인 모달을 열도록 요청하는 이벤트 이름 */
+export const OPEN_LOGIN_EVENT = 'trau:open-login';
 
 /** 카카오 공식 말풍선 로고 */
 function KakaoBubbleIcon({ className }: { className?: string }) {
@@ -43,8 +47,8 @@ export default function AuthButton({ siteName = 'All That Planner' }: AuthButton
   const [busy, setBusy] = useState(false);
   /** 찜한 업체 수(localStorage 기준) — 메뉴를 열 때마다 새로 읽습니다 */
   const [favCount, setFavCount] = useState(0);
-  /** 받은 쿠폰 수 — 쿠폰 제휴 전이라 항상 0 */
-  const couponCount = 0;
+  /** 받은 쿠폰 수(localStorage 기준) — 메뉴를 열 때마다 · 쿠폰이 바뀔 때 갱신합니다 */
+  const [couponCount, setCouponCount] = useState(0);
   const rootRef = useRef<HTMLDivElement>(null);
   const modalRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
@@ -107,6 +111,31 @@ export default function AuthButton({ siteName = 'All That Planner' }: AuthButton
       window.removeEventListener('storage', refresh);
     };
   }, [menuOpen, user]);
+
+  // 받은 쿠폰 개수 배지: 메뉴가 열릴 때 · 쿠폰을 받거나 사용 완료할 때 · 다른 탭에서 바뀔 때 갱신
+  useEffect(() => {
+    const refresh = () => setCouponCount(user ? countClaimedCoupons(user.id) : 0);
+    refresh();
+    if (!menuOpen) return;
+    refresh();
+    window.addEventListener(COUPONS_CHANGED_EVENT, refresh);
+    window.addEventListener('storage', refresh);
+    return () => {
+      window.removeEventListener(COUPONS_CHANGED_EVENT, refresh);
+      window.removeEventListener('storage', refresh);
+    };
+  }, [menuOpen, user]);
+
+  // 매장 상세의 '쿠폰 받기' 등 다른 곳에서 로그인이 필요해 모달을 열도록 요청하면 바로 열어 줍니다.
+  useEffect(() => {
+    const onOpenLogin = () => {
+      if (user) return;
+      setMenuOpen(false);
+      setLoginOpen(true);
+    };
+    window.addEventListener(OPEN_LOGIN_EVENT, onOpenLogin);
+    return () => window.removeEventListener(OPEN_LOGIN_EVENT, onOpenLogin);
+  }, [user]);
 
   const handleKakao = async () => {
     if (busy) return;

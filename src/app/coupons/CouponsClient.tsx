@@ -1,11 +1,18 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import Footer from '@/components/Footer';
 import SiteHeader from '@/components/SiteHeader';
 import { useAuth } from '@/components/AuthProvider';
-import { IconArrowLeft, IconTicket } from '@/components/icons';
+import { IconArrowLeft, IconCheck, IconTicket } from '@/components/icons';
+import {
+  COUPONS_CHANGED_EVENT,
+  getClaimedCouponViews,
+  redeemCoupon,
+  type ClaimedCouponView,
+} from '@/lib/coupons';
 
 /** 카카오 공식 말풍선 로고 */
 function KakaoBubbleIcon({ className }: { className?: string }) {
@@ -19,9 +26,80 @@ function KakaoBubbleIcon({ className }: { className?: string }) {
   );
 }
 
+function pad2(value: number): string {
+  return String(value).padStart(2, '0');
+}
+
+/** ISO 시각 → 2026.12.24 (기기 로컬 기준) */
+function formatDate(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  return `${date.getFullYear()}.${pad2(date.getMonth() + 1)}.${pad2(date.getDate())}`;
+}
+
+/** ISO 시각 → 2026.12.24 22:40 (기기 로컬 기준) */
+function formatDateTime(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  return `${formatDate(iso)} ${pad2(date.getHours())}:${pad2(date.getMinutes())}`;
+}
+
+/** 2027-06-30 → 2027.06.30 */
+function formatExpiry(date: string): string {
+  return date.replace(/-/g, '.');
+}
+
 export default function CouponsClient() {
   const { user, loading, error, signInWithKakao } = useAuth();
   const [busy, setBusy] = useState(false);
+  /** 로그인 사용자가 받은 쿠폰(쿠폰 정의와 합친 화면용 모델) */
+  const [claimed, setClaimed] = useState<ClaimedCouponView[]>([]);
+  /** 어느 사용자 기준으로 claimed 를 읽었는지 — 로그인 직후 빈 목록이 한 번 깜빡이지 않게 */
+  const [syncedUserId, setSyncedUserId] = useState<string | null | undefined>(undefined);
+  /** '사용 완료 처리' 확인 모달을 열어 둔 쿠폰 */
+  const [pendingRedeem, setPendingRedeem] = useState<ClaimedCouponView | null>(null);
+  const [notice, setNotice] = useState('');
+  const cancelButtonRef = useRef<HTMLButtonElement>(null);
+
+  const refresh = useCallback(() => {
+    setClaimed(user ? getClaimedCouponViews(user.id) : []);
+    setSyncedUserId(user ? user.id : null);
+  }, [user]);
+
+  // 받은 쿠폰 불러오기 + 쿠폰 상태가 바뀌면(다른 탭 포함) 바로 갱신
+  useEffect(() => {
+    refresh();
+    if (!user) return;
+    window.addEventListener(COUPONS_CHANGED_EVENT, refresh);
+    window.addEventListener('storage', refresh);
+    return () => {
+      window.removeEventListener(COUPONS_CHANGED_EVENT, refresh);
+      window.removeEventListener('storage', refresh);
+    };
+  }, [user, refresh]);
+
+  // '사용 완료 처리했어요.' 안내 자동 닫힘
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => setNotice(''), 2600);
+    return () => clearTimeout(timer);
+  }, [notice]);
+
+  // 확인 모달: 첫 포커스(취소) · Escape 닫기 · 배경 스크롤 잠금
+  useEffect(() => {
+    if (!pendingRedeem) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    cancelButtonRef.current?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setPendingRedeem(null);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [pendingRedeem]);
 
   const handleKakao = async () => {
     if (busy) return;
@@ -34,6 +112,18 @@ export default function CouponsClient() {
     }
   };
 
+  /** 확인 모달의 [사용 완료] — usedAt 을 기록하고 1회용으로 잠급니다. */
+  const handleConfirmRedeem = () => {
+    if (!user || !pendingRedeem) return;
+    const result = redeemCoupon(user.id, pendingRedeem.couponId);
+    setPendingRedeem(null);
+    refresh();
+    if (result?.usedAt) setNotice('쿠폰을 사용 완료 처리했어요.');
+  };
+
+  const listReady = !loading && !(user && syncedUserId !== user.id);
+  const hasCoupons = Boolean(user) && claimed.length > 0;
+
   return (
     <div className="flex min-h-dvh flex-col bg-[#FCEFC5] text-[#3D1C02]">
       <SiteHeader />
@@ -43,9 +133,12 @@ export default function CouponsClient() {
           <h1 className="font-sans text-[28px] font-bold leading-[1.2] tracking-tight text-[#3D1C02] sm:text-[34px]">
             받은 쿠폰
           </h1>
-          {user && !loading ? (
-            <span className="inline-flex h-6 min-w-[24px] items-center justify-center rounded-full bg-brass-wash px-2 text-[12px] font-semibold tabular-nums text-brass-ink">
-              0
+          {user && listReady ? (
+            <span
+              data-testid="coupon-count-badge"
+              className="inline-flex h-6 min-w-[24px] items-center justify-center rounded-full bg-brass-wash px-2 text-[12px] font-semibold tabular-nums text-brass-ink"
+            >
+              {claimed.length}
             </span>
           ) : null}
         </div>
@@ -53,56 +146,157 @@ export default function CouponsClient() {
           제휴 매장에서 받은 쿠폰을 이곳에서 한눈에 확인할 수 있어요.
         </p>
 
-        <section className="mt-6 rounded-[28px] border border-line bg-paper p-6 text-center shadow-card sm:p-8" aria-label="받은 쿠폰 목록">
-          {loading ? (
-            <div className="flex flex-col items-center gap-3 py-8" aria-hidden="true">
-              <span className="h-14 w-14 animate-pulse rounded-full bg-brass-wash" />
-              <span className="h-4 w-40 animate-pulse rounded-full bg-brass-wash" />
-              <span className="h-3 w-56 animate-pulse rounded-full bg-brass-wash/70" />
-            </div>
-          ) : !user ? (
-            <div className="flex flex-col items-center">
-              <span className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-[#FCEFC5] text-[#7A4E00]">
-                <IconTicket className="h-8 w-8" />
-              </span>
-              <p className="mt-4 text-[16px] font-semibold text-[#3D1C02]">로그인하면 받은 쿠폰을 볼 수 있어요.</p>
-              <p className="mt-1.5 max-w-xs text-[13px] leading-relaxed text-ink/55">
-                카카오 계정으로 간편하게 시작하고, 제휴 매장이 준비되면 이곳에서 받은 쿠폰을 확인해 보세요.
-              </p>
-              <button
-                type="button"
-                onClick={handleKakao}
-                disabled={busy}
-                className="mt-5 inline-flex h-12 w-full max-w-[280px] items-center justify-center gap-2 rounded-xl bg-[#FEE500] px-4 text-[15px] font-semibold text-[#191919] transition hover:brightness-95 active:brightness-90 disabled:opacity-70"
-              >
-                <KakaoBubbleIcon className="h-[19px] w-[19px]" />
-                <span>카카오로 시작하기</span>
-              </button>
-              {error ? (
-                <p role="alert" className="mt-3 text-[12.5px] font-medium text-red-700">
-                  {error}
+        {hasCoupons ? (
+          <section className="mt-6" aria-label="받은 쿠폰 목록">
+            <ul className="space-y-4">
+              {claimed.map((item) => {
+                const { coupon } = item;
+                const used = Boolean(item.usedAt);
+                return (
+                  <li key={item.couponId}>
+                    <article
+                      aria-label={`${coupon.vendorName} 쿠폰`}
+                      data-testid="coupon-ticket"
+                      className={`overflow-hidden rounded-[26px] border shadow-card ${
+                        used ? 'border-line bg-paper/70' : 'border-[#D4A017]/55 bg-paper'
+                      }`}
+                    >
+                      {/* 상단 밴드: 매장명 + 혜택 배지 */}
+                      <div
+                        className={`flex items-center justify-between gap-2 px-5 py-3.5 ${
+                          used ? 'bg-sand/45' : 'bg-[#FFF3D6]'
+                        }`}
+                      >
+                        <p
+                          className={`inline-flex min-w-0 items-center gap-1.5 text-[13.5px] font-semibold ${
+                            used ? 'text-ink/55' : 'text-[#7A4E00]'
+                          }`}
+                        >
+                          <IconTicket className="h-4 w-4 shrink-0" />
+                          <span className="truncate">{coupon.vendorName}</span>
+                        </p>
+                        <span
+                          className={`inline-flex h-6 shrink-0 items-center rounded-full px-2.5 text-[11.5px] font-bold ${
+                            used ? 'bg-ink/10 text-ink/45' : 'bg-[#D4A017] text-white'
+                          }`}
+                        >
+                          {coupon.badge}
+                        </span>
+                      </div>
+
+                      <div className="px-5 pb-5 pt-4">
+                        <p className={`text-[16.5px] font-bold leading-snug ${used ? 'text-ink/55' : 'text-ink'}`}>
+                          {coupon.title}
+                        </p>
+
+                        <dl className="mt-3.5 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 text-[12.5px] leading-relaxed">
+                          <dt className="text-ink/45">최대 할인</dt>
+                          <dd className={`font-semibold ${used ? 'text-ink/50' : 'text-[#7A4E00]'}`}>{coupon.maxDiscount}</dd>
+                          <dt className="text-ink/45">최소 이용 금액</dt>
+                          <dd className="text-ink/80">{coupon.minPurchase}</dd>
+                          <dt className="text-ink/45">유효기간</dt>
+                          <dd className="tabular-nums text-ink/80">{formatExpiry(coupon.expiresAt)}까지</dd>
+                          <dt className="text-ink/45">조건</dt>
+                          <dd className="text-ink/80">{coupon.condition}</dd>
+                          <dt className="text-ink/45">발급일</dt>
+                          <dd className="tabular-nums text-ink/80">{formatDate(item.claimedAt)}</dd>
+                        </dl>
+
+                        {/* 절취선 */}
+                        <div className="relative my-4 border-t border-dashed border-[#D4A017]/55">
+                          <span
+                            aria-hidden="true"
+                            className="absolute -left-[28px] top-1/2 h-4 w-4 -translate-y-1/2 rounded-full bg-[#FCEFC5]"
+                          />
+                          <span
+                            aria-hidden="true"
+                            className="absolute -right-[28px] top-1/2 h-4 w-4 -translate-y-1/2 rounded-full bg-[#FCEFC5]"
+                          />
+                        </div>
+
+                        {used ? (
+                          <p
+                            data-testid="coupon-used-badge"
+                            className="flex items-center justify-center gap-1.5 rounded-2xl border border-line bg-sand/50 px-3 py-2.5 text-center text-[12.5px] font-semibold text-ink/60"
+                          >
+                            <IconCheck className="h-4 w-4 shrink-0" />
+                            사용 완료 ({formatDateTime(item.usedAt as string)})
+                          </p>
+                        ) : (
+                          <button
+                            type="button"
+                            data-testid="coupon-redeem-button"
+                            onClick={() => setPendingRedeem(item)}
+                            className="inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full bg-ink px-4 text-[13.5px] font-semibold text-ivory transition hover:bg-ink-soft active:scale-[0.98]"
+                          >
+                            사용 완료 처리
+                          </button>
+                        )}
+                      </div>
+                    </article>
+                  </li>
+                );
+              })}
+            </ul>
+            <p className="mt-4 text-center text-[11.5px] leading-relaxed text-ink/45">
+              혜택 적용·중복 할인 여부는 해당 매장에 확인해 주세요.
+            </p>
+          </section>
+        ) : (
+          <section
+            className="mt-6 rounded-[28px] border border-line bg-paper p-6 text-center shadow-card sm:p-8"
+            aria-label="받은 쿠폰 목록"
+          >
+            {loading || (user && !listReady) ? (
+              <div className="flex flex-col items-center gap-3 py-8" aria-hidden="true">
+                <span className="h-14 w-14 animate-pulse rounded-full bg-brass-wash" />
+                <span className="h-4 w-40 animate-pulse rounded-full bg-brass-wash" />
+                <span className="h-3 w-56 animate-pulse rounded-full bg-brass-wash/70" />
+              </div>
+            ) : !user ? (
+              <div className="flex flex-col items-center">
+                <span className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-[#FCEFC5] text-[#7A4E00]">
+                  <IconTicket className="h-8 w-8" />
+                </span>
+                <p className="mt-4 text-[16px] font-semibold text-[#3D1C02]">로그인하면 받은 쿠폰을 볼 수 있어요.</p>
+                <p className="mt-1.5 max-w-xs text-[13px] leading-relaxed text-ink/55">
+                  카카오 계정으로 간편하게 시작하고, 제휴 매장에서 받은 쿠폰을 이곳에서 확인해 보세요.
                 </p>
-              ) : null}
-            </div>
-          ) : (
-            <div className="flex flex-col items-center">
-              <span className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-[#FCEFC5] text-[#7A4E00]">
-                <IconTicket className="h-8 w-8" />
-              </span>
-              <p className="mt-4 text-[16px] font-semibold text-[#3D1C02]">아직 받은 쿠폰이 없어요.</p>
-              <p className="mt-1.5 max-w-xs text-[13px] leading-relaxed text-ink/55">
-                제휴 매장이 준비되면 이곳에서 받은 쿠폰을 한눈에 볼 수 있어요.
-              </p>
-              <Link
-                href="/"
-                className="mt-5 inline-flex h-11 items-center justify-center gap-1.5 rounded-full bg-[#3D1C02] px-5 text-[13.5px] font-semibold text-[#FFFCF0] transition hover:bg-ink-soft active:scale-[0.98]"
-              >
-                <IconArrowLeft className="h-4 w-4" />
-                지도로 돌아가기
-              </Link>
-            </div>
-          )}
-        </section>
+                <button
+                  type="button"
+                  onClick={handleKakao}
+                  disabled={busy}
+                  className="mt-5 inline-flex h-12 w-full max-w-[280px] items-center justify-center gap-2 rounded-xl bg-[#FEE500] px-4 text-[15px] font-semibold text-[#191919] transition hover:brightness-95 active:brightness-90 disabled:opacity-70"
+                >
+                  <KakaoBubbleIcon className="h-[19px] w-[19px]" />
+                  <span>카카오로 시작하기</span>
+                </button>
+                {error ? (
+                  <p role="alert" className="mt-3 text-[12.5px] font-medium text-red-700">
+                    {error}
+                  </p>
+                ) : null}
+              </div>
+            ) : (
+              <div className="flex flex-col items-center">
+                <span className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-[#FCEFC5] text-[#7A4E00]">
+                  <IconTicket className="h-8 w-8" />
+                </span>
+                <p className="mt-4 text-[16px] font-semibold text-[#3D1C02]">아직 받은 쿠폰이 없어요.</p>
+                <p className="mt-1.5 max-w-xs text-[13px] leading-relaxed text-ink/55">
+                  매장 상세 화면의 &lsquo;쿠폰 받기&rsquo;를 누르면 이곳에 담겨요.
+                </p>
+                <Link
+                  href="/"
+                  className="mt-5 inline-flex h-11 items-center justify-center gap-1.5 rounded-full bg-[#3D1C02] px-5 text-[13.5px] font-semibold text-[#FFFCF0] transition hover:bg-ink-soft active:scale-[0.98]"
+                >
+                  <IconArrowLeft className="h-4 w-4" />
+                  지도로 돌아가기
+                </Link>
+              </div>
+            )}
+          </section>
+        )}
 
         {!loading && !user ? (
           <div className="mt-5">
@@ -117,6 +311,73 @@ export default function CouponsClient() {
         ) : null}
       </main>
       <Footer />
+
+      {/* 사용 완료 확인 모달 — 매장 직원 확인 후 누르도록 한 번 더 묻고, 확인하면 되돌릴 수 없습니다 */}
+      {pendingRedeem && typeof document !== 'undefined'
+        ? createPortal(
+            <div
+              className="fixed inset-0 z-[60] flex items-center justify-center bg-ink/25 px-5 backdrop-blur-[2px]"
+              onPointerDown={(event) => {
+                if (event.target === event.currentTarget) setPendingRedeem(null);
+              }}
+            >
+              <div
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="redeem-modal-title"
+                aria-describedby="redeem-modal-desc"
+                className="animate-fade-in relative w-full max-w-[330px] rounded-3xl border border-line bg-paper p-6 text-center shadow-lift"
+              >
+                <span className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#FFF3D6] text-[#7A4E00]">
+                  <IconTicket className="h-6 w-6" />
+                </span>
+                <h2
+                  id="redeem-modal-title"
+                  className="mt-3 font-serif text-[18px] font-bold leading-tight tracking-tight text-ink"
+                >
+                  쿠폰을 사용 완료 처리할까요?
+                </h2>
+                <p id="redeem-modal-desc" className="mt-2 text-[13px] leading-relaxed text-ink/65">
+                  매장 직원 확인 후 눌러 주세요.
+                  <br />
+                  사용 완료 처리하면 되돌릴 수 없습니다.
+                </p>
+                <p className="mt-2 text-[12px] font-medium text-brass-ink">
+                  {pendingRedeem.coupon.vendorName} · {pendingRedeem.coupon.badge}
+                </p>
+                <div className="mt-5 grid grid-cols-2 gap-2">
+                  <button
+                    ref={cancelButtonRef}
+                    type="button"
+                    data-testid="coupon-redeem-cancel"
+                    onClick={() => setPendingRedeem(null)}
+                    className="inline-flex h-11 items-center justify-center rounded-full border border-line-strong bg-white px-4 text-[13.5px] font-medium text-ink transition hover:border-brass/50 hover:text-brass-ink"
+                  >
+                    취소
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="coupon-redeem-confirm"
+                    onClick={handleConfirmRedeem}
+                    className="inline-flex h-11 items-center justify-center rounded-full bg-ink px-4 text-[13.5px] font-semibold text-ivory transition hover:bg-ink-soft active:scale-[0.98]"
+                  >
+                    사용 완료
+                  </button>
+                </div>
+              </div>
+            </div>,
+            document.body,
+          )
+        : null}
+
+      {/* 토스트 */}
+      {notice ? (
+        <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-6 z-[70] flex justify-center px-4">
+          <p className="animate-fade-in rounded-full bg-ink px-4 py-2.5 text-[12.5px] font-medium text-ivory shadow-lift">
+            {notice}
+          </p>
+        </div>
+      ) : null}
     </div>
   );
 }

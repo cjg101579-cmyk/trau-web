@@ -18,7 +18,7 @@ import type {
 } from '@/lib/types';
 import EmptyState from './EmptyState';
 import FilterBar, { type GeoStatus } from './FilterBar';
-import Footer from './Footer';
+import Footer, { LandingFooter } from './Footer';
 import NaverMap from './NaverMap';
 import SiteHeader from './SiteHeader';
 import VendorCard from './VendorCard';
@@ -494,7 +494,7 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
       <main
         className={
           isLanding
-            ? 'animate-fade-in flex flex-1 items-center justify-center px-4 pb-16 sm:px-6'
+            ? 'animate-fade-in flex flex-1 items-center justify-center px-4 sm:px-6'
             : 'mx-auto w-full max-w-[1520px] flex-1 px-4 pb-8 pt-5 sm:px-6 sm:pt-6 lg:px-8'
         }
       >
@@ -716,7 +716,7 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
         )}
       </main>
 
-      {!isLanding && <Footer />}
+      {isLanding ? <LandingFooter /> : <Footer />}
 
       {/* 토스트 */}
       <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-6 z-[70] flex justify-center px-4">
