@@ -1,8 +1,10 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { shortSidoName } from '@/lib/regions';
 import { distanceToVendor } from '@/lib/geo';
+import { vendorPath } from '@/lib/format';
 import { loadFavorites, writeFavorite } from '@/lib/favorites';
 import { preloadNaverMaps } from '@/lib/naverMaps';
 import { CATEGORY_BY_ID } from '@/config/categories';
@@ -54,6 +56,7 @@ function shortSigunguName(sigungu: string): string {
 }
 
 export default function Explorer({ categories, vendorsByCategory, naver, initialCategory }: ExplorerProps) {
+  const router = useRouter();
   const [category, setCategory] = useState<CategoryFilter>(initialCategory);
   const [query, setQuery] = useState('');
   const [favorites, setFavorites] = useState<Set<string>>(new Set());
@@ -400,9 +403,22 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
     [vendorsByCategory],
   );
 
-  const handleSelect = useCallback((vendorId: string) => {
-    setSelectedId(vendorId);
-  }, []);
+  /**
+   * 매장 선택:
+   * - 모바일 목록 탭: 중간 상세 카드 없이 곧바로 매장 상세 페이지(/vendor/[id])로 이동합니다.
+   * - 모바일 지도 탭의 핀 · 데스크톱의 목록 카드/지도 핀: 지도 아래(모바일) 또는 왼쪽 패널(데스크톱)에 매장 안내 카드를 엽니다.
+   */
+  const handleSelect = useCallback(
+    (vendorId: string) => {
+      const isDesktop = typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches;
+      if (!isDesktop && mobileView === 'list') {
+        router.push(vendorPath(vendorId));
+        return;
+      }
+      setSelectedId(vendorId);
+    },
+    [mobileView, router],
+  );
 
   const closeDetail = useCallback(() => setSelectedId(null), []);
 
@@ -412,7 +428,7 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
   const sidebarRef = useRef<HTMLElement | null>(null);
   const mobileDetailRef = useRef<HTMLDivElement | null>(null);
 
-  /* 매장 선택 시: 데스크톱은 왼쪽 패널 맨 위로, 모바일은 상세가 보이도록 스크롤 */
+  /* 매장 선택 시: 데스크톱은 왼쪽 패널 맨 위로, 모바일 지도 탭은 지도 아래 상세 카드가 보이도록 스크롤 (모바일 목록 탭은 상세 페이지로 이동하므로 스크롤 처리 없음) */
   useEffect(() => {
     if (!selectedVendor) return;
     const isDesktop = window.matchMedia('(min-width: 1024px)').matches;
@@ -421,18 +437,15 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
       deepLinkFocusRef.current = false;
       return;
     }
-    if (mobileView === 'map') {
-      if (deepLinkFocusRef.current) {
-        // '지도에서 이 매장 보기'로 진입한 경우: 상세 카드로 내려가지 않고
-        // 지도 영역이 첫 화면에 바로 보이도록 맨 위에 둡니다.
-        deepLinkFocusRef.current = false;
-        window.scrollTo({ top: 0, behavior: 'auto' });
-        return;
-      }
-      mobileDetailRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    } else {
-      sidebarRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (mobileView !== 'map') return;
+    if (deepLinkFocusRef.current) {
+      // '지도에서 이 매장 보기'로 진입한 경우: 상세 카드로 내려가지 않고
+      // 지도 영역이 첫 화면에 바로 보이도록 맨 위에 둡니다.
+      deepLinkFocusRef.current = false;
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      return;
     }
+    mobileDetailRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }, [selectedVendor, mobileView]);
 
   return (
@@ -526,14 +539,14 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
 
         {/* 본문: 좌측 목록/매장 안내 · 우측 지도(핀만 표시) */}
         <div className="mt-4 grid gap-5 lg:grid-cols-[minmax(0,450px)_minmax(0,1fr)] lg:items-start">
-          {/* 목록 — 매장을 선택하면 같은 패널이 매장 안내로 바뀝니다 (지도 위에 겹치지 않음) */}
+          {/* 목록 — 데스크톱에서 매장을 선택하면 왼쪽 패널이 매장 안내로 바뀝니다. 모바일 목록 탭은 카드를 누르면 상세 페이지로 바로 이동합니다 */}
           <section
             ref={sidebarRef}
             aria-label={selectedVendor ? '선택한 매장 정보' : '매장 목록'}
             className={`${mobileView === 'list' ? 'block' : 'hidden'} scroll-mt-24 lg:sticky lg:top-[84px] lg:block lg:max-h-[calc(100dvh_-_100px)] lg:overflow-y-auto lg:pr-1.5 lg:scroll-mt-0`}
           >
-            {selectedVendor ? (
-              <div className="animate-fade-in">
+            {selectedVendor && (
+              <div className="hidden animate-fade-in lg:block">
                 <div className="mb-2.5 flex items-center justify-between gap-2 px-1">
                   <button
                     type="button"
@@ -559,13 +572,11 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
                     distanceKm={detailDistance}
                   />
                 </div>
-
-                <p className="mt-4 px-1 text-[11px] leading-relaxed text-ink/35 lg:hidden">
-                  매장 정보는 네이버지도 공개 정보 기준이며, 실제 영업시간·가격은 방문 전 매장에 확인해 주세요.
-                </p>
               </div>
-            ) : (
-              <>
+            )}
+
+            {/* 목록: 모바일 목록 탭에서는 항상 표시, 데스크톱에서는 선택한 매장이 없을 때만 표시 */}
+            <div className={selectedVendor ? 'lg:hidden' : undefined}>
                 <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 px-1">
                   <p className="text-[12.5px] text-ink/55">
                     <strong className="font-semibold text-ink">{filtered.length}</strong>곳
@@ -618,8 +629,7 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
                 <p className="mt-4 px-1 text-[11px] leading-relaxed text-ink/35 lg:hidden">
                   매장 정보는 네이버지도 공개 정보 기준이며, 실제 영업시간·가격은 방문 전 매장에 확인해 주세요.
                 </p>
-              </>
-            )}
+            </div>
           </section>
 
           {/* 지도 — 지도 위에는 핀과 클러스터만 표시하고 매장 안내는 겹치지 않습니다 */}

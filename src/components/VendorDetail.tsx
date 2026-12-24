@@ -1,11 +1,10 @@
 'use client';
 
-import Link from 'next/link';
 import { formatDistance } from '@/lib/geo';
-import { telHref, vendorPath } from '@/lib/format';
+import { telHref } from '@/lib/format';
 import type { Vendor } from '@/lib/types';
 import VendorActions from './VendorActions';
-import { IconArrowUpRight, IconClose, IconMapPin, IconNavigation, IconPhone } from './icons';
+import { IconClose, IconMapPin, IconNavigation, IconPhone } from './icons';
 
 interface VendorDetailProps {
   vendor: Vendor;
@@ -60,21 +59,6 @@ export default function VendorDetail({ vendor, isFavorite, onToggleFavorite, onC
       <div className="mt-5">
         <VendorActions vendor={vendor} isFavorite={isFavorite} onToggleFavorite={onToggleFavorite} onNotify={onNotify} />
       </div>
-
-      <div className="mt-4 flex items-center justify-between gap-3">
-        <Link
-          href={vendorPath(vendor.id)}
-          className="inline-flex items-center gap-1 text-[12.5px] font-medium text-brass-ink underline-offset-2 hover:underline"
-        >
-          매장 상세 페이지 보기
-          <IconArrowUpRight className="h-3.5 w-3.5" />
-        </Link>
-        {vendor.naverPlaceId && <span className="shrink-0 text-[10.5px] text-ink/30">네이버 플레이스 {vendor.naverPlaceId}</span>}
-      </div>
-
-      <p className="mt-3 text-[10.5px] leading-relaxed text-ink/40">
-        매장 정보는 네이버지도 공개 정보 기준이며, 실제 영업시간·가격은 방문 전 매장에 확인해 주세요.
-      </p>
     </div>
   );
 }

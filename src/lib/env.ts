@@ -3,6 +3,9 @@ import type { NaverMapRuntimeConfig } from './types';
 /** 환경변수가 없을 때 사용하는 기본 배포 주소 */
 const DEFAULT_SITE_URL = 'https://trau-web-nine.vercel.app';
 
+/** 입점·수정 문의 기본 수신 이메일 — NEXT_PUBLIC_CONTACT_EMAIL 로 언제든 바꿀 수 있습니다 */
+const DEFAULT_CONTACT_EMAIL = 'cjg101579@gmail.com';
+
 function firstEnv(...names: string[]): string {
   for (const name of names) {
     const value = process.env[name];
@@ -33,9 +36,8 @@ export function getNaverMapConfig(): NaverMapRuntimeConfig {
   return { keyId, keyParam, siteUrl: getSiteUrl() };
 }
 
-export function getContactEmail(): string | null {
-  const email = firstEnv('NEXT_PUBLIC_CONTACT_EMAIL');
-  return email || null;
+export function getContactEmail(): string {
+  return firstEnv('NEXT_PUBLIC_CONTACT_EMAIL') || DEFAULT_CONTACT_EMAIL;
 }
 
 function withProtocol(url: string): string {

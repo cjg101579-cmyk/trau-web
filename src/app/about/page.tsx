@@ -95,23 +95,31 @@ export default function AboutPage() {
         <section className="mt-4 rounded-[28px] border border-line bg-paper p-5 sm:p-6" aria-label="입점 및 수정 문의">
           <h2 className="font-serif text-[21px] font-semibold text-ink">매장 정보 수정 · 입점 문의</h2>
           <p className="mt-2 text-[13.5px] leading-relaxed text-ink/60">
-            매장명·주소·전화번호·영업시간이 달라졌거나, 새 매장 등록을 원하시면 아래로 알려 주세요. 확인 후 빠르게 반영하겠습니다.
+            매장명·주소·전화번호·영업시간이 달라졌거나, 새 매장 등록을 원하시면 문의 페이지에서 내용을 적어 주세요. 확인 후 빠르게 반영하겠습니다.
           </p>
-          {mailto ? (
-            <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center">
-              <a
-                href={mailto}
-                className="inline-flex h-11 items-center justify-center gap-1.5 rounded-full bg-brass-ink px-5 text-[13.5px] font-semibold text-ivory transition hover:bg-ink"
-              >
-                <IconArrowUpRight className="h-4 w-4" />
-                {contactEmail} 로 문의하기
+          <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center">
+            <Link
+              href="/contact"
+              className="inline-flex h-12 items-center justify-center gap-1.5 rounded-full bg-ink px-5 text-[13.5px] font-semibold text-ivory transition hover:bg-ink-soft"
+            >
+              입점·수정 문의 작성하기
+              <IconArrowUpRight className="h-4 w-4" />
+            </Link>
+            <Link
+              href="/contact?type=edit"
+              className="inline-flex h-12 items-center justify-center gap-1.5 rounded-full border border-line-strong bg-white px-5 text-[13.5px] font-semibold text-ink transition hover:border-brass/50 hover:text-brass-ink"
+            >
+              정보 수정·삭제 요청
+            </Link>
+          </div>
+          {mailto && contactEmail && (
+            <p className="mt-3 text-[12px] leading-relaxed text-ink/45">
+              이메일로 바로 보내고 싶다면{' '}
+              <a href={mailto} className="font-medium text-brass-ink underline-offset-2 hover:underline">
+                {contactEmail}
               </a>
-              <p className="text-[12px] leading-relaxed text-ink/45">제목에 [올댓플래너] 매장 정보 수정·입점 문의를 붙여 주세요.</p>
-            </div>
-          ) : (
-            <div className="mt-4 rounded-2xl bg-brass-wash/70 px-4 py-3 text-[12.5px] leading-relaxed text-brass-ink">
-              문의 이메일을 준비 중입니다. 이메일이 연결되면 이 자리에서 바로 문의할 수 있어요.
-            </div>
+              으로 보내 주셔도 돼요.
+            </p>
           )}
         </section>
 

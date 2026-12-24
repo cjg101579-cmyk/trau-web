@@ -11,7 +11,10 @@ export default function Footer() {
         </p>
         <div className="flex shrink-0 items-center gap-4">
           <Link href="/about" className="transition hover:text-brass-ink">
-            안내 · 입점 문의
+            안내
+          </Link>
+          <Link href="/contact" className="transition hover:text-brass-ink">
+            입점·수정 문의
           </Link>
           <a href="https://map.naver.com" target="_blank" rel="noopener noreferrer" className="transition hover:text-brass-ink">
             네이버지도

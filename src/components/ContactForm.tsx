@@ -1,0 +1,513 @@
+'use client';
+
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { copyToClipboard } from '@/lib/clipboard';
+import { IconArrowUpRight, IconCheck, IconExternalLink, IconInfo } from './icons';
+
+export type ContactRequestType = 'join' | 'edit';
+
+interface ContactFormProps {
+  /** 문의 수신 이메일 (server: getContactEmail()) — 미설정 시 빈 문자열 */
+  contactEmail: string;
+}
+
+const JOIN_CATEGORIES = ['맞춤정장,예복', '한복', '웨딩촬영스튜디오', '웨딩헤어메이크업', '기타'];
+const EDIT_TYPES = ['정보 수정', '폐업·삭제 요청', '기타'];
+
+const inputCls =
+  'mt-1.5 w-full rounded-2xl border border-line-strong bg-white px-4 py-3 text-[16px] leading-relaxed text-ink placeholder:text-ink/35 transition focus:border-brass focus:outline-none focus:ring-2 focus:ring-brass/25 sm:text-[14.5px]';
+const selectCls = `${inputCls} appearance-none bg-[length:16px] bg-[right_1rem_center] bg-no-repeat pr-10`;
+const primaryBtn =
+  'inline-flex h-12 w-full items-center justify-center gap-1.5 rounded-full bg-ink px-5 text-[14px] font-semibold text-ivory transition hover:bg-ink-soft active:scale-[0.99]';
+const ghostBtn =
+  'inline-flex h-12 w-full items-center justify-center gap-1.5 rounded-full border border-line-strong bg-white px-5 text-[14px] font-semibold text-ink transition hover:border-brass/50 hover:text-brass-ink active:scale-[0.99]';
+
+/** 옵션 목록을 select 배경 화살표(▼)로 사용 */
+const selectArrowBg =
+  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%233D1C02' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")";
+
+interface JoinFields {
+  name: string;
+  category: string;
+  region: string;
+  phone: string;
+  link: string;
+  contact: string;
+  message: string;
+}
+
+interface EditFields {
+  name: string;
+  requestType: string;
+  contact: string;
+  detail: string;
+  refLink: string;
+}
+
+const EMPTY_JOIN: JoinFields = {
+  name: '',
+  category: '',
+  region: '',
+  phone: '',
+  link: '',
+  contact: '',
+  message: '',
+};
+
+const EMPTY_EDIT: EditFields = {
+  name: '',
+  requestType: EDIT_TYPES[0],
+  contact: '',
+  detail: '',
+  refLink: '',
+};
+
+function line(label: string, value: string): string {
+  return `· ${label}: ${value.trim()}`;
+}
+
+function buildSummary(tab: ContactRequestType, join: JoinFields, edit: EditFields): string {
+  if (tab === 'join') {
+    const rows = [
+      line('매장명', join.name),
+      join.category.trim() ? line('카테고리', join.category) : '',
+      join.region.trim() ? line('지역·주소', join.region) : '',
+      join.phone.trim() ? line('전화번호', join.phone) : '',
+      join.link.trim() ? line('인스타/홈페이지/플레이스 링크', join.link) : '',
+      line('담당자 연락처', join.contact),
+      '',
+      '· 소개·요청 내용:',
+      join.message.trim(),
+    ].filter((row) => row !== '');
+    return ['[올댓플래너] 입점 문의', '', ...rows].join('\n');
+  }
+
+  const rows = [
+    line('매장명', edit.name),
+    line('요청 유형', edit.requestType),
+    line('담당자 연락처', edit.contact),
+    '',
+    '· 수정·삭제할 내용:',
+    edit.detail.trim(),
+    ...(edit.refLink.trim() ? ['', line('참고 링크', edit.refLink)] : []),
+  ];
+  return ['[올댓플래너] 정보 수정·삭제 요청', '', ...rows].join('\n');
+}
+
+export default function ContactForm({ contactEmail }: ContactFormProps) {
+  const [tab, setTab] = useState<ContactRequestType>('join');
+  const [stage, setStage] = useState<'form' | 'summary'>('form');
+  const [join, setJoin] = useState<JoinFields>(EMPTY_JOIN);
+  const [edit, setEdit] = useState<EditFields>(EMPTY_EDIT);
+  const [error, setError] = useState('');
+  const [summary, setSummary] = useState('');
+  const [submittedTab, setSubmittedTab] = useState<ContactRequestType>('join');
+  const [feedback, setFeedback] = useState('');
+  const [toast, setToast] = useState<{ message: string; at: number } | null>(null);
+  const resultRef = useRef<HTMLDivElement | null>(null);
+
+  /* URL 의 ?type=edit 로 '정보 수정·삭제 요청' 탭을 바로 열 수 있습니다 */
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('type') === 'edit') setTab('edit');
+  }, []);
+
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(null), 2400);
+    return () => clearTimeout(timer);
+  }, [toast]);
+
+  const notify = (message: string) => setToast({ message, at: Date.now() });
+
+  const selectTab = (next: ContactRequestType) => {
+    setTab(next);
+    setStage('form');
+    setError('');
+    setFeedback('');
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      if (next === 'edit') url.searchParams.set('type', 'edit');
+      else url.searchParams.delete('type');
+      window.history.replaceState(null, '', `${url.pathname}${url.search}`);
+    }
+  };
+
+  const updateJoin = <K extends keyof JoinFields>(key: K, value: JoinFields[K]) => {
+    setJoin((prev) => ({ ...prev, [key]: value }));
+    if (error) setError('');
+  };
+  const updateEdit = <K extends keyof EditFields>(key: K, value: EditFields[K]) => {
+    setEdit((prev) => ({ ...prev, [key]: value }));
+    if (error) setError('');
+  };
+
+  const handleJoinSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!join.name.trim() || !join.contact.trim()) {
+      setError('매장명과 담당자 연락처(이메일 또는 카톡 ID)를 꼭 적어 주세요.');
+      return;
+    }
+    setSummary(buildSummary('join', join, edit));
+    setSubmittedTab('join');
+    setStage('summary');
+    setError('');
+    setFeedback('');
+    requestAnimationFrame(() => resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  };
+
+  const handleEditSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!edit.name.trim() || !edit.contact.trim() || !edit.detail.trim()) {
+      setError('매장명, 담당자 연락처, 수정·삭제할 내용을 꼭 적어 주세요.');
+      return;
+    }
+    setSummary(buildSummary('edit', join, edit));
+    setSubmittedTab('edit');
+    setStage('summary');
+    setError('');
+    setFeedback('');
+    requestAnimationFrame(() => resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  };
+
+  const mailSubject = useMemo(() => {
+    if (submittedTab === 'join') return `[올댓플래너] 입점 문의 — ${join.name.trim() || '매장'}`;
+    return `[올댓플래너] 정보 수정·삭제 요청 — ${edit.name.trim() || '매장'}`;
+  }, [submittedTab, join.name, edit.name]);
+
+  const mailto = useMemo(() => {
+    if (!contactEmail) return null;
+    return `mailto:${contactEmail}?subject=${encodeURIComponent(mailSubject)}&body=${encodeURIComponent(summary)}`;
+  }, [contactEmail, mailSubject, summary]);
+
+  const handleCopy = async () => {
+    const ok = await copyToClipboard(summary);
+    const message = ok ? '내용을 복사했어요' : '복사에 실패했어요. 내용을 길게 눌러 직접 복사해 주세요.';
+    setFeedback(message);
+    notify(message);
+  };
+
+  const editToForm = () => {
+    setStage('form');
+    setError('');
+    setFeedback('');
+  };
+
+  const fieldLabel = 'block text-[13px] font-semibold text-ink/80';
+  const requiredMark = <span className="ml-0.5 text-[#B4532A]" aria-hidden="true">*</span>;
+
+  return (
+    <div>
+      {/* 문의 유형 탭 */}
+      <div role="tablist" aria-label="문의 유형" className="grid grid-cols-2 gap-1 rounded-full border border-line bg-white p-1">
+        <button
+          type="button"
+          role="tab"
+          id="contact-tab-join"
+          aria-selected={tab === 'join'}
+          aria-controls="contact-panel"
+          onClick={() => selectTab('join')}
+          className={`inline-flex h-11 items-center justify-center rounded-full px-2 text-[13.5px] font-semibold transition ${
+            tab === 'join' ? 'bg-ink text-ivory' : 'text-ink/60 hover:text-ink'
+          }`}
+        >
+          입점 문의
+        </button>
+        <button
+          type="button"
+          role="tab"
+          id="contact-tab-edit"
+          aria-selected={tab === 'edit'}
+          aria-controls="contact-panel"
+          onClick={() => selectTab('edit')}
+          className={`inline-flex h-11 items-center justify-center rounded-full px-2 text-[13.5px] font-semibold transition ${
+            tab === 'edit' ? 'bg-ink text-ivory' : 'text-ink/60 hover:text-ink'
+          }`}
+        >
+          정보 수정·삭제 요청
+        </button>
+      </div>
+
+      <section
+        id="contact-panel"
+        role="tabpanel"
+        aria-labelledby={tab === 'join' ? 'contact-tab-join' : 'contact-tab-edit'}
+        className="mt-4 rounded-[28px] border border-line bg-paper p-5 shadow-card sm:p-6"
+      >
+        {stage === 'summary' ? (
+          <div ref={resultRef} className="animate-fade-in scroll-mt-24">
+            <div className="flex items-center gap-2">
+              <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brass-wash text-brass-ink">
+                <IconCheck className="h-3.5 w-3.5" />
+              </span>
+              <h2 className="font-serif text-[21px] font-semibold text-ink">
+                {submittedTab === 'join' ? '입점 문의 내용을 정리했어요' : '수정·삭제 요청 내용을 정리했어요'}
+              </h2>
+            </div>
+            <p className="mt-2 text-[13px] leading-relaxed text-ink/60">
+              아래 내용을 <b className="text-ink/80">이메일로 보내기</b>로 보내 주시면 담당자가 확인 후 반영하겠습니다. 이메일 앱이 열리지 않으면{' '}
+              <b className="text-ink/80">내용 복사하기</b>로 복사해 보내 주세요.
+            </p>
+
+            <pre className="mt-4 max-h-[46vh] overflow-y-auto whitespace-pre-wrap break-words rounded-2xl border border-line bg-white px-4 py-4 font-sans text-[13.5px] leading-relaxed text-ink/85">
+              {summary}
+            </pre>
+
+            <div className="mt-4 space-y-2">
+              {mailto ? (
+                <a href={mailto} className={primaryBtn} data-testid="contact-mailto">
+                  <IconExternalLink className="h-4 w-4" />
+                  이메일로 보내기
+                </a>
+              ) : (
+                <div className="rounded-2xl border border-line-strong bg-brass-wash/60 px-4 py-3 text-[12.5px] leading-relaxed text-brass-ink">
+                  문의 이메일 주소가 아직 연결되지 않았어요. <b>내용 복사하기</b>로 복사한 내용을 담당자에게 전달해 주세요.
+                </div>
+              )}
+              <button type="button" onClick={handleCopy} className={ghostBtn} data-testid="contact-copy">
+                내용 복사하기
+              </button>
+            </div>
+
+            {feedback && (
+              <p role="status" className="mt-2.5 text-center text-[12.5px] font-medium text-brass-ink">
+                {feedback}
+              </p>
+            )}
+
+            {mailto && (
+              <p className="mt-2.5 text-center text-[11.5px] leading-relaxed text-ink/45">
+                받는 사람: <span className="font-medium text-ink/65">{contactEmail}</span>
+              </p>
+            )}
+
+            <div className="mt-4 flex justify-center">
+              <button
+                type="button"
+                onClick={editToForm}
+                className="text-[12.5px] font-medium text-brass-ink underline-offset-2 hover:underline"
+              >
+                내용 다시 작성하기
+              </button>
+            </div>
+          </div>
+        ) : tab === 'join' ? (
+          <form onSubmit={handleJoinSubmit} noValidate>
+            <h2 className="font-serif text-[21px] font-semibold text-ink">입점 문의</h2>
+            <p className="mt-1.5 text-[13px] leading-relaxed text-ink/60">
+              올댓플래너에 매장을 소개하고 싶으시면 아래 내용을 적어 주세요.
+            </p>
+
+            <div className="mt-5 space-y-4">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className={fieldLabel}>
+                  매장명 {requiredMark}
+                  <input
+                    type="text"
+                    value={join.name}
+                    onChange={(e) => updateJoin('name', e.target.value)}
+                    required
+                    placeholder="예: 리저브스튜디오 강남점"
+                    autoComplete="organization"
+                    className={inputCls}
+                  />
+                </label>
+                <label className={fieldLabel}>
+                  카테고리
+                  <select
+                    value={join.category}
+                    onChange={(e) => updateJoin('category', e.target.value)}
+                    className={selectCls}
+                    style={{ backgroundImage: selectArrowBg }}
+                  >
+                    <option value="">선택해 주세요</option>
+                    {JOIN_CATEGORIES.map((item) => (
+                      <option key={item} value={item}>
+                        {item}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+
+              <label className={fieldLabel}>
+                지역·주소
+                <input
+                  type="text"
+                  value={join.region}
+                  onChange={(e) => updateJoin('region', e.target.value)}
+                  placeholder="예: 서울 강남구 봉은사로49길 47"
+                  autoComplete="street-address"
+                  className={inputCls}
+                />
+              </label>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className={fieldLabel}>
+                  전화번호
+                  <input
+                    type="tel"
+                    inputMode="tel"
+                    value={join.phone}
+                    onChange={(e) => updateJoin('phone', e.target.value)}
+                    placeholder="예: 02-549-9711"
+                    autoComplete="tel"
+                    className={inputCls}
+                  />
+                </label>
+                <label className={fieldLabel}>
+                  담당자 연락처 {requiredMark}
+                  <input
+                    type="text"
+                    value={join.contact}
+                    onChange={(e) => updateJoin('contact', e.target.value)}
+                    required
+                    placeholder="이메일 또는 카톡 ID"
+                    className={inputCls}
+                  />
+                </label>
+              </div>
+
+              <label className={fieldLabel}>
+                인스타 / 홈페이지 / 플레이스 링크
+                <input
+                  type="text"
+                  inputMode="url"
+                  value={join.link}
+                  onChange={(e) => updateJoin('link', e.target.value)}
+                  placeholder="예: https://instagram.com/... 또는 네이버 플레이스 링크"
+                  className={inputCls}
+                />
+              </label>
+
+              <label className={fieldLabel}>
+                소개·요청 내용
+                <textarea
+                  value={join.message}
+                  onChange={(e) => updateJoin('message', e.target.value)}
+                  rows={5}
+                  placeholder="매장 소개, 입점을 원하는 이유, 궁금한 점 등을 자유롭게 적어 주세요."
+                  className={`${inputCls} resize-y`}
+                />
+              </label>
+            </div>
+
+            {error && (
+              <p role="alert" className="mt-3 rounded-2xl bg-brass-wash/70 px-4 py-3 text-[12.5px] font-medium leading-relaxed text-brass-ink">
+                {error}
+              </p>
+            )}
+
+            <button type="submit" className={`${primaryBtn} mt-5`}>
+              내용 정리하기
+              <IconArrowUpRight className="h-4 w-4" />
+            </button>
+            <p className="mt-2.5 flex items-start justify-center gap-1.5 text-center text-[11.5px] leading-relaxed text-ink/45">
+              <IconInfo className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brass" />
+              입력한 내용은 서버에 저장되지 않고, 이 브라우저에서 이메일·복사용 내용으로만 정리됩니다.
+            </p>
+          </form>
+        ) : (
+          <form onSubmit={handleEditSubmit} noValidate>
+            <h2 className="font-serif text-[21px] font-semibold text-ink">정보 수정·삭제 요청</h2>
+            <p className="mt-1.5 text-[13px] leading-relaxed text-ink/60">
+              매장 정보가 바뀌었거나 폐업·노출 삭제를 원하시면 아래 내용을 알려 주세요.
+            </p>
+
+            <div className="mt-5 space-y-4">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className={fieldLabel}>
+                  매장명 {requiredMark}
+                  <input
+                    type="text"
+                    value={edit.name}
+                    onChange={(e) => updateEdit('name', e.target.value)}
+                    required
+                    placeholder="예: 아르코발레노 강남점"
+                    autoComplete="organization"
+                    className={inputCls}
+                  />
+                </label>
+                <label className={fieldLabel}>
+                  요청 유형
+                  <select
+                    value={edit.requestType}
+                    onChange={(e) => updateEdit('requestType', e.target.value)}
+                    className={selectCls}
+                    style={{ backgroundImage: selectArrowBg }}
+                  >
+                    {EDIT_TYPES.map((item) => (
+                      <option key={item} value={item}>
+                        {item}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+
+              <label className={fieldLabel}>
+                담당자 연락처 {requiredMark}
+                <input
+                  type="text"
+                  value={edit.contact}
+                  onChange={(e) => updateEdit('contact', e.target.value)}
+                  required
+                  placeholder="이메일 또는 카톡 ID"
+                  className={inputCls}
+                />
+              </label>
+
+              <label className={fieldLabel}>
+                수정·삭제할 내용 {requiredMark}
+                <textarea
+                  value={edit.detail}
+                  onChange={(e) => updateEdit('detail', e.target.value)}
+                  required
+                  rows={5}
+                  placeholder="바뀐 주소·전화번호·영업시간 등 수정할 내용, 또는 삭제 요청 사유를 적어 주세요."
+                  className={`${inputCls} resize-y`}
+                />
+              </label>
+
+              <label className={fieldLabel}>
+                참고 링크
+                <input
+                  type="text"
+                  inputMode="url"
+                  value={edit.refLink}
+                  onChange={(e) => updateEdit('refLink', e.target.value)}
+                  placeholder="예: 바뀐 정보를 확인할 수 있는 링크"
+                  className={inputCls}
+                />
+              </label>
+            </div>
+
+            {error && (
+              <p role="alert" className="mt-3 rounded-2xl bg-brass-wash/70 px-4 py-3 text-[12.5px] font-medium leading-relaxed text-brass-ink">
+                {error}
+              </p>
+            )}
+
+            <button type="submit" className={`${primaryBtn} mt-5`}>
+              내용 정리하기
+              <IconArrowUpRight className="h-4 w-4" />
+            </button>
+            <p className="mt-2.5 flex items-start justify-center gap-1.5 text-center text-[11.5px] leading-relaxed text-ink/45">
+              <IconInfo className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brass" />
+              입력한 내용은 서버에 저장되지 않고, 이 브라우저에서 이메일·복사용 내용으로만 정리됩니다.
+            </p>
+          </form>
+        )}
+      </section>
+
+      {/* 토스트 */}
+      <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-6 z-[70] flex justify-center px-4">
+        {toast && (
+          <p className="animate-fade-in rounded-full bg-ink px-4 py-2.5 text-[12.5px] font-medium text-ivory shadow-lift">
+            {toast.message}
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}

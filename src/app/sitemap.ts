@@ -19,6 +19,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'monthly',
       priority: 0.4,
     },
+    {
+      url: `${siteUrl}/contact`,
+      lastModified: now,
+      changeFrequency: 'monthly',
+      priority: 0.3,
+    },
     ...getVendorIds().map((id) => ({
       url: `${siteUrl}/vendor/${encodeURIComponent(id)}`,
       lastModified: now,
