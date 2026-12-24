@@ -6,7 +6,7 @@ import { IconArrowLeft, IconArrowUpRight } from '@/components/icons';
 
 export const metadata: Metadata = {
   title: '안내',
-  description: 'All That Planner · 올댓플래너 입점 문의와 매장 정보 수정·삭제 요청 안내입니다.',
+  description: 'All That Planner · 올댓플래너 입점·제휴 문의와 매장 정보 수정·삭제 요청 안내입니다.',
   alternates: { canonical: '/about' },
 };
 
@@ -20,13 +20,13 @@ export default function AboutPage() {
           안내
         </h1>
 
-        <section className="mt-6 rounded-[28px] border border-line bg-paper p-5 shadow-card sm:p-6" aria-label="입점 문의 및 정보 수정 요청">
+        <section className="mt-6 rounded-[28px] border border-line bg-paper p-5 shadow-card sm:p-6" aria-label="입점·제휴 문의 및 정보 수정 요청">
           <div className="grid gap-2.5 sm:grid-cols-2">
             <Link
               href="/contact"
               className="inline-flex h-12 items-center justify-center gap-1.5 rounded-full bg-ink px-5 text-[13.5px] font-semibold text-ivory transition hover:bg-ink-soft"
             >
-              입점 문의
+              입점·제휴 문의
               <IconArrowUpRight className="h-4 w-4" />
             </Link>
             <Link

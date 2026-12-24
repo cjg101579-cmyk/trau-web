@@ -33,10 +33,10 @@ function buildWeb3Payload(
     return {
       access_key: accessKey,
       subject,
-      from_name: '올댓플래너 입점 문의',
+      from_name: '올댓플래너 입점·제휴 문의',
       botcheck: '',
       ...(looksLikeEmail(contact) ? { replyto: contact } : {}),
-      문의유형: '입점 문의',
+      문의유형: '입점·제휴 문의',
       매장명: join.name.trim(),
       카테고리: join.category.trim(),
       '지역·주소': join.region.trim(),
@@ -130,7 +130,7 @@ function buildSummary(tab: ContactRequestType, join: JoinFields, edit: EditField
       '· 소개·요청 내용:',
       join.message.trim(),
     ].filter((row) => row !== '');
-    return ['[올댓플래너] 입점 문의', '', ...rows].join('\n');
+    return ['[올댓플래너] 입점·제휴 문의', '', ...rows].join('\n');
   }
 
   const rows = [
@@ -205,7 +205,7 @@ export default function ContactForm({ contactEmail, web3formsKey = '' }: Contact
     const text = buildSummary(kind, join, edit);
     const subject =
       kind === 'join'
-        ? `[올댓플래너] 입점 문의 — ${join.name.trim() || '매장'}`
+        ? `[올댓플래너] 입점·제휴 문의 — ${join.name.trim() || '매장'}`
         : `[올댓플래너] 정보 수정·삭제 요청 — ${edit.name.trim() || '매장'}`;
 
     setSummary(text);
@@ -265,7 +265,7 @@ export default function ContactForm({ contactEmail, web3formsKey = '' }: Contact
   };
 
   const mailSubject = useMemo(() => {
-    if (submittedTab === 'join') return `[올댓플래너] 입점 문의 — ${join.name.trim() || '매장'}`;
+    if (submittedTab === 'join') return `[올댓플래너] 입점·제휴 문의 — ${join.name.trim() || '매장'}`;
     return `[올댓플래너] 정보 수정·삭제 요청 — ${edit.name.trim() || '매장'}`;
   }, [submittedTab, join.name, edit.name]);
 
@@ -305,7 +305,7 @@ export default function ContactForm({ contactEmail, web3formsKey = '' }: Contact
             tab === 'join' ? 'bg-ink text-ivory' : 'text-ink/60 hover:text-ink'
           }`}
         >
-          입점 문의
+          입점·제휴 문의
         </button>
         <button
           type="button"
@@ -374,7 +374,7 @@ export default function ContactForm({ contactEmail, web3formsKey = '' }: Contact
                 <IconCheck className="h-3.5 w-3.5" />
               </span>
               <h2 className="font-serif text-[21px] font-semibold text-ink">
-                {submittedTab === 'join' ? '입점 문의 내용을 정리했어요' : '수정·삭제 요청 내용을 정리했어요'}
+                {submittedTab === 'join' ? '입점·제휴 문의 내용을 정리했어요' : '수정·삭제 요청 내용을 정리했어요'}
               </h2>
             </div>
             <p className="mt-2 text-[13px] leading-relaxed text-ink/60">
@@ -426,7 +426,7 @@ export default function ContactForm({ contactEmail, web3formsKey = '' }: Contact
           </div>
         ) : tab === 'join' ? (
           <form onSubmit={handleJoinSubmit} noValidate>
-            <h2 className="font-serif text-[21px] font-semibold text-ink">입점 문의</h2>
+            <h2 className="font-serif text-[21px] font-semibold text-ink">입점·제휴 문의</h2>
             <p className="mt-1.5 text-[13px] leading-relaxed text-ink/60">
               올댓플래너에 매장을 소개하고 싶으시면 아래 내용을 적어 주세요.
             </p>
