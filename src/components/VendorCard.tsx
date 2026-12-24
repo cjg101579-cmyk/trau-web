@@ -3,7 +3,7 @@
 import { formatDistance } from '@/lib/geo';
 import type { Vendor } from '@/lib/types';
 import FavoriteButton from './FavoriteButton';
-import { IconClock, IconMapPin, IconPhone } from './icons';
+import { IconMapPin, IconPhone } from './icons';
 
 interface VendorCardProps {
   vendor: Vendor;
@@ -44,12 +44,6 @@ export default function VendorCard({ vendor, selected, isFavorite, distanceKm, o
             <span className="inline-flex items-center gap-1.5">
               <IconPhone className="h-3.5 w-3.5 text-ink/35" />
               <span className="tabular-nums">{vendor.phone}</span>
-            </span>
-          )}
-          {vendor.hoursNote && (
-            <span className="inline-flex min-w-0 items-center gap-1.5">
-              <IconClock className="h-3.5 w-3.5 shrink-0 text-ink/35" />
-              <span className="line-clamp-1">{vendor.hoursNote}</span>
             </span>
           )}
         </div>

@@ -5,7 +5,7 @@ import { formatDistance } from '@/lib/geo';
 import { telHref, vendorPath } from '@/lib/format';
 import type { Vendor } from '@/lib/types';
 import VendorActions from './VendorActions';
-import { IconArrowUpRight, IconClock, IconClose, IconMapPin, IconNavigation, IconPhone } from './icons';
+import { IconArrowUpRight, IconClose, IconMapPin, IconNavigation, IconPhone } from './icons';
 
 interface VendorDetailProps {
   vendor: Vendor;
@@ -48,12 +48,6 @@ export default function VendorDetail({ vendor, isFavorite, onToggleFavorite, onC
             <IconPhone className="h-4 w-4 shrink-0 text-brass" />
             <span className="tabular-nums">{vendor.phone}</span>
           </a>
-        )}
-        {vendor.hoursNote && (
-          <div className="flex items-start gap-2.5">
-            <IconClock className="mt-0.5 h-4 w-4 shrink-0 text-brass" />
-            <p className="text-ink/70">{vendor.hoursNote}</p>
-          </div>
         )}
         {typeof distanceKm === 'number' && (
           <div className="flex items-center gap-2.5">

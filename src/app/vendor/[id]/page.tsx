@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import Footer from '@/components/Footer';
 import SiteHeader from '@/components/SiteHeader';
 import VendorActions from '@/components/VendorActions';
-import { IconArrowLeft, IconArrowUpRight, IconClock, IconMapPin, IconPhone } from '@/components/icons';
+import { IconArrowLeft, IconArrowUpRight, IconMapPin, IconPhone } from '@/components/icons';
 import { CATEGORY_BY_ID } from '@/config/categories';
 import { getSiteUrl } from '@/lib/env';
 import { regionLabel, telHref, vendorPath } from '@/lib/format';
@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
   const categoryLabel = CATEGORY_BY_ID[vendor.category]?.label ?? '맞춤정장';
   const title = `${vendor.name} — ${vendor.sido} ${vendor.sigungu} ${categoryLabel}`;
-  const summary = [vendor.address, vendor.phone ? `전화 ${vendor.phone}` : '', vendor.hoursNote].filter(Boolean).join(' · ');
+  const summary = [vendor.address, vendor.phone ? `전화 ${vendor.phone}` : ''].filter(Boolean).join(' · ');
   const description = `${vendor.name} · ${summary}. 네이버지도 기준 ${vendor.sido} ${vendor.sigungu} ${categoryLabel} 매장 정보와 지도 링크.`;
   const path = vendorPath(vendor.id);
 
@@ -117,15 +117,6 @@ export default async function VendorDetailPage({ params }: { params: Promise<{ i
                 <a href={tel} className="tabular-nums text-ink/85 transition hover:text-brass-ink">
                   {vendor.phone}
                 </a>
-              </div>
-            )}
-            {vendor.hoursNote && (
-              <div className="flex items-start gap-3">
-                <IconClock className="mt-0.5 h-[18px] w-[18px] shrink-0 text-brass" />
-                <div>
-                  <p className="text-ink/75">{vendor.hoursNote}</p>
-                  <p className="mt-0.5 text-[11.5px] text-ink/40">네이버지도 영업 안내 표기 기준 · 방문 전 확인을 권해요</p>
-                </div>
               </div>
             )}
           </div>
