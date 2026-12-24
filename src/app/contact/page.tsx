@@ -29,13 +29,6 @@ export default function ContactPage() {
         <div className="mt-5">
           <ContactForm contactEmail={contactEmail} web3formsKey={WEB3FORMS_KEY} />
         </div>
-
-        <p className="mt-5 px-1 text-[11.5px] leading-relaxed text-ink/45">
-          · 매장 정보는 네이버지도 공개 정보를 기준으로 정리하고 있으며, 실제 영업시간·가격 등은 매장에 확인해 주세요.
-          <br />
-          · 문의 내용은 접수되면 담당자가 확인 후 연락드립니다. 자동 접수가 어려우면 <b className="text-ink/65">이메일로 보내기</b> 또는{' '}
-          <b className="text-ink/65">내용 복사하기</b>로 보내 주세요.
-        </p>
       </main>
       <Footer />
     </div>

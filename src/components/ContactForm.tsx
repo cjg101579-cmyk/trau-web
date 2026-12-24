@@ -535,12 +535,12 @@ export default function ContactForm({ contactEmail, web3formsKey = '' }: Contact
               {directSubmitAvailable ? (submitting ? '보내는 중…' : '문의 보내기') : '내용 정리하기'}
               {!submitting && <IconArrowUpRight className="h-4 w-4" />}
             </button>
-            <p className="mt-2.5 flex items-start justify-center gap-1.5 text-center text-[11.5px] leading-relaxed text-ink/45">
-              <IconInfo className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brass" />
-              {directSubmitAvailable
-                ? '입력한 내용은 접수 처리를 위해 Web3Forms를 거쳐 담당자 이메일로 전송됩니다.'
-                : '입력한 내용은 서버에 저장되지 않고, 이 브라우저에서 이메일·복사용 내용으로만 정리됩니다.'}
-            </p>
+            {!directSubmitAvailable && (
+              <p className="mt-2.5 flex items-start justify-center gap-1.5 text-center text-[11.5px] leading-relaxed text-ink/45">
+                <IconInfo className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brass" />
+                입력한 내용은 서버에 저장되지 않고, 이 브라우저에서 이메일·복사용 내용으로만 정리됩니다.
+              </p>
+            )}
           </form>
         ) : (
           <form onSubmit={handleEditSubmit} noValidate>
@@ -627,12 +627,12 @@ export default function ContactForm({ contactEmail, web3formsKey = '' }: Contact
               {directSubmitAvailable ? (submitting ? '보내는 중…' : '문의 보내기') : '내용 정리하기'}
               {!submitting && <IconArrowUpRight className="h-4 w-4" />}
             </button>
-            <p className="mt-2.5 flex items-start justify-center gap-1.5 text-center text-[11.5px] leading-relaxed text-ink/45">
-              <IconInfo className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brass" />
-              {directSubmitAvailable
-                ? '입력한 내용은 접수 처리를 위해 Web3Forms를 거쳐 담당자 이메일로 전송됩니다.'
-                : '입력한 내용은 서버에 저장되지 않고, 이 브라우저에서 이메일·복사용 내용으로만 정리됩니다.'}
-            </p>
+            {!directSubmitAvailable && (
+              <p className="mt-2.5 flex items-start justify-center gap-1.5 text-center text-[11.5px] leading-relaxed text-ink/45">
+                <IconInfo className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brass" />
+                입력한 내용은 서버에 저장되지 않고, 이 브라우저에서 이메일·복사용 내용으로만 정리됩니다.
+              </p>
+            )}
           </form>
         )}
       </section>
