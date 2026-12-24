@@ -54,6 +54,7 @@ export default function NaverMap({ vendors, selectedId, onSelect, userPos, nearb
   const clusterMarkersRef = useRef<NaverMarker[]>([]);
   const userOverlayRef = useRef<{ circle: NaverMaps; marker: NaverMarker } | null>(null);
   const onSelectRef = useRef(onSelect);
+  const refreshClustersRef = useRef<(() => void) | null>(null);
 
   const [status, setStatus] = useState<MapStatus>(naverKeyId ? 'loading' : 'no-key');
   const [tilesReady, setTilesReady] = useState(false);
@@ -210,6 +211,8 @@ export default function NaverMap({ vendors, selectedId, onSelect, userPos, nearb
     const map = mapRef.current;
     if (!naver?.maps || !map) return;
 
+    let active = true;
+
     // 이전 마커/클러스터 정리
     clusterMarkersRef.current.forEach((marker) => {
       try {
@@ -319,6 +322,7 @@ export default function NaverMap({ vendors, selectedId, onSelect, userPos, nearb
     };
 
     const idleListener = naver.maps.Event.addListener(map, 'idle', refreshClusters);
+    refreshClustersRef.current = refreshClusters;
     refreshClusters();
 
     if (nearbyActive && userPos) {
@@ -338,7 +342,14 @@ export default function NaverMap({ vendors, selectedId, onSelect, userPos, nearb
       map.fitBounds(new naver.maps.LatLngBounds(sw, ne));
     }
 
+    // fitBounds/setCenter 직후 바뀐 줌·중심을 바로 반영 (idle 이벤트가 늦거나 오지 않을 때 대비)
+    requestAnimationFrame(() => {
+      if (active) refreshClusters();
+    });
+
     return () => {
+      active = false;
+      if (refreshClustersRef.current === refreshClusters) refreshClustersRef.current = null;
       try {
         naver.maps.Event.removeListener(idleListener);
       } catch {
@@ -388,6 +399,15 @@ export default function NaverMap({ vendors, selectedId, onSelect, userPos, nearb
     const zoom: number = map.getZoom();
     if (zoom < 15) map.setZoom(15);
     map.panTo(position);
+
+    // 이동·확대 직후에도 클러스터를 즉시 다시 계산해 선택한 매장 핀이 항상 보이게 합니다.
+    const refresh = refreshClustersRef.current;
+    if (!refresh) return;
+    refresh();
+    const timer = setTimeout(() => {
+      if (refreshClustersRef.current === refresh) refresh();
+    }, 350);
+    return () => clearTimeout(timer);
   }, [selectedId, status, vendors]);
 
   /* 4) 현재 위치 표시 */
