@@ -76,10 +76,10 @@ export default function SiteHeader({ favCount, favActive = false, onFavClick, on
             </Link>
           )}
           <Link
-            href="/about"
+            href="/contact"
             className="inline-flex h-10 items-center rounded-full px-3 text-[13px] font-medium text-ink/65 transition hover:bg-ink/5 hover:text-ink"
           >
-            안내
+            문의
           </Link>
         </div>
       </div>
