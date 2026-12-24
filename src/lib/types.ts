@@ -82,14 +82,14 @@ export interface NaverMapRuntimeConfig {
 /** 검색 화면 카테고리 칩 필터 — 'all' 은 활성 카테고리 전체 */
 export type CategoryFilter = 'all' | CategoryId;
 
-/** 검색창 아래 카테고리 칩(전체 · 맞춤정장 · 한복 …) 메타 */
+/** 검색창 아래 카테고리 칩(전체 · 맞춤정장,예복 · 한복 …) 메타 */
 export interface CategoryChipMeta {
   id: CategoryFilter;
   label: string;
-  /** 칩 앞 점·핀 색 ('전체'는 null) */
+  /** 칩 앞 동그란 점 색 ('전체'는 null) */
   dotColor: string | null;
-  /** 'pin' = 지도 핀 모양 아이콘, 'dot' = 작은 점 ('전체'는 null) */
-  mark: 'pin' | 'dot' | null;
+  /** 'dot' = 작은 동그란 점 ('전체'는 null) */
+  mark: 'dot' | null;
   /** 선택됐을 때 배경색 */
   activeBg: string;
   /** 이 칩을 고르고 검색할 때 검색창 placeholder */

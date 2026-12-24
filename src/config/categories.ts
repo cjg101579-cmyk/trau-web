@@ -33,12 +33,12 @@ export interface CategoryConfig {
   };
   /** 카테고리 칩 색상 */
   chip: {
-    /** 칩 앞 점·핀 색 */
+    /** 칩 앞 동그란 점 색 (지도 핀 색과 동일) */
     dot: string;
     /** 선택했을 때 배경 */
     activeBg: string;
-    /** 칩 앞 표시 모양: 'pin' = 지도 핀 아이콘, 'dot' = 작은 점 */
-    mark: 'pin' | 'dot';
+    /** 칩 앞 표시 모양: 'dot' = 작은 동그란 점 */
+    mark: 'dot';
   };
   /** 이 카테고리를 고르고 검색할 때 검색창에 보여 줄 안내 문구 */
   searchPlaceholder: string;
@@ -48,7 +48,7 @@ export const CATEGORIES: CategoryConfig[] = [
   {
     id: 'suit',
     label: '맞춤정장',
-    chipLabel: '맞춤정장',
+    chipLabel: '맞춤정장,예복',
     labelEn: 'Bespoke Tailors',
     tagline: '네이버지도 기준 전국 맞춤정장 매장',
     dataFile: 'suits.json',
@@ -62,7 +62,7 @@ export const CATEGORIES: CategoryConfig[] = [
     chip: {
       dot: '#16A34A',
       activeBg: '#15803D',
-      mark: 'pin',
+      mark: 'dot',
     },
     searchPlaceholder: '강남, 종로 등 맞춤정장 지역·매장명 검색',
   },
