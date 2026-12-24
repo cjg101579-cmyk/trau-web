@@ -2,8 +2,9 @@
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useEffect, useRef, useState } from 'react';
+import { ALL_CHIP_CONFIG, CATEGORY_BY_ID } from '@/config/categories';
 import { loadNaverMaps, resetNaverMapsLoader, type NaverKeyParam } from '@/lib/naverMaps';
-import type { UserPosition, Vendor } from '@/lib/types';
+import type { CategoryFilter, CategoryId, UserPosition, Vendor } from '@/lib/types';
 import OfflineMapPreview from './OfflineMapPreview';
 
 type NaverMaps = any;
@@ -17,25 +18,31 @@ interface NaverMapProps {
   userPos: UserPosition | null;
   /** '내 근처 보기' 활성 여부 — 켜지면 현재 위치를 중심으로 표시 */
   nearbyActive: boolean;
+  /** 현재 선택한 카테고리 칩 ('all' | 'suit' | 'hanbok') — 클러스터 배지 색에 사용 */
+  filter: CategoryFilter;
   naverKeyId: string | null;
   naverKeyParam: NaverKeyParam;
 }
 
 type MapStatus = 'no-key' | 'loading' | 'ready' | 'error';
 
-/** 네이버 지도 마커 아이콘(HTML/SVG content 방식) — 선명한 녹색 핀 */
-const PIN_GREEN = '#16A34A';
-const PIN_GREEN_SELECTED = '#14532D';
-
-function pinIcon(naver: NaverMaps, selected: boolean) {
+/**
+ * 네이버 지도 마커 아이콘(HTML/SVG content 방식)
+ * — 맞춤정장: 녹색 핀(#16A34A / 선택 #14532D)
+ * — 한복: 버건디 핀(#9F1239 / 선택 #6E0D28)
+ */
+function pinIcon(naver: NaverMaps, selected: boolean, category: CategoryId | string) {
+  const meta = CATEGORY_BY_ID[category as CategoryId]?.map;
   const width = selected ? 40 : 30;
   const height = selected ? 50 : 38;
-  const fill = selected ? PIN_GREEN_SELECTED : PIN_GREEN;
+  const fill = selected ? (meta?.pinSelected ?? '#14532D') : (meta?.pin ?? '#16A34A');
   const stroke = '#FFFFFF';
+  const ring = meta?.pinSelectedRing ?? '#86EFAC';
   const inner = selected
-    ? '<circle cx="18" cy="17" r="5.6" fill="#FFFFFF" stroke="#86EFAC" stroke-width="1.4"/>'
+    ? `<circle cx="18" cy="17" r="5.6" fill="#FFFFFF" stroke="${ring}" stroke-width="1.4"/>`
     : '<circle cx="18" cy="17" r="5.2" fill="#FFFFFF"/>';
-  const filter = selected ? ' style="filter: drop-shadow(0 3px 5px rgba(20,83,45,0.5));"' : '';
+  const shadowColor = category === 'hanbok' ? 'rgba(110,13,40,0.5)' : 'rgba(20,83,45,0.5)';
+  const filter = selected ? ` style="filter: drop-shadow(0 3px 5px ${shadowColor});"` : '';
   const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 36 46" fill="none"${filter}>` +
     `<path d="M18 1.5C9.44 1.5 2.5 8.44 2.5 17c0 11.9 15.5 27 15.5 27s15.5-15.1 15.5-27C33.5 8.44 26.56 1.5 18 1.5Z" fill="${fill}" stroke="${stroke}" stroke-width="${selected ? 2.6 : 2}"/>` +
@@ -47,7 +54,7 @@ function pinIcon(naver: NaverMaps, selected: boolean) {
   };
 }
 
-export default function NaverMap({ vendors, selectedId, onSelect, userPos, nearbyActive, naverKeyId, naverKeyParam }: NaverMapProps) {
+export default function NaverMap({ vendors, selectedId, onSelect, userPos, nearbyActive, filter, naverKeyId, naverKeyParam }: NaverMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<NaverMaps>(null);
   const markersRef = useRef<Map<string, NaverMarker>>(new Map());
@@ -235,7 +242,13 @@ export default function NaverMap({ vendors, selectedId, onSelect, userPos, nearb
 
     const points = vendors
       .filter((vendor): vendor is Vendor & { lat: number; lng: number } => vendor.lat !== null && vendor.lng !== null)
-      .map((vendor) => ({ id: vendor.id, name: vendor.name, lat: vendor.lat, lng: vendor.lng }));
+      .map((vendor) => ({ id: vendor.id, name: vendor.name, category: vendor.category, lat: vendor.lat, lng: vendor.lng }));
+
+    // 클러스터 배지 색: 맞춤정장=#15803D, 한복=#9F1239, 전체=다크 잉크(#16211D)
+    const clusterColor =
+      filter === 'all'
+        ? ALL_CHIP_CONFIG.cluster
+        : (CATEGORY_BY_ID[filter]?.map.cluster ?? ALL_CHIP_CONFIG.cluster);
 
     for (const point of points) {
       const marker = new naver.maps.Marker({
@@ -243,7 +256,7 @@ export default function NaverMap({ vendors, selectedId, onSelect, userPos, nearb
         map: null,
         clickable: true,
         title: point.name,
-        icon: pinIcon(naver, false),
+        icon: pinIcon(naver, false, point.category),
         zIndex: 100,
       });
       naver.maps.Event.addListener(marker, 'click', () => onSelectRef.current(point.id));
@@ -303,7 +316,7 @@ export default function NaverMap({ vendors, selectedId, onSelect, userPos, nearb
           clickable: true,
           zIndex: 500,
           icon: {
-            content: `<div class="trau-cluster">${group.ids.length}</div>`,
+            content: `<div class="trau-cluster" style="background:${clusterColor}">${group.ids.length}</div>`,
             size: new naver.maps.Size(44, 44),
             anchor: new naver.maps.Point(22, 22),
           },
@@ -382,7 +395,7 @@ export default function NaverMap({ vendors, selectedId, onSelect, userPos, nearb
       });
       markersRef.current.clear();
     };
-  }, [status, vendors, userPos, nearbyActive]);
+  }, [status, vendors, userPos, nearbyActive, filter]);
 
   /* 3) 선택 변경 → 마커 강조 + 해당 위치로 이동 */
   useEffect(() => {
@@ -391,10 +404,11 @@ export default function NaverMap({ vendors, selectedId, onSelect, userPos, nearb
     const map = mapRef.current;
     if (!naver?.maps || !map) return;
 
+    const categoryById = new Map(vendors.map((vendor) => [vendor.id, vendor.category]));
     markersRef.current.forEach((marker, id) => {
       const isSelected = id === selectedId;
       try {
-        marker.setIcon(pinIcon(naver, isSelected));
+        marker.setIcon(pinIcon(naver, isSelected, categoryById.get(id) ?? 'suit'));
         marker.setZIndex(isSelected ? 900 : 100);
       } catch {
         // noop

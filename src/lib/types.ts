@@ -58,10 +58,7 @@ export interface Vendor {
   naverPlaceId: string;
   lat: number | null;
   lng: number | null;
-  /** 시·군·구 안에서의 순위 (1 = 지역 대표) */
-  regionRank: number | null;
-  /** 네이버지도 검색 노출 순위(원본 수집값) */
-  naverRank: number | null;
+  // 순위(지역내순위·검색 노출 순위)는 내부 선별 지표라 고객 모델·RSC·JSON-LD 에 담지 않습니다.
   /** 원본의 업종 분류 (예: 남성정장, 정장제작) */
   subCategory: string;
   /** 원본의 지역 구분 (서울 / 광역시 / 중소도시) */
@@ -82,9 +79,19 @@ export interface NaverMapRuntimeConfig {
   siteUrl: string;
 }
 
-export interface CategoryTabMeta {
-  id: CategoryId;
+/** 검색 화면 카테고리 칩 필터 — 'all' 은 활성 카테고리 전체 */
+export type CategoryFilter = 'all' | CategoryId;
+
+/** 검색창 아래 카테고리 칩(전체 · 맞춤정장 · 한복 …) 메타 */
+export interface CategoryChipMeta {
+  id: CategoryFilter;
   label: string;
-  labelEn: string;
-  tagline: string;
+  /** 칩 앞 점·핀 색 ('전체'는 null) */
+  dotColor: string | null;
+  /** 'pin' = 지도 핀 모양 아이콘, 'dot' = 작은 점 ('전체'는 null) */
+  mark: 'pin' | 'dot' | null;
+  /** 선택됐을 때 배경색 */
+  activeBg: string;
+  /** 이 칩을 고르고 검색할 때 검색창 placeholder */
+  placeholder: string;
 }

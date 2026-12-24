@@ -82,6 +82,9 @@ def convert(record: dict, category: str, index: int, used_ids: set[str]) -> dict
     if not sub_category and raw_category and raw_category != category:
         sub_category = raw_category
 
+    # 고객 화면·RSC·JSON-LD 에 노출되지 않아야 하는 내부 필드는 아예 저장하지 않습니다.
+    #  - 영업시간 스냅샷(hours_note)·선정근거·비고(내부 메모)·순위(region_rank, naver_rank, tier)
+    #  - 원본 수집 파일명(naver_rank_file)
     return {
         "id": vendor_id,
         "category": category,
@@ -90,19 +93,13 @@ def convert(record: dict, category: str, index: int, used_ids: set[str]) -> dict
         "name": name,
         "address": text(pick(record, "주소", "address")),
         "phone": text(pick(record, "전화번호", "phone")),
-        "hours_note": text(pick(record, "영업시간/상태", "hours_note", "hoursNote")),
         "naver_map_url": map_url,
         "naver_place_id": place_id,
         "lat": number(pick(record, "latitude", "lat")),
         "lng": number(pick(record, "longitude", "lng")),
-        "region_rank": integer(pick(record, "지역내순위", "region_rank", "regionRank")),
-        "naver_rank": integer(pick(record, "naver_rank", "naverRank")),
-        "selection_reason": text(pick(record, "선정근거", "selection_reason", "selectionReason")),
         "sub_category": sub_category,
         "group": text(pick(record, "구분", "group")),
-        "note": text(pick(record, "비고", "note")),
         "order": order_number,
-        "is_active": True,
     }
 
 

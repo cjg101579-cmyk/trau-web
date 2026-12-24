@@ -7,7 +7,7 @@ export default function Footer() {
         <p className="max-w-2xl">
           <span className="font-display text-[16px] font-semibold text-ink">Trau</span>
           <span className="mx-1.5 text-ink/30">·</span>
-          트라우 — 전국 맞춤정장 지도. 매장 정보는 네이버지도 공개 정보를 기준으로 정리했으며, 실제 영업시간·가격 등은 매장에 확인해 주세요.
+          트라우 — 전국 맞춤정장·한복 웨딩 지도. 매장 정보는 네이버지도 공개 정보를 기준으로 정리했으며, 실제 영업시간·가격 등은 매장에 확인해 주세요.
         </p>
         <div className="flex shrink-0 items-center gap-4">
           <Link href="/about" className="transition hover:text-brass-ink">

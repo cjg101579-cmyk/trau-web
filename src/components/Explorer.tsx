@@ -5,8 +5,15 @@ import { shortSidoName } from '@/lib/regions';
 import { distanceToVendor } from '@/lib/geo';
 import { loadFavorites, writeFavorite } from '@/lib/favorites';
 import { preloadNaverMaps } from '@/lib/naverMaps';
-import type { CategoryId, CategoryTabMeta, NaverMapRuntimeConfig, UserPosition, Vendor } from '@/lib/types';
-import CategoryTabs from './CategoryTabs';
+import { CATEGORY_BY_ID } from '@/config/categories';
+import type {
+  CategoryChipMeta,
+  CategoryFilter,
+  NaverMapRuntimeConfig,
+  UserPosition,
+  Vendor,
+} from '@/lib/types';
+import CategoryChips from './CategoryChips';
 import EmptyState from './EmptyState';
 import FilterBar, { type GeoStatus } from './FilterBar';
 import Footer from './Footer';
@@ -17,10 +24,10 @@ import VendorDetail from './VendorDetail';
 import { IconArrowLeft, IconList, IconMap, IconSearch } from './icons';
 
 interface ExplorerProps {
-  categories: CategoryTabMeta[];
+  categories: CategoryChipMeta[];
   vendorsByCategory: Record<string, Vendor[]>;
   naver: NaverMapRuntimeConfig;
-  initialCategory: CategoryId;
+  initialCategory: CategoryFilter;
 }
 
 const EMPTY_VENDORS: Vendor[] = [];
@@ -37,7 +44,7 @@ function shortSigunguName(sigungu: string): string {
 }
 
 export default function Explorer({ categories, vendorsByCategory, naver, initialCategory }: ExplorerProps) {
-  const [category, setCategory] = useState<CategoryId>(initialCategory);
+  const [category, setCategory] = useState<CategoryFilter>(initialCategory);
   const [query, setQuery] = useState('');
   const [favorites, setFavorites] = useState<Set<string>>(new Set());
   const [favOnly, setFavOnly] = useState(false);
@@ -60,7 +67,19 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
     const params = new URLSearchParams(window.location.search);
     const sharedId = params.get('v');
     const wantMap = params.get('view') === 'map';
+    const catParam = params.get('cat');
+    let nextCategory: CategoryFilter | null = null;
     let dirty = false;
+
+    if (catParam && categories.some((item) => item.id === catParam)) {
+      nextCategory = catParam as CategoryFilter;
+      setCategory(nextCategory);
+    }
+    // '?cat=all' 은 기본값이라 주소창에서 정리합니다.
+    if (catParam === 'all') {
+      params.delete('cat');
+      dirty = true;
+    }
 
     if (wantMap) {
       // 헤더 '지도 보기' 같은 진입: 결과 화면의 지도 탭을 바로 엽니다.
@@ -74,6 +93,7 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
       const pool: Vendor[] = Object.values(vendorsByCategory).flat();
       const found = pool.find((vendor) => vendor.id === sharedId);
       if (found) {
+        nextCategory = found.category;
         setCategory(found.category);
         setSelectedId(found.id);
         // 모바일에서는 목록이 아니라 지도 탭을 열어 해당 매장 핀으로 포커스합니다.
@@ -85,7 +105,9 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
     }
 
     if (dirty) {
-      // 공유 파라미터는 주소창에서 정리
+      // 공유 파라미터는 주소창에서 정리 (?cat=suit|hanbok 은 공유 링크용으로 유지)
+      if (nextCategory && nextCategory !== 'all') params.set('cat', nextCategory);
+      else params.delete('cat');
       const rest = params.toString();
       window.history.replaceState(null, '', `${window.location.pathname}${rest ? `?${rest}` : ''}${window.location.hash}`);
     }
@@ -140,25 +162,23 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
     setToast({ message, at: Date.now() });
   }, []);
 
-  const categoryVendors = vendorsByCategory[category] ?? EMPTY_VENDORS;
+  const categoryVendors = useMemo(() => {
+    if (category === 'all') {
+      return categories
+        .filter((item) => item.id !== 'all')
+        .flatMap((item) => vendorsByCategory[item.id] ?? EMPTY_VENDORS);
+    }
+    return vendorsByCategory[category] ?? EMPTY_VENDORS;
+  }, [category, categories, vendorsByCategory]);
 
-  const categoryCounts = useMemo(() => {
-    const counts: Record<string, number> = {};
-    for (const item of categories) counts[item.id] = (vendorsByCategory[item.id] ?? EMPTY_VENDORS).length;
-    return counts;
-  }, [categories, vendorsByCategory]);
+  const activeChip = categories.find((item) => item.id === category) ?? categories[0];
+  const searchPlaceholder = activeChip?.placeholder ?? '지역·매장명 검색 (예: 강남, 종로)';
 
   const normalizedQuery = query.trim().toLowerCase();
   const queryTokens = useMemo(
     () => normalizedQuery.split(/\s+/).filter(Boolean),
     [normalizedQuery],
   );
-
-  const categoryLabelById = useMemo(() => {
-    const map: Record<string, string> = {};
-    for (const item of categories) map[item.id] = item.label;
-    return map;
-  }, [categories]);
 
   const filtered = useMemo(() => {
     let list = categoryVendors.filter((vendor) => {
@@ -167,13 +187,15 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
         // 매장명·시도(약칭 포함)·시군구(접미사 제외 포함)·업종·주소·전화번호를
         // ① 띄어쓴 그대로와 ② 공백을 모두 지운 문자열 두 가지로 비교합니다.
         // 예: "제이케이옴므" ↔ "제이케이 옴므", "리젠트 옴므" ↔ "리젠트옴므 은평점", "강남맞춤" ↔ "강남구 … 맞춤정장"
+        const category = CATEGORY_BY_ID[vendor.category];
         const haystack = [
           vendor.name,
           vendor.sido,
           shortSidoName(vendor.sido),
           vendor.sigungu,
           shortSigunguName(vendor.sigungu),
-          categoryLabelById[vendor.category] ?? '',
+          category?.label ?? '',
+          category?.chipLabel ?? '',
           vendor.subCategory,
           vendor.address,
           vendor.phone,
@@ -201,7 +223,7 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
       list = withDistance.map((entry) => entry.vendor);
     }
     return list;
-  }, [categoryVendors, categoryLabelById, favOnly, favorites, queryTokens, nearby, userPos]);
+  }, [categoryVendors, favOnly, favorites, queryTokens, nearby, userPos]);
 
   const selectedVendor = useMemo(
     () => (selectedId ? filtered.find((vendor) => vendor.id === selectedId) ?? null : null),
@@ -240,6 +262,12 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
     setMobileView('list');
     setGeoStatus('idle');
     setGeoMessage('');
+    setCategory('all');
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('cat');
+      window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
+    }
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
 
@@ -311,21 +339,32 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
     );
   }, [nearby, normalizedQuery, favOnly]);
 
-  const handleCategoryChange = useCallback((nextCategory: string) => {
-    setCategory(nextCategory as CategoryId);
-    setQuery('');
-    setFavOnly(false);
-    setSelectedId(null);
-    setMobileView('list');
-  }, []);
+  const handleCategoryChange = useCallback(
+    (next: CategoryFilter) => {
+      setCategory(next);
+      // 공유 링크용 ?cat=suit|hanbok 을 주소창에 반영합니다. ('전체'는 기본값이라 파라미터를 뺍니다)
+      if (typeof window !== 'undefined') {
+        const url = new URL(window.location.href);
+        if (next === 'all') url.searchParams.delete('cat');
+        else url.searchParams.set('cat', next);
+        window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
+      }
+      // 검색어·내 위치·찜 필터는 유지한 채 카테고리만 바꿉니다. 새 카테고리에 없는 선택 매장은 해제합니다.
+      setSelectedId((current) => {
+        if (!current) return null;
+        if (next === 'all') return current;
+        const target = (vendorsByCategory[next] ?? EMPTY_VENDORS).find((vendor) => vendor.id === current);
+        return target ? current : null;
+      });
+    },
+    [vendorsByCategory],
+  );
 
   const handleSelect = useCallback((vendorId: string) => {
     setSelectedId(vendorId);
   }, []);
 
   const closeDetail = useCallback(() => setSelectedId(null), []);
-
-  const activeCategoryMeta = categories.find((item) => item.id === category);
 
   const detailFavorite = selectedVendor ? favorites.has(selectedVendor.id) : false;
   const detailDistance = selectedVendor && nearbyPos ? distanceToVendor(nearbyPos, selectedVendor) : null;
@@ -359,7 +398,6 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
   return (
     <div className="flex min-h-dvh flex-col bg-ivory">
       <SiteHeader
-        activeLabel={activeCategoryMeta ? `${activeCategoryMeta.label} 지도` : '맞춤정장 지도'}
         favCount={favorites.size}
         favActive={favOnly}
         onFavClick={toggleFavOnly}
@@ -385,22 +423,19 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
             geoStatus={geoStatus}
             geoMessage={geoMessage}
             onNearbyClick={handleNearbyClick}
+            placeholder={searchPlaceholder}
             size={isLanding ? 'hero' : 'default'}
           />
+          {/* 카테고리 칩 — 첫 화면·결과 화면 모두 검색창 바로 아래 중앙에 유지 */}
+          <CategoryChips chips={categories} active={category} onChange={handleCategoryChange} />
         </div>
 
         {/* 결과 화면(탭·목록/상세·지도) — 첫 화면 전에는 렌더하지 않고, 한 번 열린 뒤에는 마운트를 유지해 지도 타일을 다시 받지 않습니다 */}
         {resultsShownOnce && (
         <div className={isLanding ? 'hidden' : undefined} aria-hidden={isLanding || undefined}>
-        {/* 카테고리 탭 (활성 카테고리가 2개 이상일 때만 표시) */}
-        {categories.length > 1 && (
-          <div className="mb-4">
-            <CategoryTabs categories={categories} active={category} counts={categoryCounts} onChange={handleCategoryChange} />
-          </div>
-        )}
 
         {/* 모바일 목록/지도 토글 */}
-        <div className="mt-4 lg:hidden">
+        <div className="lg:hidden">
           <div role="tablist" aria-label="보기 방식" className="grid grid-cols-2 gap-1 rounded-full border border-line bg-white p-1">
             <button
               type="button"
@@ -539,6 +574,7 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
                 onSelect={handleSelect}
                 userPos={userPos}
                 nearbyActive={nearby}
+                filter={category}
                 naverKeyId={naver.keyId}
                 naverKeyParam={naver.keyParam}
               />

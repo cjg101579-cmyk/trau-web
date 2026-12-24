@@ -2,8 +2,6 @@ import Link from 'next/link';
 import { BrandMark, IconHeart, IconHeartFilled, IconMap } from './icons';
 
 interface SiteHeaderProps {
-  /** 헤더 브랜드 옆에 표시할 현재 카테고리 라벨 */
-  activeLabel?: string;
   /** 찜한 매장 개수 (전달되면 찜 토글 버튼 표시) */
   favCount?: number;
   favActive?: boolean;
@@ -12,7 +10,10 @@ interface SiteHeaderProps {
   onHome?: () => void;
 }
 
-export default function SiteHeader({ activeLabel = '맞춤정장 지도', favCount, favActive = false, onFavClick, onHome }: SiteHeaderProps) {
+/** 로고 옆 사이트 소개 한 문장 */
+const SITE_TAGLINE = '결혼 준비, 어디가 좋을지 어디가 좋은지';
+
+export default function SiteHeader({ favCount, favActive = false, onFavClick, onHome }: SiteHeaderProps) {
   const showFavToggle = typeof onFavClick === 'function' && typeof favCount === 'number';
 
   return (
@@ -36,8 +37,8 @@ export default function SiteHeader({ activeLabel = '맞춤정장 지도', favCou
             <span className="font-display text-[24px] font-semibold leading-none tracking-tight text-ink">Trau</span>
             <span className="text-[12px] font-medium text-ink/45">트라우</span>
           </span>
-          <span className="mx-1 hidden h-4 w-px bg-line-strong sm:block" aria-hidden="true" />
-          <span className="hidden truncate text-[12.5px] text-ink/55 sm:block">{activeLabel}</span>
+          <span className="mx-1 hidden h-4 w-px bg-line-strong md:block" aria-hidden="true" />
+          <span className="hidden min-w-0 truncate text-[12.5px] text-ink/55 md:block">{SITE_TAGLINE}</span>
         </Link>
 
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">

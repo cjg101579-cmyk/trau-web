@@ -83,7 +83,7 @@ export default async function VendorDetailPage({ params }: { params: Promise<{ i
 
   return (
     <div className="flex min-h-dvh flex-col bg-ivory">
-      <SiteHeader activeLabel={`${categoryLabel} 지도`} />
+      <SiteHeader />
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 pb-10 pt-6 sm:px-6">
         <nav aria-label="위치" className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] text-ink/45">
           <Link href="/" className="inline-flex items-center gap-1.5 transition hover:text-brass-ink">
@@ -157,7 +157,7 @@ export default async function VendorDetailPage({ params }: { params: Promise<{ i
         <section className="mt-9 rounded-[28px] bg-ink px-5 py-6 text-ivory sm:px-7">
           <h2 className="font-serif text-[21px] font-semibold leading-snug">지도에서 주변 매장까지 한눈에</h2>
           <p className="mt-1.5 text-[13px] leading-relaxed text-ivory/60">
-            전국 맞춤정장 {categoryVendors.length}곳을 지도 핀으로 보고, 내 위치에서 가까운 순으로 찾아보세요.
+            전국 {categoryLabel} {categoryVendors.length}곳을 지도 핀으로 보고, 내 위치에서 가까운 순으로 찾아보세요.
           </p>
           <Link
             href={sharedLink}

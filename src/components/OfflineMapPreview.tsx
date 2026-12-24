@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo } from 'react';
+import { CATEGORY_BY_ID } from '@/config/categories';
 import { boundingBox } from '@/lib/geo';
 import type { UserPosition, Vendor } from '@/lib/types';
 
@@ -98,6 +99,8 @@ export default function OfflineMapPreview({ vendors, selectedId, onSelect, userP
       <div className="absolute inset-0">
         {plotted.map(({ vendor, x, y }) => {
           const selected = vendor.id === selectedId;
+          // 오프라인 미리보기에서도 맞춤정장(녹색) / 한복(버건디) 핀을 색으로 구분합니다.
+          const pin = CATEGORY_BY_ID[vendor.category]?.map;
           return (
             <button
               key={vendor.id}
@@ -107,11 +110,14 @@ export default function OfflineMapPreview({ vendors, selectedId, onSelect, userP
               aria-label={`${vendor.name}, ${vendor.sigungu}`}
               aria-pressed={selected}
               className={`absolute z-10 -translate-x-1/2 -translate-y-1/2 rounded-full border transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass ${
-                selected
-                  ? 'z-30 h-4 w-4 border-ivory bg-ink shadow-[0_0_0_3px_rgba(156,122,60,0.9)]'
-                  : 'h-2.5 w-2.5 border-ivory/80 bg-brass/85 hover:scale-150 hover:bg-brass-ink'
+                selected ? 'z-30 h-4 w-4 border-ivory hover:scale-110' : 'h-2.5 w-2.5 border-ivory/80 hover:scale-150'
               }`}
-              style={{ left: `${x * 100}%`, top: `${y * 100}%` }}
+              style={{
+                left: `${x * 100}%`,
+                top: `${y * 100}%`,
+                backgroundColor: selected ? (pin?.pinSelected ?? '#14532D') : (pin?.pin ?? '#16A34A'),
+                boxShadow: selected && pin ? `0 0 0 3px ${pin.pinSelectedRing}` : undefined,
+              }}
             />
           );
         })}

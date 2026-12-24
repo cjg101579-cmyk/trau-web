@@ -1,19 +1,32 @@
 import Explorer from '@/components/Explorer';
-import { DEFAULT_CATEGORY_ID, ENABLED_CATEGORIES } from '@/config/categories';
+import { ALL_CHIP_CONFIG, ENABLED_CATEGORIES } from '@/config/categories';
 import { getNaverMapConfig } from '@/lib/env';
 import { getVendorsByCategory } from '@/lib/vendors';
-import type { CategoryTabMeta, Vendor } from '@/lib/types';
+import type { CategoryChipMeta, CategoryFilter, Vendor } from '@/lib/types';
 
 // 네이버 지도 키 등 환경변수를 빌드 이후에도 반영할 수 있도록 요청 시 렌더링합니다.
 export const dynamic = 'force-dynamic';
 
 export default function HomePage() {
-  const categories: CategoryTabMeta[] = ENABLED_CATEGORIES.map((category) => ({
-    id: category.id,
-    label: category.label,
-    labelEn: category.labelEn,
-    tagline: category.tagline,
-  }));
+  // 검색창 아래 카테고리 칩: 전체 · 맞춤정장 · 한복 (활성 카테고리를 켜면 자동으로 늘어납니다)
+  const chips: CategoryChipMeta[] = [
+    {
+      id: 'all',
+      label: ALL_CHIP_CONFIG.label,
+      dotColor: null,
+      mark: null,
+      activeBg: ALL_CHIP_CONFIG.activeBg,
+      placeholder: ALL_CHIP_CONFIG.searchPlaceholder,
+    },
+    ...ENABLED_CATEGORIES.map((category) => ({
+      id: category.id,
+      label: category.chipLabel,
+      dotColor: category.chip.dot,
+      mark: category.chip.mark,
+      activeBg: category.chip.activeBg,
+      placeholder: category.searchPlaceholder,
+    })),
+  ];
 
   const vendorsByCategory: Record<string, Vendor[]> = {};
   for (const category of ENABLED_CATEGORIES) {
@@ -21,13 +34,12 @@ export default function HomePage() {
   }
 
   const naver = getNaverMapConfig();
-  const initialCategory = categories.some((category) => category.id === DEFAULT_CATEGORY_ID)
-    ? DEFAULT_CATEGORY_ID
-    : (categories[0]?.id ?? 'suit');
+  // 첫 화면 기본값은 '전체' — 검색하면 맞춤정장(녹색 핀)과 한복(버건디 핀)이 함께 보입니다.
+  const initialCategory: CategoryFilter = 'all';
 
   return (
     <Explorer
-      categories={categories}
+      categories={chips}
       vendorsByCategory={vendorsByCategory}
       naver={naver}
       initialCategory={initialCategory}

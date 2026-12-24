@@ -6,9 +6,9 @@ import './globals.css';
 
 const siteUrl = getSiteUrl();
 const siteName = 'Trau · 트라우';
-const defaultTitle = 'Trau · 트라우 — 전국 맞춤정장 지도';
+const defaultTitle = 'Trau · 트라우 — 전국 맞춤정장·한복 웨딩 지도';
 const defaultDescription =
-  '네이버지도 기준 전국 맞춤정장 497곳을 지역·이름·현재 위치로 찾아보는 웨딩 지도. 매장 주소, 전화번호, 영업 안내와 네이버지도 링크를 한눈에.';
+  '네이버지도 기준 전국 맞춤정장·한복 618곳(맞춤정장 497곳 · 한복 121곳)을 지역·이름·현재 위치로 찾아보는 웨딩 지도. 매장 주소와 전화번호를 한눈에.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -50,7 +50,7 @@ export const metadata: Metadata = {
         url: '/og/og-cover.png',
         width: 1200,
         height: 630,
-        alt: 'Trau · 트라우 — 전국 맞춤정장 지도',
+        alt: 'Trau · 트라우 — 전국 맞춤정장·한복 웨딩 지도',
       },
     ],
   },

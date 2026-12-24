@@ -11,6 +11,8 @@ interface FilterBarProps {
   geoStatus: GeoStatus;
   geoMessage: string;
   onNearbyClick: () => void;
+  /** 선택한 카테고리 칩에 맞춰 바뀌는 검색창 안내 문구 */
+  placeholder?: string;
   /** 'hero' = 첫 화면 정중앙용으로 살짝 크게 */
   size?: 'default' | 'hero';
 }
@@ -23,6 +25,7 @@ export default function FilterBar({
   geoStatus,
   geoMessage,
   onNearbyClick,
+  placeholder = '지역·매장명 검색 (예: 강남, 종로)',
   size = 'default',
 }: FilterBarProps) {
   const locating = geoStatus === 'locating';
@@ -48,7 +51,7 @@ export default function FilterBar({
             inputMode="search"
             enterKeyHint="search"
             autoComplete="off"
-            placeholder="매장·지역 검색"
+            placeholder={placeholder}
             className={`${inputClass} w-full rounded-full border border-line bg-white text-ink shadow-card outline-none transition placeholder:text-ink/35 focus:border-brass/60 focus:ring-2 focus:ring-brass/15 [&::-webkit-search-cancel-button]:hidden`}
           />
           {query && (
