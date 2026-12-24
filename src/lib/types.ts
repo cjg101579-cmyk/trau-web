@@ -54,7 +54,6 @@ export interface Vendor {
   sigungu: string;
   address: string;
   phone: string;
-  hoursNote: string;
   naverMapUrl: string;
   naverPlaceId: string;
   lat: number | null;

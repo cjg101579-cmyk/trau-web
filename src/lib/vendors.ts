@@ -69,7 +69,7 @@ function normalizeRecord(
     sigungu: toStr(raw.시군구 ?? raw.sigungu),
     address: toStr(raw.주소 ?? raw.address),
     phone: toStr(raw.전화번호 ?? raw.phone),
-    hoursNote: toStr(raw['영업시간/상태'] ?? raw.hours_note ?? raw.hoursNote),
+    // 영업시간 스냅샷(hoursNote)은 혼동을 줄 수 있어 매장 모델에서 제외합니다.
     naverMapUrl,
     naverPlaceId: placeId,
     lat: toNum(raw.latitude ?? raw.lat),
