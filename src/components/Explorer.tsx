@@ -458,7 +458,7 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
         <div className={isLanding ? 'w-full max-w-2xl' : 'mb-4 max-w-3xl'}>
           {/* 첫 화면: 검색창 위에 브랜드 로고(커플 아이콘 + All That Planner)를 크게 한 번 */}
           {isLanding && (
-            <div className="mb-7 flex justify-center sm:mb-9">
+            <div className="mb-7 flex flex-col items-center justify-center sm:mb-9">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/logo-full.png"
@@ -468,6 +468,10 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
                 className="h-auto w-[260px] max-w-[78vw] select-none sm:w-[330px] md:w-[360px]"
                 draggable={false}
               />
+              {/* 첫 화면 태그라인: 모바일·PC 모두 로고 바로 아래에 또렷하게 표시합니다. */}
+              <p className="mt-3 text-center text-[13.5px] font-medium leading-snug tracking-tight text-ink/85 md:text-[16px]">
+                결혼 준비, 어디가 좋을지 어디가 좋은지
+              </p>
             </div>
           )}
           {/* 카테고리 선택(전체 · 맞춤정장,예복 · 한복 · 웨딩촬영스튜디오)은 검색창 알약 왼쪽 앞쪽 드롭다운에서 고릅니다 */}

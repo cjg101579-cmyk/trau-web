@@ -47,7 +47,7 @@ export default function SiteHeader({ favCount, favActive = false, onFavClick, on
             <span className="hidden whitespace-nowrap text-[11px] font-medium text-ink/50 lg:inline">올댓플래너</span>
           </span>
           <span className="mx-1 hidden h-4 w-px bg-line-strong md:block" aria-hidden="true" />
-          <span className="hidden min-w-0 truncate text-[12.5px] text-ink/55 md:block">{SITE_TAGLINE}</span>
+          <span className="hidden min-w-0 truncate text-[13.5px] font-medium text-ink/85 md:block">{SITE_TAGLINE}</span>
         </Link>
 
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
