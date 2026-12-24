@@ -104,7 +104,7 @@ export default function CouponsClient() {
           )}
         </section>
 
-        {!loading ? (
+        {!loading && !user ? (
           <div className="mt-5">
             <Link
               href="/"
