@@ -5,7 +5,7 @@ import { loadFavorites, writeFavorite } from '@/lib/favorites';
 import { telHref } from '@/lib/format';
 import { shareVendor } from '@/lib/share';
 import type { Vendor } from '@/lib/types';
-import { IconClose, IconExternalLink, IconHeart, IconHeartFilled, IconNavigation, IconPhone, IconShare } from './icons';
+import { IconClose, IconExternalLink, IconHeart, IconHeartFilled, IconNavigation, IconPhone, IconShare, IconTicket } from './icons';
 
 interface VendorActionsProps {
   vendor: Vendor;
@@ -28,6 +28,9 @@ const tmapBtn =
 /* 매장 자세히 보기(네이버 플레이스) — 흰 배경 + 네이버 그린(#03C75A) 테두리, 읽기 좋은 진한 그린 글씨 */
 const naverDetailBtn =
   'inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full border border-[#03C75A] bg-white px-4 text-[13.5px] font-semibold text-[#02994A] transition hover:bg-[#E8FBF0] active:scale-[0.98]';
+/* 쿠폰 받기 — 따뜻한 크림 배경 + 앰버/골드 테두리·글씨 */
+const couponBtn =
+  'inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full border border-[#D4A017]/50 bg-[#FFF3D6] px-4 text-[13.5px] font-semibold text-[#7A4E00] transition hover:border-[#D4A017] hover:bg-[#FFE9B8] active:scale-[0.98]';
 
 /** 카카오맵 길찾기 링크 — 좌표가 있으면 목적지 길찾기, 없으면 주소·매장명 검색 */
 function kakaoMapHref(vendor: Vendor): string {
@@ -156,6 +159,11 @@ export default function VendorActions({ vendor, isFavorite, onToggleFavorite, on
     else if (result === 'failed') notify('공유에 실패했어요. 주소를 길게 눌러 복사해 주세요.');
   };
 
+  /* 아직 쿠폰 제휴된 매장이 없어, 누르면 안내만 띄웁니다. */
+  const handleCoupon = () => {
+    notify('현재 제휴 쿠폰이 없는 매장입니다.');
+  };
+
   return (
     <div>
       <div className="space-y-2">
@@ -223,7 +231,13 @@ export default function VendorActions({ vendor, isFavorite, onToggleFavorite, on
           </div>
         )}
 
-        {/* 4행: 찜하기 · 공유하기 */}
+        {/* 4행: 쿠폰 받기 */}
+        <button type="button" onClick={handleCoupon} className={couponBtn} data-testid="coupon-button">
+          <IconTicket className="h-4 w-4" />
+          쿠폰 받기
+        </button>
+
+        {/* 5행: 찜하기 · 공유하기 */}
         <div className="grid grid-cols-2 gap-2">
           <button
             type="button"
