@@ -54,6 +54,7 @@ export default function NaverMap({ vendors, selectedId, onSelect, userPos, nearb
   const clusterMarkersRef = useRef<NaverMarker[]>([]);
   const userOverlayRef = useRef<{ circle: NaverMaps; marker: NaverMarker } | null>(null);
   const onSelectRef = useRef(onSelect);
+  const selectedIdRef = useRef(selectedId);
   const refreshClustersRef = useRef<(() => void) | null>(null);
 
   const [status, setStatus] = useState<MapStatus>(naverKeyId ? 'loading' : 'no-key');
@@ -63,7 +64,8 @@ export default function NaverMap({ vendors, selectedId, onSelect, userPos, nearb
 
   useEffect(() => {
     onSelectRef.current = onSelect;
-  }, [onSelect]);
+    selectedIdRef.current = selectedId;
+  }, [onSelect, selectedId]);
 
   /*
    * 1) 지도 초기화
@@ -335,11 +337,19 @@ export default function NaverMap({ vendors, selectedId, onSelect, userPos, nearb
       map.setCenter(new naver.maps.LatLng(points[0].lat, points[0].lng));
       map.setZoom(15);
     } else {
-      const lats = points.map((point) => point.lat);
-      const lngs = points.map((point) => point.lng);
-      const sw = new naver.maps.LatLng(Math.min(...lats), Math.min(...lngs));
-      const ne = new naver.maps.LatLng(Math.max(...lats), Math.max(...lngs));
-      map.fitBounds(new naver.maps.LatLngBounds(sw, ne));
+      // 공유 링크(?v=) 등으로 이미 선택된 매장이 있으면 전국 화면 대신 그 매장으로 바로 줌인합니다.
+      const selectedNow = selectedIdRef.current;
+      const selectedPoint = selectedNow ? points.find((point) => point.id === selectedNow) : undefined;
+      if (selectedPoint) {
+        map.setZoom(15);
+        map.setCenter(new naver.maps.LatLng(selectedPoint.lat, selectedPoint.lng));
+      } else {
+        const lats = points.map((point) => point.lat);
+        const lngs = points.map((point) => point.lng);
+        const sw = new naver.maps.LatLng(Math.min(...lats), Math.min(...lngs));
+        const ne = new naver.maps.LatLng(Math.max(...lats), Math.max(...lngs));
+        map.fitBounds(new naver.maps.LatLngBounds(sw, ne));
+      }
     }
 
     // fitBounds/setCenter 직후 바뀐 줌·중심을 바로 반영 (idle 이벤트가 늦거나 오지 않을 때 대비)
@@ -398,7 +408,12 @@ export default function NaverMap({ vendors, selectedId, onSelect, userPos, nearb
     const position = new naver.maps.LatLng(target.lat, target.lng);
     const zoom: number = map.getZoom();
     if (zoom < 15) map.setZoom(15);
-    map.panTo(position);
+    // 선택한 매장이 지도 중앙에 오도록 이동합니다. (morph가 있으면 이동+줌을 한 번에 처리)
+    if (typeof map.morph === 'function') {
+      map.morph(position, Math.max(zoom, 15));
+    } else {
+      map.panTo(position);
+    }
 
     // 이동·확대 직후에도 클러스터를 즉시 다시 계산해 선택한 매장 핀이 항상 보이게 합니다.
     const refresh = refreshClustersRef.current;

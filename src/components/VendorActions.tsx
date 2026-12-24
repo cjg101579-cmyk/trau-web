@@ -5,7 +5,7 @@ import { loadFavorites, writeFavorite } from '@/lib/favorites';
 import { telHref } from '@/lib/format';
 import { shareVendor } from '@/lib/share';
 import type { Vendor } from '@/lib/types';
-import { IconExternalLink, IconHeart, IconHeartFilled, IconPhone, IconShare } from './icons';
+import { IconHeart, IconHeartFilled, IconPhone, IconShare } from './icons';
 
 interface VendorActionsProps {
   vendor: Vendor;
@@ -64,45 +64,35 @@ export default function VendorActions({ vendor, isFavorite, onToggleFavorite, on
 
   return (
     <div>
-      <div className="grid grid-cols-2 gap-2">
-        {vendor.naverMapUrl ? (
-          <a href={vendor.naverMapUrl} target="_blank" rel="noopener noreferrer" className={primaryBtn}>
-            <IconExternalLink className="h-4 w-4" />
-            네이버지도로 열기
-          </a>
-        ) : (
-          <button type="button" disabled className={`${primaryBtn} cursor-not-allowed opacity-40`}>
-            <IconExternalLink className="h-4 w-4" />
-            지도 링크 없음
-          </button>
-        )}
-
+      <div className="space-y-2">
         {tel ? (
-          <a href={tel} className={ghostBtn}>
+          <a href={tel} className={`${primaryBtn} w-full`}>
             <IconPhone className="h-4 w-4" />
             전화 걸기
           </a>
         ) : (
-          <button type="button" disabled className={`${ghostBtn} cursor-not-allowed opacity-40`}>
+          <button type="button" disabled className={`${primaryBtn} w-full cursor-not-allowed opacity-40`}>
             <IconPhone className="h-4 w-4" />
             전화번호 없음
           </button>
         )}
 
-        <button
-          type="button"
-          aria-pressed={active}
-          onClick={handleFavorite}
-          className={`${ghostBtn} ${active ? 'border-brass/50 bg-brass-wash text-brass-ink' : ''}`}
-        >
-          {active ? <IconHeartFilled className="h-4 w-4 text-brass" /> : <IconHeart className="h-4 w-4" />}
-          {active ? '찜한 매장' : '찜하기'}
-        </button>
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            aria-pressed={active}
+            onClick={handleFavorite}
+            className={`${ghostBtn} ${active ? 'border-brass/50 bg-brass-wash text-brass-ink' : ''}`}
+          >
+            {active ? <IconHeartFilled className="h-4 w-4 text-brass" /> : <IconHeart className="h-4 w-4" />}
+            {active ? '찜한 매장' : '찜하기'}
+          </button>
 
-        <button type="button" onClick={handleShare} className={ghostBtn}>
-          <IconShare className="h-4 w-4" />
-          공유하기
-        </button>
+          <button type="button" onClick={handleShare} className={ghostBtn}>
+            <IconShare className="h-4 w-4" />
+            공유하기
+          </button>
+        </div>
       </div>
       {feedback && (
         <p role="status" className="mt-2 text-center text-[12px] font-medium text-brass-ink">

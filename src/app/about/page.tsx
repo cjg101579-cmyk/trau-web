@@ -68,9 +68,9 @@ export default function AboutPage() {
           </div>
           <div className="rounded-[24px] border border-line bg-white/70 p-5">
             <IconPhone className="h-5 w-5 text-brass" />
-            <h3 className="mt-2.5 font-serif text-[17px] font-semibold text-ink">네이버지도·전화로 바로 연결</h3>
+            <h3 className="mt-2.5 font-serif text-[17px] font-semibold text-ink">지도·전화로 바로 연결</h3>
             <p className="mt-1.5 text-[13px] leading-relaxed text-ink/60">
-              매장 상세에서 네이버지도로 열거나 전화를 걸 수 있고, 마음에 드는 매장은 하트를 눌러 <b>찜한 매장</b>에 모아 둘 수 있어요.
+              매장 상세에서 지도 위치를 확인하고 전화를 걸 수 있으며, 마음에 드는 매장은 하트를 눌러 <b>찜한 매장</b>에 모아 둘 수 있어요.
             </p>
           </div>
         </section>

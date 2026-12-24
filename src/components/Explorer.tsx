@@ -47,25 +47,48 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
   const [geoMessage, setGeoMessage] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [mobileView, setMobileView] = useState<'list' | 'map'>('list');
+  const [mapBrowse, setMapBrowse] = useState(false);
   const [resultsShownOnce, setResultsShownOnce] = useState(false);
   const [toast, setToast] = useState<{ message: string; at: number } | null>(null);
+  /** 공유 링크(?v=)로 진입한 첫 선택 — 상세 카드 대신 지도가 첫 화면에 보이도록 스크롤을 한 번 건너뜁니다 */
+  const deepLinkFocusRef = useRef(false);
 
-  /* 브라우저 저장소의 찜 목록 불러오기 + 공유 링크(?v=) 초기 선택 */
+  /* 브라우저 저장소의 찜 목록 불러오기 + 공유 링크(?v=) 초기 선택 + 지도 보기(?view=map) 진입 */
   useEffect(() => {
     setFavorites(loadFavorites());
 
     const params = new URLSearchParams(window.location.search);
     const sharedId = params.get('v');
-    if (!sharedId) return;
-    const pool: Vendor[] = Object.values(vendorsByCategory).flat();
-    const found = pool.find((vendor) => vendor.id === sharedId);
-    if (!found) return;
-    setCategory(found.category);
-    setSelectedId(found.id);
-    // 공유 파라미터는 주소창에서 정리
-    params.delete('v');
-    const rest = params.toString();
-    window.history.replaceState(null, '', `${window.location.pathname}${rest ? `?${rest}` : ''}${window.location.hash}`);
+    const wantMap = params.get('view') === 'map';
+    let dirty = false;
+
+    if (wantMap) {
+      // 헤더 '지도 보기' 같은 진입: 결과 화면의 지도 탭을 바로 엽니다.
+      setMapBrowse(true);
+      setMobileView('map');
+      params.delete('view');
+      dirty = true;
+    }
+
+    if (sharedId) {
+      const pool: Vendor[] = Object.values(vendorsByCategory).flat();
+      const found = pool.find((vendor) => vendor.id === sharedId);
+      if (found) {
+        setCategory(found.category);
+        setSelectedId(found.id);
+        // 모바일에서는 목록이 아니라 지도 탭을 열어 해당 매장 핀으로 포커스합니다.
+        setMobileView('map');
+        deepLinkFocusRef.current = true;
+      }
+      dirty = true;
+      params.delete('v');
+    }
+
+    if (dirty) {
+      // 공유 파라미터는 주소창에서 정리
+      const rest = params.toString();
+      window.history.replaceState(null, '', `${window.location.pathname}${rest ? `?${rest}` : ''}${window.location.hash}`);
+    }
     // 최초 1회만 실행
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -193,7 +216,7 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
    * 첫 화면(랜딩) = 검색어 없음 AND 내 위치 기준 미활성 AND 찜만 보기 미활성 AND 선택된 매장 없음.
    * 검색어 입력·내 위치 기준·찜한 매장·공유 링크(?v=) 중 하나라도 걸리면 결과 화면(목록 + 지도)으로 전환합니다.
    */
-  const isLanding = normalizedQuery === '' && !favOnly && !nearby && selectedId === null;
+  const isLanding = normalizedQuery === '' && !favOnly && !nearby && selectedId === null && !mapBrowse;
 
   /* 결과 화면을 한 번이라도 연 뒤에는 랜딩으로 돌아가도 언마운트하지 않아 지도 타일·인스턴스를 재사용합니다. */
   useEffect(() => {
@@ -213,6 +236,7 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
     setFavOnly(false);
     setNearby(false);
     setSelectedId(null);
+    setMapBrowse(false);
     setMobileView('list');
     setGeoStatus('idle');
     setGeoMessage('');
@@ -315,9 +339,17 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
     const isDesktop = window.matchMedia('(min-width: 1024px)').matches;
     if (isDesktop) {
       if (sidebarRef.current) sidebarRef.current.scrollTop = 0;
+      deepLinkFocusRef.current = false;
       return;
     }
     if (mobileView === 'map') {
+      if (deepLinkFocusRef.current) {
+        // '지도에서 이 매장 보기'로 진입한 경우: 상세 카드로 내려가지 않고
+        // 지도 영역이 첫 화면에 바로 보이도록 맨 위에 둡니다.
+        deepLinkFocusRef.current = false;
+        window.scrollTo({ top: 0, behavior: 'auto' });
+        return;
+      }
       mobileDetailRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     } else {
       sidebarRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
