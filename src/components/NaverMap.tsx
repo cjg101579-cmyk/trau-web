@@ -375,6 +375,7 @@ export default function NaverMap({ vendors, selectedId, onSelect, userPos, nearb
   return (
     <div className="relative h-full w-full overflow-hidden bg-sand">
       <div ref={containerRef} className="absolute inset-0" />
+      <div ref={containerRef} className="h-full w-full" style={{ width: '100%', height: '100%' }} />
 
       {status === 'loading' && (
         <div className="absolute inset-0 z-30 grid place-items-center bg-sand">
