@@ -69,6 +69,51 @@ function pinIcon(naver: NaverMaps, selected: boolean, category: CategoryId | str
   };
 }
 
+/**
+ * fitBounds 에 쓸 좌표만 고릅니다.
+ * 결과가 4곳 이상이고 60% 이상이 같은 시·군·구(또는 시·도)에 몰려 있으면,
+ * 멀리 떨어진 1~2곳(예: '강남' 검색에 주소에 '강남로'가 있어 걸린 진주 매장)은 빼고
+ * 대표 지역만으로 지도 범위를 맞춥니다. (목록·핀 데이터에서는 그대로 유지)
+ */
+function pickFitPoints<T extends { sido: string; sigungu: string }>(points: T[]): T[] {
+  if (points.length < 4) return points;
+  const threshold = Math.ceil(points.length * 0.6);
+
+  const sigunguCounts = new Map<string, number>();
+  const sidoCounts = new Map<string, number>();
+  for (const point of points) {
+    const sigunguKey = `${point.sido}|${point.sigungu}`;
+    sigunguCounts.set(sigunguKey, (sigunguCounts.get(sigunguKey) ?? 0) + 1);
+    sidoCounts.set(point.sido, (sidoCounts.get(point.sido) ?? 0) + 1);
+  }
+
+  let bestSigungu = '';
+  let bestSigunguCount = 0;
+  sigunguCounts.forEach((count, key) => {
+    if (count > bestSigunguCount) {
+      bestSigunguCount = count;
+      bestSigungu = key;
+    }
+  });
+  if (bestSigungu && bestSigunguCount >= threshold) {
+    return points.filter((point) => `${point.sido}|${point.sigungu}` === bestSigungu);
+  }
+
+  let bestSido = '';
+  let bestSidoCount = 0;
+  sidoCounts.forEach((count, key) => {
+    if (count > bestSidoCount) {
+      bestSidoCount = count;
+      bestSido = key;
+    }
+  });
+  if (bestSido && bestSidoCount >= threshold) {
+    return points.filter((point) => point.sido === bestSido);
+  }
+
+  return points;
+}
+
 export default function NaverMap({
   vendors,
   selectedId,
@@ -291,7 +336,15 @@ export default function NaverMap({
 
     const points = vendors
       .filter((vendor): vendor is Vendor & { lat: number; lng: number } => vendor.lat !== null && vendor.lng !== null)
-      .map((vendor) => ({ id: vendor.id, name: vendor.name, category: vendor.category, lat: vendor.lat, lng: vendor.lng }));
+      .map((vendor) => ({
+        id: vendor.id,
+        name: vendor.name,
+        category: vendor.category,
+        lat: vendor.lat,
+        lng: vendor.lng,
+        sido: vendor.sido,
+        sigungu: vendor.sigungu,
+      }));
 
     // 클러스터 배지 색: 맞춤정장=#15803D, 한복=#9F1239, 웨딩촬영스튜디오=#1D4ED8, 전체=다크 에스프레소(#3D1C02)
     const clusterColor =
@@ -434,8 +487,10 @@ export default function NaverMap({
         map.setZoom(15);
         map.setCenter(new naver.maps.LatLng(selectedPoint.lat, selectedPoint.lng));
       } else {
-        const lats = points.map((point) => point.lat);
-        const lngs = points.map((point) => point.lng);
+        // 60% 이상이 한 지역에 몰리면 그 대표 지역 기준으로만 맞춰 멀리 튄 1~2곳 때문에 줌아웃되지 않게 합니다.
+        const fitPoints = pickFitPoints(points);
+        const lats = fitPoints.map((point) => point.lat);
+        const lngs = fitPoints.map((point) => point.lng);
         const sw = new naver.maps.LatLng(Math.min(...lats), Math.min(...lngs));
         const ne = new naver.maps.LatLng(Math.max(...lats), Math.max(...lngs));
         map.fitBounds(new naver.maps.LatLngBounds(sw, ne));
