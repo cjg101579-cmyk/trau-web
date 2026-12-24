@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { copyToClipboard } from '@/lib/clipboard';
 import { IconArrowUpRight, IconCheck, IconExternalLink, IconInfo } from './icons';
@@ -9,6 +10,56 @@ export type ContactRequestType = 'join' | 'edit';
 interface ContactFormProps {
   /** 문의 수신 이메일 (server: getContactEmail()) — 미설정 시 빈 문자열 */
   contactEmail: string;
+  /** Web3Forms access key — 비어 있으면 이메일·복사 폴백으로 동작 */
+  web3formsKey?: string;
+}
+
+const WEB3FORMS_ENDPOINT = 'https://api.web3forms.com/submit';
+
+function looksLikeEmail(value: string): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
+}
+
+/** Web3Forms 로 보낼 때의 페이로드 (수신 메일에서 읽기 좋은 항목 이름) */
+function buildWeb3Payload(
+  kind: ContactRequestType,
+  join: JoinFields,
+  edit: EditFields,
+  subject: string,
+  accessKey: string,
+): Record<string, string> {
+  if (kind === 'join') {
+    const contact = join.contact.trim();
+    return {
+      access_key: accessKey,
+      subject,
+      from_name: '올댓플래너 입점 문의',
+      botcheck: '',
+      ...(looksLikeEmail(contact) ? { replyto: contact } : {}),
+      문의유형: '입점 문의',
+      매장명: join.name.trim(),
+      카테고리: join.category.trim(),
+      '지역·주소': join.region.trim(),
+      전화번호: join.phone.trim(),
+      '인스타/홈페이지/플레이스 링크': join.link.trim(),
+      '담당자 연락처': contact,
+      '소개·요청 내용': join.message.trim(),
+    };
+  }
+  const contact = edit.contact.trim();
+  return {
+    access_key: accessKey,
+    subject,
+    from_name: '올댓플래너 정보 수정·삭제 요청',
+    botcheck: '',
+    ...(looksLikeEmail(contact) ? { replyto: contact } : {}),
+    문의유형: '정보 수정·삭제 요청',
+    매장명: edit.name.trim(),
+    요청유형: edit.requestType,
+    '담당자 연락처': contact,
+    '수정·삭제할 내용': edit.detail.trim(),
+    '참고 링크': edit.refLink.trim(),
+  };
 }
 
 const JOIN_CATEGORIES = ['맞춤 정장/예복, 대여', '한복 맞춤, 대여', '웨딩촬영 스튜디오', '웨딩헤어메이크업', '기타'];
@@ -94,17 +145,20 @@ function buildSummary(tab: ContactRequestType, join: JoinFields, edit: EditField
   return ['[올댓플래너] 정보 수정·삭제 요청', '', ...rows].join('\n');
 }
 
-export default function ContactForm({ contactEmail }: ContactFormProps) {
+export default function ContactForm({ contactEmail, web3formsKey = '' }: ContactFormProps) {
   const [tab, setTab] = useState<ContactRequestType>('join');
-  const [stage, setStage] = useState<'form' | 'summary'>('form');
+  const [stage, setStage] = useState<'form' | 'summary' | 'done'>('form');
   const [join, setJoin] = useState<JoinFields>(EMPTY_JOIN);
   const [edit, setEdit] = useState<EditFields>(EMPTY_EDIT);
   const [error, setError] = useState('');
   const [summary, setSummary] = useState('');
   const [submittedTab, setSubmittedTab] = useState<ContactRequestType>('join');
   const [feedback, setFeedback] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
   const [toast, setToast] = useState<{ message: string; at: number } | null>(null);
   const resultRef = useRef<HTMLDivElement | null>(null);
+  const directSubmitAvailable = web3formsKey !== '';
 
   /* URL 의 ?type=edit 로 '정보 수정·삭제 요청' 탭을 바로 열 수 있습니다 */
   useEffect(() => {
@@ -142,32 +196,72 @@ export default function ContactForm({ contactEmail }: ContactFormProps) {
     if (error) setError('');
   };
 
+  /**
+   * 접수 처리:
+   * - Web3Forms 키가 있으면 사이트에서 바로 전송하고, 성공 시 완료 화면을 보여 줍니다.
+   * - 키가 없거나 전송에 실패하면 요약 정리 화면으로 넘겨 이메일 보내기·내용 복사하기로 폴백합니다.
+   */
+  const submitRequest = async (kind: ContactRequestType) => {
+    const text = buildSummary(kind, join, edit);
+    const subject =
+      kind === 'join'
+        ? `[올댓플래너] 입점 문의 — ${join.name.trim() || '매장'}`
+        : `[올댓플래너] 정보 수정·삭제 요청 — ${edit.name.trim() || '매장'}`;
+
+    setSummary(text);
+    setSubmittedTab(kind);
+    setError('');
+    setFeedback('');
+    setSubmitError('');
+
+    if (!web3formsKey) {
+      setStage('summary');
+      requestAnimationFrame(() => resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const response = await fetch(WEB3FORMS_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(buildWeb3Payload(kind, join, edit, subject, web3formsKey)),
+      });
+      const data = (await response.json().catch(() => null)) as { success?: boolean } | null;
+      if (response.ok && data && data.success === true) {
+        setStage('done');
+        if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      setSubmitError('자동 접수에 실패했어요. 아래 이메일 보내기 또는 내용 복사하기로 보내 주세요.');
+      setStage('summary');
+    } catch {
+      setSubmitError('네트워크 문제로 자동 접수에 실패했어요. 아래 이메일 보내기 또는 내용 복사하기로 보내 주세요.');
+      setStage('summary');
+    } finally {
+      setSubmitting(false);
+      requestAnimationFrame(() => resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    }
+  };
+
   const handleJoinSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (submitting) return;
     if (!join.name.trim() || !join.contact.trim()) {
       setError('매장명과 담당자 연락처(이메일 또는 카톡 ID)를 꼭 적어 주세요.');
       return;
     }
-    setSummary(buildSummary('join', join, edit));
-    setSubmittedTab('join');
-    setStage('summary');
-    setError('');
-    setFeedback('');
-    requestAnimationFrame(() => resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    void submitRequest('join');
   };
 
   const handleEditSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (submitting) return;
     if (!edit.name.trim() || !edit.contact.trim() || !edit.detail.trim()) {
       setError('매장명, 담당자 연락처, 수정·삭제할 내용을 꼭 적어 주세요.');
       return;
     }
-    setSummary(buildSummary('edit', join, edit));
-    setSubmittedTab('edit');
-    setStage('summary');
-    setError('');
-    setFeedback('');
-    requestAnimationFrame(() => resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    void submitRequest('edit');
   };
 
   const mailSubject = useMemo(() => {
@@ -234,8 +328,47 @@ export default function ContactForm({ contactEmail }: ContactFormProps) {
         aria-labelledby={tab === 'join' ? 'contact-tab-join' : 'contact-tab-edit'}
         className="mt-4 rounded-[28px] border border-line bg-paper p-5 shadow-card sm:p-6"
       >
-        {stage === 'summary' ? (
+        {stage === 'done' ? (
+          <div role="status" className="animate-fade-in py-4 text-center">
+            <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-brass-wash text-brass-ink">
+              <IconCheck className="h-6 w-6" />
+            </span>
+            <h2 className="mt-4 font-serif text-[24px] font-semibold text-ink">접수되었습니다!</h2>
+            <p className="mt-2 text-[13.5px] leading-relaxed text-ink/65">확인 후 연락드릴게요.</p>
+            <div className="mt-6">
+              <Link
+                href="/"
+                className="inline-flex h-12 items-center justify-center gap-1.5 rounded-full bg-ink px-6 text-[14px] font-semibold text-ivory transition hover:bg-ink-soft"
+              >
+                지도로 돌아가기
+                <IconArrowUpRight className="h-4 w-4" />
+              </Link>
+            </div>
+            <div className="mt-4">
+              <button
+                type="button"
+                onClick={() => {
+                  setStage('form');
+                  setSubmitError('');
+                  setFeedback('');
+                }}
+                className="text-[12.5px] font-medium text-brass-ink underline-offset-2 hover:underline"
+              >
+                새 문의 작성하기
+              </button>
+            </div>
+          </div>
+        ) : stage === 'summary' ? (
           <div ref={resultRef} className="animate-fade-in scroll-mt-24">
+            {submitError && (
+              <div
+                role="alert"
+                data-testid="contact-submit-error"
+                className="mb-4 rounded-2xl border border-line-strong bg-brass-wash/70 px-4 py-3 text-[12.5px] font-medium leading-relaxed text-brass-ink"
+              >
+                {submitError}
+              </div>
+            )}
             <div className="flex items-center gap-2">
               <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brass-wash text-brass-ink">
                 <IconCheck className="h-3.5 w-3.5" />
@@ -398,13 +531,15 @@ export default function ContactForm({ contactEmail }: ContactFormProps) {
               </p>
             )}
 
-            <button type="submit" className={`${primaryBtn} mt-5`}>
-              내용 정리하기
-              <IconArrowUpRight className="h-4 w-4" />
+            <button type="submit" disabled={submitting} className={`${primaryBtn} mt-5 disabled:cursor-wait disabled:opacity-60`}>
+              {directSubmitAvailable ? (submitting ? '보내는 중…' : '문의 보내기') : '내용 정리하기'}
+              {!submitting && <IconArrowUpRight className="h-4 w-4" />}
             </button>
             <p className="mt-2.5 flex items-start justify-center gap-1.5 text-center text-[11.5px] leading-relaxed text-ink/45">
               <IconInfo className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brass" />
-              입력한 내용은 서버에 저장되지 않고, 이 브라우저에서 이메일·복사용 내용으로만 정리됩니다.
+              {directSubmitAvailable
+                ? '입력한 내용은 접수 처리를 위해 Web3Forms를 거쳐 담당자 이메일로 전송됩니다.'
+                : '입력한 내용은 서버에 저장되지 않고, 이 브라우저에서 이메일·복사용 내용으로만 정리됩니다.'}
             </p>
           </form>
         ) : (
@@ -488,13 +623,15 @@ export default function ContactForm({ contactEmail }: ContactFormProps) {
               </p>
             )}
 
-            <button type="submit" className={`${primaryBtn} mt-5`}>
-              내용 정리하기
-              <IconArrowUpRight className="h-4 w-4" />
+            <button type="submit" disabled={submitting} className={`${primaryBtn} mt-5 disabled:cursor-wait disabled:opacity-60`}>
+              {directSubmitAvailable ? (submitting ? '보내는 중…' : '문의 보내기') : '내용 정리하기'}
+              {!submitting && <IconArrowUpRight className="h-4 w-4" />}
             </button>
             <p className="mt-2.5 flex items-start justify-center gap-1.5 text-center text-[11.5px] leading-relaxed text-ink/45">
               <IconInfo className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brass" />
-              입력한 내용은 서버에 저장되지 않고, 이 브라우저에서 이메일·복사용 내용으로만 정리됩니다.
+              {directSubmitAvailable
+                ? '입력한 내용은 접수 처리를 위해 Web3Forms를 거쳐 담당자 이메일로 전송됩니다.'
+                : '입력한 내용은 서버에 저장되지 않고, 이 브라우저에서 이메일·복사용 내용으로만 정리됩니다.'}
             </p>
           </form>
         )}

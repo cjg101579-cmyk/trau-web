@@ -6,6 +6,12 @@ const DEFAULT_SITE_URL = 'https://trau-web-nine.vercel.app';
 /** 입점·수정 문의 기본 수신 이메일 — NEXT_PUBLIC_CONTACT_EMAIL 로 언제든 바꿀 수 있습니다 */
 const DEFAULT_CONTACT_EMAIL = 'cjg101579@gmail.com';
 
+/**
+ * Web3Forms 접수 키 (클라이언트용 폼 식별 키 — HTML hidden input 과 같은 공개 값).
+ * NEXT_PUBLIC_WEB3FORMS_KEY 로 언제든 덮어쓸 수 있고, 비어 있으면 /contact 는 이메일·복사 폴백으로 동작합니다.
+ */
+export const WEB3FORMS_KEY = process.env.NEXT_PUBLIC_WEB3FORMS_KEY?.trim() || 'd0d84ffa-3cf5-47fc-bdda-d4418d6e480c';
+
 function firstEnv(...names: string[]): string {
   for (const name of names) {
     const value = process.env[name];
