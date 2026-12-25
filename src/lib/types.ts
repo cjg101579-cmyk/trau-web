@@ -42,6 +42,9 @@ export interface RawNaverRecord {
   is_active?: boolean;
   order?: number;
   group?: string;
+  /** 업체가 직접 보내 준 소개글 (입점·제휴 문의 등) */
+  custom_description?: string;
+  customDescription?: string;
 }
 
 /** 앱 내부에서 공통으로 쓰는 정규화된 매장 모델 */
@@ -67,6 +70,8 @@ export interface Vendor {
   group: string;
   /** 기본 정렬 순서 (원본 번호 순) */
   order: number;
+  /** 업체가 직접 보내 준 소개글 — 있으면 자동 요약 대신 우선 노출 */
+  customDescription?: string;
 }
 
 export interface UserPosition {

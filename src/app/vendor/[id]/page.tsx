@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import Footer from '@/components/Footer';
 import SiteHeader from '@/components/SiteHeader';
 import VendorActions from '@/components/VendorActions';
+import VendorSummaryBox from '@/components/VendorSummaryBox';
 import { IconArrowLeft, IconArrowUpRight, IconMapPin, IconPhone } from '@/components/icons';
 import { CATEGORY_BY_ID } from '@/config/categories';
 import { getSiteUrl } from '@/lib/env';
@@ -120,6 +121,8 @@ export default async function VendorDetailPage({ params }: { params: Promise<{ i
               </div>
             )}
           </div>
+
+          <VendorSummaryBox vendor={vendor} className="mt-4" />
 
           <div className="mt-5 border-t border-line pt-5">
             <VendorActions vendor={vendor} />

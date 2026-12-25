@@ -81,6 +81,7 @@ function normalizeRecord(
     subCategory,
     group: toStr(raw.구분 ?? raw.group),
     order,
+    customDescription: toStr(raw.custom_description ?? raw.customDescription) || undefined,
   };
 }
 
