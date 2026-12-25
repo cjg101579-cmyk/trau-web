@@ -2,7 +2,7 @@
   "name": "trau-web",
   "version": "1.0.0",
   "private": true,
-  "description": "All That Planner · 올댓플래너 — 전국 맞춤정장·한복 웨딩 지도 (Next.js + 네이버지도 + Supabase)",
+  "description": "All That Planner · 올 댓 플래너 — 전국 맞춤정장·한복 웨딩 지도 (Next.js + 네이버지도 + Supabase)",
   "engines": {
     "node": ">=18.18.0"
   },

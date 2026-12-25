@@ -779,7 +779,7 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/logo-full.png"
-                alt="All That Planner 올댓플래너"
+                alt="All That Planner 올 댓 플래너"
                 width={873}
                 height={464}
                 className="h-auto w-[260px] max-w-[78vw] select-none sm:w-[330px] md:w-[360px]"

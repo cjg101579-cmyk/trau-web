@@ -137,7 +137,7 @@ export default function CouponsClient() {
       <SiteHeader />
       <main className="mx-auto w-full max-w-3xl flex-1 scroll-mt-20 px-4 pb-10 pt-5 sm:px-6 sm:pt-6">
         <BackButton fallbackHref="/" className="mb-4" />
-        <p className="text-[12px] font-semibold tracking-wide text-brass-ink">All That Planner · 올댓플래너</p>
+        <p className="text-[12px] font-semibold tracking-wide text-brass-ink">All That Planner · 올 댓 플래너</p>
         <div className="mt-1.5 flex items-baseline gap-2">
           <h1 className="font-sans text-[28px] font-bold leading-[1.2] tracking-tight text-[#3D1C02] sm:text-[34px]">
             받은 쿠폰

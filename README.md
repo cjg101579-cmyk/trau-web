@@ -1,4 +1,4 @@
-# All That Planner · 올댓플래너 — 전국 맞춤정장·한복·웨딩촬영스튜디오 웨딩 지도 (웹앱)
+# All That Planner · 올 댓 플래너 — 전국 맞춤정장·한복·웨딩촬영스튜디오 웨딩 지도 (웹앱)
 
 결혼을 준비하는 분들이 **네이버지도 기준 전국 맞춤정장·한복·웨딩촬영스튜디오 1,266곳**(맞춤정장 497 · 한복 121 · 웨딩촬영스튜디오 648)을 지역·이름·현재 위치로 찾아보고, 마음에 드는 매장을 찜해 두고 네이버지도·전화로 바로 연결되는 웨딩 지도 웹앱입니다.
 
@@ -135,7 +135,7 @@ git push -u origin main
 ## 5. PWA (홈 화면에 추가) — 앱처럼 사용
 
 - `public/manifest.webmanifest`, `public/sw.js`, `public/icons/*` 가 포함되어 있어 별도 설정 없이 동작합니다.
-- **iPhone (Safari)**: 사이트 열기 → 공유 버튼 → **홈 화면에 추가** → 이름 `올댓플래너`로 설치. (아이콘·스플래시·전체 화면 `standalone` 모드)
+- **iPhone (Safari)**: 사이트 열기 → 공유 버튼 → **홈 화면에 추가** → 이름 `올 댓 플래너`로 설치. (아이콘·스플래시·전체 화면 `standalone` 모드)
 - **Android (Chrome)**: 주소창 메뉴 → **앱 설치** 또는 **홈 화면에 추가**.
 - 서비스 워커는 프로덕션 빌드에서만 등록됩니다(`PwaRegister.tsx`). 정적 자산 캐시 + 오프라인 시 마지막으로 본 페이지를 보여 주는 가벼운 수준이며, 지도 타일·네이버 API는 캐시하지 않습니다.
 - 아이콘·OG 이미지를 다시 만들려면: `python3 scripts/generate_brand_assets.py` (Pillow 필요)
@@ -151,7 +151,7 @@ git push -u origin main
 ```bash
 cd trau-web
 npm install @capacitor/core @capacitor/cli @capacitor/ios @capacitor/android
-npx cap init "올댓플래너" "kr.allthatplanner.app" --web-dir=public
+npx cap init "올 댓 플래너" "kr.allthatplanner.app" --web-dir=public
 npx cap add ios
 npx cap add android
 ```
@@ -163,7 +163,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'kr.trau.app',
-  appName: '올댓플래너',
+  appName: '올 댓 플래너',
   webDir: 'public',
   server: {
     url: 'https://trau.vercel.app', // Vercel 배포 주소

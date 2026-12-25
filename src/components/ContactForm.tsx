@@ -48,7 +48,7 @@ function buildWeb3Payload(
     return {
       access_key: accessKey,
       subject,
-      from_name: '올댓플래너 일반 문의',
+      from_name: '올 댓 플래너 일반 문의',
       botcheck: '',
       ...(looksLikeEmail(contact) ? { replyto: contact } : {}),
       문의유형: '일반 문의',
@@ -69,7 +69,7 @@ function buildWeb3Payload(
     return {
       access_key: accessKey,
       subject,
-      from_name: '올댓플래너 입점·제휴 문의',
+      from_name: '올 댓 플래너 입점·제휴 문의',
       botcheck: '',
       ...(looksLikeEmail(contact) ? { replyto: contact } : {}),
       문의유형: '입점·제휴 문의',
@@ -100,7 +100,7 @@ function buildWeb3Payload(
   return {
     access_key: accessKey,
     subject,
-    from_name: '올댓플래너 정보 수정·삭제 요청',
+    from_name: '올 댓 플래너 정보 수정·삭제 요청',
     botcheck: '',
     ...(looksLikeEmail(contact) ? { replyto: contact } : {}),
     문의유형: '정보 수정·삭제 요청',
@@ -356,7 +356,7 @@ function buildSummary(
       ...(photoUrls.length ? ['', ...photoUrls.map((url) => line('첨부 사진', url))] : []),
     ].filter((row) => row !== '');
     return [
-      `[올댓플래너] 일반 문의(${general.category}) — ${general.title.trim() || '제목 없음'}`,
+      `[올 댓 플래너] 일반 문의(${general.category}) — ${general.title.trim() || '제목 없음'}`,
       '',
       ...rows,
     ].join('\n');
@@ -383,7 +383,7 @@ function buildSummary(
       join.message.trim(),
       ...(photoUrls.length ? ['', ...photoUrls.map((url) => line('첨부 사진', url))] : []),
     ].filter((row) => row !== '');
-    return ['[올댓플래너] 입점·제휴 문의', '', ...rows].join('\n');
+    return ['[올 댓 플래너] 입점·제휴 문의', '', ...rows].join('\n');
   }
 
   const rows = [
@@ -396,7 +396,7 @@ function buildSummary(
     ...(edit.refLink.trim() ? ['', line('참고 링크', edit.refLink)] : []),
     ...(photoUrls.length ? ['', ...photoUrls.map((url) => line('첨부 사진', url))] : []),
   ];
-  return ['[올댓플래너] 정보 수정·삭제 요청', '', ...rows].join('\n');
+  return ['[올 댓 플래너] 정보 수정·삭제 요청', '', ...rows].join('\n');
 }
 
 const fieldLabel = 'block text-[13px] font-semibold text-ink/80';
@@ -667,10 +667,10 @@ export default function ContactForm({ contactEmail, web3formsKey = '' }: Contact
     const text = buildSummary(kind, join, edit, general, photoUrls);
     const subject =
       kind === 'join'
-        ? `[올댓플래너] 입점·제휴 문의 — ${join.name.trim() || '매장'}`
+        ? `[올 댓 플래너] 입점·제휴 문의 — ${join.name.trim() || '매장'}`
         : kind === 'edit'
-          ? `[올댓플래너] 정보 수정·삭제 요청 — ${edit.name.trim() || '매장'}`
-          : `[올댓플래너] 일반 문의(${general.category}) — ${general.title.trim() || '제목 없음'}`;
+          ? `[올 댓 플래너] 정보 수정·삭제 요청 — ${edit.name.trim() || '매장'}`
+          : `[올 댓 플래너] 일반 문의(${general.category}) — ${general.title.trim() || '제목 없음'}`;
 
     setSummary(text);
     setSubmittedTab(kind);
@@ -769,9 +769,9 @@ export default function ContactForm({ contactEmail, web3formsKey = '' }: Contact
   };
 
   const mailSubject = useMemo(() => {
-    if (submittedTab === 'join') return `[올댓플래너] 입점·제휴 문의 — ${join.name.trim() || '매장'}`;
-    if (submittedTab === 'edit') return `[올댓플래너] 정보 수정·삭제 요청 — ${edit.name.trim() || '매장'}`;
-    return `[올댓플래너] 일반 문의(${general.category}) — ${general.title.trim() || '제목 없음'}`;
+    if (submittedTab === 'join') return `[올 댓 플래너] 입점·제휴 문의 — ${join.name.trim() || '매장'}`;
+    if (submittedTab === 'edit') return `[올 댓 플래너] 정보 수정·삭제 요청 — ${edit.name.trim() || '매장'}`;
+    return `[올 댓 플래너] 일반 문의(${general.category}) — ${general.title.trim() || '제목 없음'}`;
   }, [submittedTab, join.name, edit.name, general.category, general.title]);
 
   const mailto = useMemo(() => {
@@ -962,7 +962,7 @@ export default function ContactForm({ contactEmail, web3formsKey = '' }: Contact
           <form onSubmit={handleGeneralSubmit} noValidate>
             <h2 className="font-serif text-[21px] font-semibold text-ink">일반 문의</h2>
             <p className="mt-1.5 text-[13px] leading-relaxed text-ink/60">
-              올댓플래너를 이용하시다 궁금한 점이나 불편한 점이 있으면 아래에 적어 보내 주세요.
+              올 댓 플래너를 이용하시다 궁금한 점이나 불편한 점이 있으면 아래에 적어 보내 주세요.
             </p>
 
             <div className="mt-5 space-y-4">
@@ -1092,7 +1092,7 @@ export default function ContactForm({ contactEmail, web3formsKey = '' }: Contact
           <form onSubmit={handleJoinSubmit} noValidate>
             <h2 className="font-serif text-[21px] font-semibold text-ink">입점·제휴 문의</h2>
             <p className="mt-1.5 text-[13px] leading-relaxed text-ink/60">
-              올댓플래너에 매장을 소개하고 싶으시면 아래 내용을 적어 주세요.
+              올 댓 플래너에 매장을 소개하고 싶으시면 아래 내용을 적어 주세요.
             </p>
 
             <div className="mt-5 space-y-4">

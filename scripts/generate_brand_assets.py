@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""All That Planner (올댓플래너) 브랜드 에셋 생성 스크립트.
+"""All That Planner (올 댓 플래너) 브랜드 에셋 생성 스크립트.
 
 확정 로고 원본(scripts/assets/all-that-planner-v9-couple.png — 크림 배경 #FCEFC5,
 에스프레소 #3D1C02 커플 아이콘 + 세리프 워드마크)에서 투명 배경 로고와

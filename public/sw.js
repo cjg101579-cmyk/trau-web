@@ -1,4 +1,4 @@
-/* All That Planner · 올댓플래너 서비스 워커 — 정적 자산 캐시 + 오프라인 내비게이션 폴백만 담당합니다. */
+/* All That Planner · 올 댓 플래너 서비스 워커 — 정적 자산 캐시 + 오프라인 내비게이션 폴백만 담당합니다. */
 const CACHE_NAME = 'atp-v1';
 const STATIC_PREFIXES = ['/_next/static/', '/icons/', '/og/'];
 
