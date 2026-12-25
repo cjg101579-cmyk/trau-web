@@ -107,11 +107,11 @@ export interface NaverMapRuntimeConfig {
 /** 검색 화면 카테고리 필터 — 'all' 은 활성 카테고리 전체 */
 export type CategoryFilter = 'all' | CategoryId;
 
-/** 검색창 앞쪽 카테고리 선택 드롭다운(전체 · 맞춤정장,예복 · 한복 …) 메타 */
+/** 검색창 아래 카테고리 필터 알약 칩(전체 · 맞춤 정장/예복, 대여 · 한복 …) 메타 */
 export interface CategoryChipMeta {
   id: CategoryFilter;
   label: string;
-  /** 드롭다운 앞 동그란 점 색 (전체 = #3D1C02) */
+  /** 칩 앞 동그란 점 색 (전체 = #3D1C02) */
   dotColor: string | null;
   /** 'dot' = 작은 동그란 점 */
   mark: 'dot' | null;

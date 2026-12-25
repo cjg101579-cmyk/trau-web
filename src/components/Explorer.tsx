@@ -76,7 +76,7 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
   const router = useRouter();
   const { user, loading: authLoading, signInWithKakao } = useAuth();
   const [category, setCategory] = useState<CategoryFilter>(initialCategory);
-  /** 추천 마법사에서 넘어온 복수 카테고리(/?cats=suit,makeup) — 설정되면 드롭다운 대신 이 카테고리들만 보여 줍니다 */
+  /** 추천 마법사에서 넘어온 복수 카테고리(/?cats=suit,makeup) — 설정되면 카테고리 칩 대신 이 카테고리들만 보여 줍니다 */
   const [multiCats, setMultiCats] = useState<CategoryId[] | null>(null);
   const [query, setQuery] = useState('');
   const [favorites, setFavorites] = useState<Set<string>>(new Set());
@@ -680,7 +680,7 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
   const handleCategoryChange = useCallback(
     (next: CategoryFilter) => {
       setCategory(next);
-      // 드롭다운에서 직접 고르면 추천 마법사의 복수 카테고리 필터는 해제합니다.
+      // 카테고리 칩에서 직접 고르면 추천 마법사의 복수 카테고리 필터는 해제합니다.
       setMultiCats(null);
       // 공유 링크용 ?cat=suit|hanbok 을 주소창에 반영합니다. ('전체'는 기본값이라 파라미터를 뺍니다)
       if (typeof window !== 'undefined') {
@@ -791,7 +791,7 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
               </p>
             </div>
           )}
-          {/* 카테고리 선택(전체 · 맞춤정장,예복 · 한복 · 촬영 스튜디오 · 헤어, 메이크업)은 검색창 알약 왼쪽 앞쪽 드롭다운에서 고릅니다 */}
+          {/* 카테고리 필터(전체 · 맞춤 정장/예복, 대여 · 한복 맞춤, 대여 · 촬영 스튜디오 · 헤어, 메이크업)는 검색창 바로 아래 한 줄 알약 칩 바에서 고릅니다 */}
           <FilterBar
             query={query}
             onQueryChange={handleQueryChange}

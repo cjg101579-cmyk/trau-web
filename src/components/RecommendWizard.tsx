@@ -164,25 +164,42 @@ function matchesRegion(vendor: RecVendor, region: Region): boolean {
 /* ───────────────────────── 추천 로직 ───────────────────────── */
 
 type Basis = 'featured' | 'instagram' | 'coupon' | 'distance' | 'balanced';
+/**
+ * 3단계에서 고를 수 있는 기준.
+ * 'distance'는 3단계 선택지가 아니라 1단계에서 '내 위치 기준'을 골랐을 때 자동으로 적용되는 기준입니다.
+ */
+type SelectableBasis = Exclude<Basis, 'distance'>;
 
 /** 등록된 제휴 쿠폰이 1개 이상일 때만 '쿠폰 있는 곳 우선' 기준을 보여 줍니다. */
 const COUPON_OPTION_ENABLED = VENDOR_COUPONS.length > 0;
 
-const BASIS_OPTIONS: { id: Basis; label: string; hint: string }[] = [
+const BASIS_OPTIONS: { id: SelectableBasis; label: string; hint: string }[] = [
   { id: 'featured', label: '올 댓 플래너 추천 매장', hint: '카테고리별 추천 매장을 보여드려요' },
   ...(COUPON_OPTION_ENABLED
     ? [{ id: 'coupon' as const, label: '쿠폰 있는 곳 우선', hint: '제휴 쿠폰이 있는 매장만 보여드려요' }]
     : []),
   { id: 'instagram', label: '인스타그램 있는 곳 우선', hint: '포트폴리오를 바로 확인할 수 있어요' },
-  { id: 'distance', label: '내 위치에서 가까운 곳', hint: '1단계에서 내 위치를 허용하면 거리순으로' },
   { id: 'balanced', label: '골고루 추천해 줘', hint: '선택한 카테고리·동네를 고루 섞어서' },
 ];
+
+/** 3단계 기준의 기본 선택값 */
+const DEFAULT_BASIS: SelectableBasis = 'balanced';
+
+/**
+ * 저장돼 있던 기준값이 지금은 고를 수 없는 값이면(예전 'distance'·쿠폰 옵션이 꺼졌을 때의 'coupon' 등)
+ * 첫 번째 선택지('올 댓 플래너 추천 매장')로 안전하게 되돌립니다.
+ */
+function resolveBasis(value: unknown): SelectableBasis {
+  return BASIS_OPTIONS.some((option) => option.id === value)
+    ? (value as SelectableBasis)
+    : BASIS_OPTIONS[0].id;
+}
 
 const BASIS_LABEL: Record<Basis, string> = {
   featured: '올 댓 플래너 추천',
   instagram: '인스타그램 있는 곳 우선',
   coupon: '쿠폰 있는 곳 우선',
-  distance: '내 위치에서 가까운 곳',
+  distance: '가까운 순',
   balanced: '골고루 추천',
 };
 
@@ -367,7 +384,6 @@ type GeoStatus = 'idle' | 'locating' | 'ready' | 'error';
 /** 추천 결과 화면 상태를 sessionStorage에 저장하는 키 */
 export const RECOMMEND_STATE_KEY = 'atp:recommend-state';
 const RECOMMEND_STATE_VERSION = 3;
-const VALID_BASIS: Basis[] = ['featured', 'instagram', 'coupon', 'distance', 'balanced'];
 const VALID_REGION_KINDS: Region['kind'][] = ['all', 'sido', 'sigungu', 'keyword', 'near'];
 
 interface StoredSection {
@@ -418,7 +434,7 @@ export default function RecommendWizard({ categories, vendors }: RecommendWizard
   const [step, setStep] = useState<Step>(1);
   const [region, setRegion] = useState<Region | null>(null);
   const [selectedCats, setSelectedCats] = useState<CategoryId[]>([]);
-  const [basis, setBasis] = useState<Basis>('balanced');
+  const [basis, setBasis] = useState<SelectableBasis>(DEFAULT_BASIS);
   const [userPos, setUserPos] = useState<UserPosition | null>(null);
   const [geoStatus, setGeoStatus] = useState<GeoStatus>('idle');
   const [geoMessage, setGeoMessage] = useState('');
@@ -558,6 +574,10 @@ export default function RecommendWizard({ categories, vendors }: RecommendWizard
     [categories, selectedCats],
   );
 
+  /** 1단계에서 '내 위치 기준'을 고르면 3단계 선택과 관계없이 가까운 순(거리순)으로 자동 정렬합니다. */
+  const isNearRegion = region?.kind === 'near';
+  const effectiveBasis: Basis = isNearRegion ? 'distance' : basis;
+
   /* 토스트 자동 닫힘 */
   useEffect(() => {
     if (!toast) return;
@@ -622,13 +642,13 @@ export default function RecommendWizard({ categories, vendors }: RecommendWizard
     persistResult({
       region,
       cats: orderedCats,
-      basis,
+      basis: effectiveBasis,
       userPos,
       nearEmpty,
       sections,
       scrollY: typeof window !== 'undefined' ? window.scrollY : 0,
     });
-  }, [basis, nearEmpty, orderedCats, persistResult, region, sections, step, userPos]);
+  }, [effectiveBasis, nearEmpty, orderedCats, persistResult, region, sections, step, userPos]);
 
   /* 결과 화면에서 스크롤을 멈추면 잠시 뒤 스크롤 위치를 저장하고, 페이지를 떠날 때도 저장합니다. */
   useEffect(() => {
@@ -726,10 +746,8 @@ export default function RecommendWizard({ categories, vendors }: RecommendWizard
         return;
       }
 
-      const savedBasis: Basis =
-        VALID_BASIS.includes(stored.basis as Basis) && !(stored.basis === 'coupon' && !COUPON_OPTION_ENABLED)
-          ? (stored.basis as Basis)
-          : 'balanced';
+      // 예전에 저장된 'distance'나 지금 숨김 처리된 기준은 첫 번째 선택지로 안전하게 폴백합니다.
+      const savedBasis: SelectableBasis = resolveBasis(stored.basis);
       const savedPos =
         stored.userPos && typeof stored.userPos.lat === 'number' && typeof stored.userPos.lng === 'number'
           ? stored.userPos
@@ -828,7 +846,6 @@ export default function RecommendWizard({ categories, vendors }: RecommendWizard
         setRegion({ kind: 'near', label: '내 위치 기준', searchQuery: '' });
         setRegionQuery('');
         setSuggestOpen(false);
-        setBasis((prev) => (prev === 'balanced' ? 'distance' : prev));
       },
       (error) => {
         setGeoStatus('error');
@@ -889,23 +906,25 @@ export default function RecommendWizard({ categories, vendors }: RecommendWizard
     const cats = categories.map((category) => category.id).filter((id) => selectedCats.includes(id));
     // '올 댓 플래너 추천 매장'은 선택한 지역+카테고리의 전체 매장 수에 따라 3·5·10곳,
     // 그 밖의 기준은 카테고리 수에 맞춰 2~3곳(총 최대 8곳)을 보여 줍니다.
-    const counts = basis === 'featured' ? null : allocationFor(cats.length);
+    // 1단계에서 '내 위치 기준'을 고른 경우에는 effectiveBasis가 'distance'가 되어 가까운 순으로 자동 정렬됩니다.
+    const basisToUse = effectiveBasis;
+    const counts = basisToUse === 'featured' ? null : allocationFor(cats.length);
     const nearAllEmpty = false;
 
     const nextSections: SectionResult[] = cats.map((categoryId, index) => {
       const allVendors = vendorsByCategory.get(categoryId) ?? [];
       // '쿠폰 있는 곳 우선'은 쿠폰 있는 매장만 후보로 씁니다.
-      const catVendors = basis === 'coupon' ? allVendors.filter((vendor) => vendor.hasCoupon) : allVendors;
+      const catVendors = basisToUse === 'coupon' ? allVendors.filter((vendor) => vendor.hasCoupon) : allVendors;
       if (catVendors.length === 0) {
         return { categoryId, list: [], candidates: [], cursor: 0, widened: null };
       }
       // '올 댓 플래너 추천 매장' 노출 개수는 선택한 지역에 있는 이 카테고리 전체 매장 수(검증 여부 무관)로 정합니다.
-      const rawCount = basis === 'featured' ? buildPool(catVendors, region, userPos).strict.length : 0;
-      const needed = basis === 'featured' ? limitForCount(rawCount) : (counts as number[])[index];
+      const rawCount = basisToUse === 'featured' ? buildPool(catVendors, region, userPos).strict.length : 0;
+      const needed = basisToUse === 'featured' ? limitForCount(rawCount) : (counts as number[])[index];
 
       // 광고·제휴 슬롯(FEATURED_VENDOR_IDS)도 선택한 지역 안의 매장만 우선 노출합니다.
       const featuredInCat =
-        basis === 'featured'
+        basisToUse === 'featured'
           ? FEATURED_VENDOR_IDS.map((id) => catVendors.find((vendor) => vendor.id === id)).filter(
               (vendor): vendor is RecVendor => !!vendor && matchesRegion(vendor, region),
             )
@@ -915,12 +934,12 @@ export default function RecommendWizard({ categories, vendors }: RecommendWizard
       // '올 댓 플래너 추천 매장'은 인스타그램 또는 AI 분석으로 정상 영업이 확인된 매장만 추천합니다.
       // (둘 다 없는 미검증 매장은 추천 결과에서 제외 — 일반 지도/검색에는 그대로 노출됩니다.)
       const poolSource =
-        basis === 'featured'
+        basisToUse === 'featured'
           ? basePoolSource.filter((vendor) => vendor.hasInstagram || vendor.hasAiSummary)
           : basePoolSource;
       const pool: PoolResult = buildPool(poolSource, region, userPos);
-      const ranked = [...rankVendors(pool.strict, basis, userPos), ...rankVendors(pool.extra, basis, userPos)];
-      const candidates = basis === 'featured' ? arrangeFeatured(featuredInCat, ranked, needed) : ranked;
+      const ranked = [...rankVendors(pool.strict, basisToUse, userPos), ...rankVendors(pool.extra, basisToUse, userPos)];
+      const candidates = basisToUse === 'featured' ? arrangeFeatured(featuredInCat, ranked, needed) : ranked;
       const list = candidates.slice(0, needed);
       return { categoryId, list, candidates, cursor: list.length, widened: pool.widened };
     });
@@ -932,13 +951,13 @@ export default function RecommendWizard({ categories, vendors }: RecommendWizard
     persistResult({
       region,
       cats,
-      basis,
+      basis: basisToUse,
       userPos,
       nearEmpty: nearAllEmpty,
       sections: nextSections,
       scrollY: 0,
     });
-  }, [basis, categories, persistResult, region, selectedCats, userPos, vendorsByCategory]);
+  }, [effectiveBasis, categories, persistResult, region, selectedCats, userPos, vendorsByCategory]);
 
   /** 카드 한 칸만 같은 조건의 다음 후보로 바꿔 끼웁니다. */
   const replaceCard = useCallback(
@@ -973,14 +992,14 @@ export default function RecommendWizard({ categories, vendors }: RecommendWizard
       persistResult({
         region,
         cats: orderedCats,
-        basis,
+        basis: effectiveBasis,
         userPos,
         nearEmpty,
         sections: updatedSections,
         scrollY: typeof window !== 'undefined' ? window.scrollY : 0,
       });
     },
-    [basis, nearEmpty, orderedCats, persistResult, region, sections, showToast, userPos],
+    [effectiveBasis, nearEmpty, orderedCats, persistResult, region, sections, showToast, userPos],
   );
 
   const resetAll = useCallback(() => {
@@ -989,7 +1008,7 @@ export default function RecommendWizard({ categories, vendors }: RecommendWizard
     setStep(1);
     setRegion(null);
     setSelectedCats([]);
-    setBasis('balanced');
+    setBasis(DEFAULT_BASIS);
     setRegionQuery('');
     setSuggestOpen(false);
     setSections([]);
@@ -1033,7 +1052,7 @@ export default function RecommendWizard({ categories, vendors }: RecommendWizard
   const stepNumber = step === 'result' ? 3 : step;
   const progressLabel = `${stepNumber}/3`;
 
-  const basisLabel = BASIS_LABEL[basis];
+  const basisLabel = BASIS_LABEL[effectiveBasis];
 
   return (
     <div className="animate-fade-in">
@@ -1293,52 +1312,57 @@ export default function RecommendWizard({ categories, vendors }: RecommendWizard
         <section className="mt-5 rounded-[28px] border border-line bg-paper p-5 shadow-card sm:p-7" aria-label="3단계 추천 기준 고르기">
           <p className="text-[12px] font-semibold tracking-wide text-brass-ink">3단계 · 추천 기준</p>
           <h1 className="mt-1.5 text-[22px] font-semibold leading-snug tracking-tight text-ink sm:text-[26px]">
-            어떤 기준으로 추천할까요?
+            {isNearRegion ? '가까운 순으로 보여 드릴게요' : '어떤 기준으로 추천할까요?'}
           </h1>
           <p className="mt-1.5 text-[13px] leading-relaxed text-ink/55">
-            하나만 골라 주세요. 언제든 이전 버튼으로 돌아가 바꿀 수 있어요.
+            {isNearRegion
+              ? '1단계에서 고른 내 위치를 기준으로 가까운 매장부터 차례로 골라 드려요.'
+              : '하나만 골라 주세요. 언제든 이전 버튼으로 돌아가 바꿀 수 있어요.'}
           </p>
 
-          <div className="mt-5 space-y-2">
-            {BASIS_OPTIONS.map((option) => {
-              const disabled = option.id === 'distance' && !userPos;
-              const active = basis === option.id;
-              return (
-                <button
-                  key={option.id}
-                  type="button"
-                  onClick={() => {
-                    if (disabled) return;
-                    setBasis(option.id);
-                  }}
-                  disabled={disabled}
-                  aria-pressed={active}
-                  className={`flex w-full items-start gap-3 rounded-2xl border px-4 py-3.5 text-left transition ${
-                    disabled
-                      ? 'cursor-not-allowed border-line bg-white/40 opacity-55'
-                      : active
+          {isNearRegion ? (
+            <div className="mt-5 flex items-start gap-2.5 rounded-2xl border border-line bg-white/70 px-4 py-3.5">
+              <IconLocate className="mt-0.5 h-4 w-4 shrink-0 text-brass-ink" />
+              <div className="min-w-0">
+                <p className="text-[14px] font-semibold leading-snug text-ink">내 위치 기준 · 가까운 순</p>
+                <p className="mt-0.5 text-[12px] leading-relaxed text-ink/50">
+                  다른 동네 매장을 보고 싶으면 이전에서 지역을 바꿔 주세요.
+                </p>
+              </div>
+            </div>
+          ) : (
+            <div className="mt-5 space-y-2">
+              {BASIS_OPTIONS.map((option) => {
+                const active = basis === option.id;
+                return (
+                  <button
+                    key={option.id}
+                    type="button"
+                    onClick={() => setBasis(option.id)}
+                    aria-pressed={active}
+                    className={`flex w-full items-start gap-3 rounded-2xl border px-4 py-3.5 text-left transition ${
+                      active
                         ? 'border-ink bg-white shadow-card'
                         : 'border-line bg-white/60 hover:border-brass/45 hover:bg-white'
-                  }`}
-                >
-                  <span
-                    aria-hidden="true"
-                    className={`mt-0.5 grid h-[18px] w-[18px] shrink-0 place-items-center rounded-full border transition ${
-                      active ? 'border-ink bg-ink' : 'border-line-strong bg-white'
                     }`}
                   >
-                    {active && <span className="h-2 w-2 rounded-full bg-ivory" />}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-[14.5px] font-semibold leading-snug text-ink">{option.label}</span>
-                    <span className="mt-0.5 block text-[12px] leading-relaxed text-ink/50">
-                      {disabled ? '1단계에서 ‘내 위치 기준’을 누르면 쓸 수 있어요' : option.hint}
+                    <span
+                      aria-hidden="true"
+                      className={`mt-0.5 grid h-[18px] w-[18px] shrink-0 place-items-center rounded-full border transition ${
+                        active ? 'border-ink bg-ink' : 'border-line-strong bg-white'
+                      }`}
+                    >
+                      {active && <span className="h-2 w-2 rounded-full bg-ivory" />}
                     </span>
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[14.5px] font-semibold leading-snug text-ink">{option.label}</span>
+                      <span className="mt-0.5 block text-[12px] leading-relaxed text-ink/50">{option.hint}</span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
 
           <div className="mt-7 flex items-center justify-end">
             <button
@@ -1422,9 +1446,9 @@ export default function RecommendWizard({ categories, vendors }: RecommendWizard
                     <p data-testid="recommend-empty" className="mt-2 rounded-2xl bg-white px-3.5 py-3 text-[12px] leading-relaxed text-ink/55">
                       {!regionHasCategoryVendors
                         ? '이 지역에는 등록된 매장이 아직 없어요.'
-                        : basis === 'coupon'
+                        : effectiveBasis === 'coupon'
                           ? '이 카테고리에는 쿠폰 있는 매장이 아직 없어요.'
-                          : basis === 'featured' && !regionHasVerifiedVendors
+                          : effectiveBasis === 'featured' && !regionHasVerifiedVendors
                             ? '이 지역에는 조건에 맞는 추천 매장이 아직 없어요.'
                             : '조건에 맞는 매장이 없어요.'}
                     </p>
