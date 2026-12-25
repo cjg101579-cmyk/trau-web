@@ -192,6 +192,19 @@ const MAX_TOTAL = 8;
 const MIN_PER_CATEGORY = 2;
 const MAX_PER_CATEGORY = 3;
 
+/**
+ * '올 댓 플래너 추천 매장' 카테고리별 노출 개수 — 선택한 지역 + 카테고리의 전체 매장 수 기준.
+ * · 200곳 이상 → 10곳
+ * · 100곳 이상 → 5곳
+ * · 100곳 미만 → 기존처럼 3곳
+ * (개수 판단은 검증 여부와 무관한 전체 매장 수로 하되, 실제 노출은 검증된 티어1/티어2 풀 안에서만 최대 이 개수까지 채웁니다.)
+ */
+function limitForCount(count: number): number {
+  if (count >= 200) return 10;
+  if (count >= 100) return 5;
+  return MAX_PER_CATEGORY;
+}
+
 function distanceToUser(userPos: UserPosition | null, vendor: RecVendor): number | null {
   if (!userPos || vendor.lat === null || vendor.lng === null) return null;
   return haversineKm(userPos.lat, userPos.lng, vendor.lat, vendor.lng);
@@ -338,7 +351,7 @@ function buildPool(catVendors: RecVendor[], region: Region, userPos: UserPositio
 
 interface SectionResult {
   categoryId: CategoryId;
-  /** 지금 화면에 보여 주는 카테고리 추천 매장 (2~3곳) */
+  /** 지금 화면에 보여 주는 카테고리 추천 매장 (기준별 2~3곳, '올 댓 플래너 추천'은 매장 수에 따라 최대 10곳) */
   list: RecVendor[];
   /** 같은 조건의 전체 후보 순서 — '다른 곳 보기' 때 다음 후보에서 꺼내 씁니다 */
   candidates: RecVendor[];
@@ -354,7 +367,7 @@ type GeoStatus = 'idle' | 'locating' | 'ready' | 'error';
 
 /** 추천 결과 화면 상태를 sessionStorage에 저장하는 키 */
 export const RECOMMEND_STATE_KEY = 'atp:recommend-state';
-const RECOMMEND_STATE_VERSION = 2;
+const RECOMMEND_STATE_VERSION = 3;
 const VALID_BASIS: Basis[] = ['featured', 'instagram', 'coupon', 'distance', 'balanced'];
 const VALID_REGION_KINDS: Region['kind'][] = ['all', 'sido', 'sigungu', 'keyword', 'near'];
 
@@ -875,18 +888,21 @@ export default function RecommendWizard({ categories, vendors }: RecommendWizard
   const generate = useCallback(() => {
     if (!region || selectedCats.length === 0) return;
     const cats = categories.map((category) => category.id).filter((id) => selectedCats.includes(id));
-    // '올 댓 플래너 추천 매장'은 선택한 카테고리마다 3곳씩 보여 줍니다.
-    const counts = basis === 'featured' ? cats.map(() => MAX_PER_CATEGORY) : allocationFor(cats.length);
+    // '올 댓 플래너 추천 매장'은 선택한 지역+카테고리의 전체 매장 수에 따라 3·5·10곳,
+    // 그 밖의 기준은 카테고리 수에 맞춰 2~3곳(총 최대 8곳)을 보여 줍니다.
+    const counts = basis === 'featured' ? null : allocationFor(cats.length);
     const nearAllEmpty = false;
 
     const nextSections: SectionResult[] = cats.map((categoryId, index) => {
       const allVendors = vendorsByCategory.get(categoryId) ?? [];
-      const needed = counts[index];
       // '쿠폰 있는 곳 우선'은 쿠폰 있는 매장만 후보로 씁니다.
       const catVendors = basis === 'coupon' ? allVendors.filter((vendor) => vendor.hasCoupon) : allVendors;
       if (catVendors.length === 0) {
         return { categoryId, list: [], candidates: [], cursor: 0, widened: null };
       }
+      // '올 댓 플래너 추천 매장' 노출 개수는 선택한 지역에 있는 이 카테고리 전체 매장 수(검증 여부 무관)로 정합니다.
+      const rawCount = basis === 'featured' ? buildPool(catVendors, region, userPos).strict.length : 0;
+      const needed = basis === 'featured' ? limitForCount(rawCount) : (counts as number[])[index];
 
       // 광고·제휴 슬롯(FEATURED_VENDOR_IDS)도 선택한 지역 안의 매장만 우선 노출합니다.
       const featuredInCat =
@@ -1206,7 +1222,7 @@ export default function RecommendWizard({ categories, vendors }: RecommendWizard
             어떤 매장이 보고 싶어요?
           </h1>
           <p className="mt-1.5 text-[13px] leading-relaxed text-ink/55">
-            여러 개 골라도 좋아요. 고른 카테고리마다 2~3곳씩 추천해 드려요.
+            여러 개 골라도 좋아요. 고른 카테고리마다 추천 매장을 보여 드려요. 매장이 많은 동네는 더 많이 골라 드려요.
           </p>
 
           <div className="mt-5 space-y-2">

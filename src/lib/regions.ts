@@ -135,6 +135,20 @@ export function regionTokenMatches(token: string, haystack: string, compactHayst
   return expandRegionToken(token).some((variant) => haystack.includes(variant) || compactHaystack.includes(variant.replace(/\s+/g, '')));
 }
 
+/**
+ * 검색 토큰 하나가 매장의 시·도 또는 시·군·구 이름에 '직접' 일치하는지 봅니다.
+ * 공식명·약칭('부산'↔'부산광역시')·접미사를 뗀 이름('강남'↔'강남구')까지 허용하되,
+ * 주소(도로명·동·면)는 보지 않습니다. (예: '이천' → 경기도 이천시만, '대구 남구 이천로'는 불일치)
+ */
+export function regionNameTokenMatches(token: string, sido: string, sigungu: string): boolean {
+  const fields = new Set(
+    [sido, canonicalSido(sido), shortSidoName(sido), sigungu, shortSigunguName(sigungu)]
+      .map((name) => name.trim().toLowerCase())
+      .filter(Boolean),
+  );
+  return expandRegionToken(token).some((variant) => fields.has(variant.replace(/\s+/g, '')));
+}
+
 export interface RegionTree {
   sidoList: string[];
   /** key: 시도 → 시·군·구 목록 (원본 순서 유지) */

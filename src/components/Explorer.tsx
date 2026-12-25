@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import {
   canonicalSido,
   normalizeRegionTokens,
+  regionNameTokenMatches,
   regionTokenMatches,
   shortSidoName,
   shortSigunguName,
@@ -347,6 +348,18 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
   // '부산 전체'처럼 뒤에 '전체'가 붙은 검색어도 '부산'으로 찾습니다.
   const queryTokens = useMemo(() => normalizeRegionTokens(normalizedQuery), [normalizedQuery]);
 
+  // 검색어가 시·도 또는 시·군·구 이름에 직접 맞는 매장이 1곳 이상 있으면,
+  // 그 지역 매장만 보여 주고 다른 지역의 도로명·동·면 주소에서만 우연히 걸린 매장은 뺍니다.
+  // (예: '이천' → 경기도 이천시만, 대구 남구 '이천로' 제외 / '강남' → 서울 강남구만, 진주 '강남로' 제외)
+  // 이런 지역 이름 매칭이 0곳이면('성수', '청담', '제이케이' 등) 기존처럼 상호명·전체 주소로 찾습니다.
+  const directRegionMatchIds = useMemo(() => {
+    if (queryTokens.length === 0) return null;
+    const matched = categoryVendors.filter((vendor) =>
+      queryTokens.every((token) => regionNameTokenMatches(token, vendor.sido, vendor.sigungu)),
+    );
+    return matched.length > 0 ? new Set(matched.map((vendor) => vendor.id)) : null;
+  }, [categoryVendors, queryTokens]);
+
   const filtered = useMemo(() => {
     let list = categoryVendors.filter((vendor) => {
       if (favOnly && (!user || !favorites.has(vendor.id))) return false;
@@ -361,7 +374,10 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
           return false;
         }
       }
-      if (queryTokens.length > 0) {
+      if (queryTokens.length > 0 && directRegionMatchIds) {
+        // 지역 이름에 직접 맞는 검색어면 그 지역 매장만 남깁니다.
+        if (!directRegionMatchIds.has(vendor.id)) return false;
+      } else if (queryTokens.length > 0) {
         // 매장명·시도(약칭 포함)·시군구(접미사 제외 포함)·업종·주소·전화번호를
         // ① 띄어쓴 그대로와 ② 공백을 모두 지운 문자열 두 가지로 비교합니다.
         // 예: "제이케이옴므" ↔ "제이케이 옴므", "리젠트 옴므" ↔ "리젠트옴므 은평점", "강남맞춤" ↔ "강남구 … 맞춤정장"
@@ -401,7 +417,7 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
       list = withDistance.map((entry) => entry.vendor);
     }
     return list;
-  }, [categoryVendors, favOnly, favorites, user, boundsFilter, queryTokens, nearby, userPos]);
+  }, [categoryVendors, favOnly, favorites, user, boundsFilter, queryTokens, directRegionMatchIds, nearby, userPos]);
 
   const selectedVendor = useMemo(
     () => (selectedId ? filtered.find((vendor) => vendor.id === selectedId) ?? null : null),
