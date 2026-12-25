@@ -14,7 +14,6 @@ import {
   IconHeart,
   IconHeartFilled,
   IconInfo,
-  IconInstagramCamera,
   IconLocate,
   IconMap,
   IconMapPin,
@@ -1094,16 +1093,6 @@ function ResultCard({
         <h3 className="min-w-0 flex-1 break-words text-[15.5px] font-semibold leading-snug text-ink">
           {vendor.name}
         </h3>
-        {vendor.hasInstagram && (
-          <span
-            aria-label="인스타그램 있음"
-            title="인스타그램 있음"
-            data-testid="result-instagram-icon"
-            className="-mt-[5px] inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(45deg,#F58529,#DD2A7B,#8134AF)] text-white shadow-sm"
-          >
-            <IconInstagramCamera className="h-4 w-4" />
-          </span>
-        )}
       </div>
       <p className="mt-1.5 flex items-start gap-1.5 pl-4 text-[12.5px] leading-relaxed text-ink/60">
         <IconMapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brass/80" />
