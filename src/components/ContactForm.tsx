@@ -431,7 +431,6 @@ export default function ContactForm({ contactEmail, web3formsKey = '' }: Contact
 
   const handlePhotoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const selected = Array.from(event.currentTarget.files ?? []);
-    event.currentTarget.value = '';
     if (selected.length === 0) return;
     const problems: string[] = [];
     const next = [...photos];
@@ -904,7 +903,9 @@ export default function ContactForm({ contactEmail, web3formsKey = '' }: Contact
                   </p>
                 )}
                 {photos.length > 0 && (
-                  <ul className="mt-3 grid grid-cols-3 gap-2" aria-label="첨부한 사진 미리보기" data-testid="photo-previews">
+                  <div data-testid="photo-previews">
+                    <p className="mt-3 text-[12px] font-medium text-ink/60">첨부한 사진 {photos.length}장</p>
+                    <ul className="mt-2 grid grid-cols-3 gap-2" aria-label="첨부한 사진 미리보기">
                     {photos.map((photo) => (
                       <li
                         key={photo.id}
@@ -923,7 +924,8 @@ export default function ContactForm({ contactEmail, web3formsKey = '' }: Contact
                         </button>
                       </li>
                     ))}
-                  </ul>
+                    </ul>
+                  </div>
                 )}
               </div>
             </div>
