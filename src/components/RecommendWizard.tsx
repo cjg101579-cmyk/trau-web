@@ -28,7 +28,6 @@ import {
   IconMap,
   IconMapPin,
   IconPhone,
-  IconRefresh,
   IconSparkle,
 } from './icons';
 
@@ -1442,23 +1441,13 @@ export default function RecommendWizard({ categories, vendors }: RecommendWizard
                 <IconMap className="h-4 w-4" />
                 추천 조건으로 지도에서 전체 보기
               </Link>
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={editConditions}
-                  className="inline-flex h-11 items-center justify-center rounded-full border border-line-strong bg-white px-3 text-[12.5px] font-semibold text-ink/80 transition hover:border-brass/50 hover:text-brass-ink"
-                >
-                  조건 바꾸기
-                </button>
-                <button
-                  type="button"
-                  onClick={generate}
-                  className="inline-flex h-11 items-center justify-center gap-1.5 rounded-full border border-line-strong bg-white px-3 text-[12.5px] font-semibold text-ink/80 transition hover:border-brass/50 hover:text-brass-ink"
-                >
-                  <IconRefresh className="h-3.5 w-3.5" />
-                  전체 다른 곳 보기
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={editConditions}
+                className="inline-flex h-11 w-full items-center justify-center rounded-full border border-line-strong bg-white px-3 text-[12.5px] font-semibold text-ink/80 transition hover:border-brass/50 hover:text-brass-ink"
+              >
+                조건 바꾸기
+              </button>
             </div>
           </div>
         </div>

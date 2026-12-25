@@ -657,7 +657,7 @@ export default function NaverMap({
   const showMapSkeleton = status === 'loading' || (status === 'ready' && !tilesReady);
 
   return (
-    <div className="relative h-full w-full overflow-hidden bg-sand">
+    <div className="relative h-full w-full overflow-hidden bg-[#F4F2EA]">
       <div ref={containerRef} className="h-full w-full" style={{ width: '100%', height: '100%' }} />
 
       {/* 지도 상단 가운데 '현 지도에서 검색' — 사용자가 지도를 직접 움직였을 때만 표시 */}
@@ -693,7 +693,7 @@ export default function NaverMap({
       )}
 
       {showMapSkeleton && (
-        <div className="absolute inset-0 z-30 overflow-hidden bg-sand">
+        <div className="absolute inset-0 z-30 overflow-hidden bg-[#F4F2EA]">
           {/* 은은한 크림·에스프레소 톤 지도 스켈레톤 (타일이 오기 전 빈 흰 박스 대신 표시) */}
           <div
             aria-hidden="true"

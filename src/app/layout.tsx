@@ -82,7 +82,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <head>
         <link rel="preconnect" href="https://cdn.jsdelivr.net" crossOrigin="anonymous" />
         {/* 네이버 지도 SDK·스타일·타일 호스트를 미리 연결해 첫 지도 표시를 빠르게 합니다 */}
-        <link rel="preconnect" href="https://oapi.map.naver.com" />
+        <link rel="preconnect" href="https://oapi.map.naver.com" crossOrigin="anonymous" />
         <link rel="preconnect" href="https://nrbe.pstatic.net" />
         <link rel="preconnect" href="https://ssl.pstatic.net" />
         <link rel="dns-prefetch" href="https://oapi.map.naver.com" />
