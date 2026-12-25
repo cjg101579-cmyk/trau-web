@@ -10,7 +10,7 @@
 --
 -- · 여러 번 실행해도 안전합니다 (if not exists / drop policy if exists).
 -- · 읽기: 누구나 (공개 매장·쿠폰 정보)
--- · 등록·수정·삭제: 관리자 이메일(cjg101579@gmail.com)로 카카오 로그인한 세션만 (RLS 정책)
+-- · 등록·수정·삭제: 관리자 이메일(cjg1015@nate.com)로 카카오 로그인한 세션만 (RLS 정책)
 -- · 기존 1,596곳 정적 JSON(src/data/*.json)은 건드리지 않습니다 — vendor_changes 는 그 위에 덮어쓰는 얇은 변경표입니다.
 -- ════════════════════════════════════════════════════════════════════════════
 
@@ -80,7 +80,7 @@ create policy "coupons_admin_read_all"
   on public.coupons
   for select
   to authenticated
-  using ((auth.jwt() ->> 'email') = 'cjg101579@gmail.com');
+  using ((auth.jwt() ->> 'email') = 'cjg1015@nate.com');
 
 -- 관리자: 등록
 drop policy if exists "coupons_admin_insert" on public.coupons;
@@ -88,7 +88,7 @@ create policy "coupons_admin_insert"
   on public.coupons
   for insert
   to authenticated
-  with check ((auth.jwt() ->> 'email') = 'cjg101579@gmail.com');
+  with check ((auth.jwt() ->> 'email') = 'cjg1015@nate.com');
 
 -- 관리자: 수정 (활성/중지 토글 포함)
 drop policy if exists "coupons_admin_update" on public.coupons;
@@ -96,8 +96,8 @@ create policy "coupons_admin_update"
   on public.coupons
   for update
   to authenticated
-  using ((auth.jwt() ->> 'email') = 'cjg101579@gmail.com')
-  with check ((auth.jwt() ->> 'email') = 'cjg101579@gmail.com');
+  using ((auth.jwt() ->> 'email') = 'cjg1015@nate.com')
+  with check ((auth.jwt() ->> 'email') = 'cjg1015@nate.com');
 
 -- 관리자: 삭제
 drop policy if exists "coupons_admin_delete" on public.coupons;
@@ -105,7 +105,7 @@ create policy "coupons_admin_delete"
   on public.coupons
   for delete
   to authenticated
-  using ((auth.jwt() ->> 'email') = 'cjg101579@gmail.com');
+  using ((auth.jwt() ->> 'email') = 'cjg1015@nate.com');
 
 grant select on public.coupons to anon;
 grant select, insert, update, delete on public.coupons to authenticated;
@@ -185,7 +185,7 @@ create policy "vendor_changes_admin_insert"
   on public.vendor_changes
   for insert
   to authenticated
-  with check ((auth.jwt() ->> 'email') = 'cjg101579@gmail.com');
+  with check ((auth.jwt() ->> 'email') = 'cjg1015@nate.com');
 
 -- 관리자(authenticated): 수정 (숨김 전환·숨김 해제 포함)
 drop policy if exists "vendor_changes_admin_update" on public.vendor_changes;
@@ -193,8 +193,8 @@ create policy "vendor_changes_admin_update"
   on public.vendor_changes
   for update
   to authenticated
-  using ((auth.jwt() ->> 'email') = 'cjg101579@gmail.com')
-  with check ((auth.jwt() ->> 'email') = 'cjg101579@gmail.com');
+  using ((auth.jwt() ->> 'email') = 'cjg1015@nate.com')
+  with check ((auth.jwt() ->> 'email') = 'cjg1015@nate.com');
 
 -- 관리자(authenticated): 삭제 (원래대로 되돌리기)
 drop policy if exists "vendor_changes_admin_delete" on public.vendor_changes;
@@ -202,7 +202,7 @@ create policy "vendor_changes_admin_delete"
   on public.vendor_changes
   for delete
   to authenticated
-  using ((auth.jwt() ->> 'email') = 'cjg101579@gmail.com');
+  using ((auth.jwt() ->> 'email') = 'cjg1015@nate.com');
 
 grant select on public.vendor_changes to anon;
 grant select, insert, update, delete on public.vendor_changes to authenticated;

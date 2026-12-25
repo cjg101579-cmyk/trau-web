@@ -7,7 +7,7 @@
 --   3) "Success. No rows returned" 가 나오면 끝. 이후 사이트의 /admin 에서 쿠폰을 등록합니다.
 --
 -- · 여러 번 실행해도 안전합니다 (if not exists / drop policy if exists).
--- · 쿠폰 등록·수정·중지·삭제는 관리자 이메일(cjg101579@gmail.com)로 카카오 로그인한
+-- · 쿠폰 등록·수정·중지·삭제는 관리자 이메일(cjg1015@nate.com)로 카카오 로그인한
 --   세션만 할 수 있습니다. (RLS 정책)
 -- ════════════════════════════════════════════════════════════════════════════
 
@@ -75,7 +75,7 @@ create policy "coupons_admin_read_all"
   on public.coupons
   for select
   to authenticated
-  using ((auth.jwt() ->> 'email') = 'cjg101579@gmail.com');
+  using ((auth.jwt() ->> 'email') = 'cjg1015@nate.com');
 
 -- 4-3) authenticated(관리자): 등록
 drop policy if exists "coupons_admin_insert" on public.coupons;
@@ -83,7 +83,7 @@ create policy "coupons_admin_insert"
   on public.coupons
   for insert
   to authenticated
-  with check ((auth.jwt() ->> 'email') = 'cjg101579@gmail.com');
+  with check ((auth.jwt() ->> 'email') = 'cjg1015@nate.com');
 
 -- 4-4) authenticated(관리자): 수정 (활성/중지 토글 포함)
 drop policy if exists "coupons_admin_update" on public.coupons;
@@ -91,8 +91,8 @@ create policy "coupons_admin_update"
   on public.coupons
   for update
   to authenticated
-  using ((auth.jwt() ->> 'email') = 'cjg101579@gmail.com')
-  with check ((auth.jwt() ->> 'email') = 'cjg101579@gmail.com');
+  using ((auth.jwt() ->> 'email') = 'cjg1015@nate.com')
+  with check ((auth.jwt() ->> 'email') = 'cjg1015@nate.com');
 
 -- 4-5) authenticated(관리자): 삭제
 drop policy if exists "coupons_admin_delete" on public.coupons;
@@ -100,7 +100,7 @@ create policy "coupons_admin_delete"
   on public.coupons
   for delete
   to authenticated
-  using ((auth.jwt() ->> 'email') = 'cjg101579@gmail.com');
+  using ((auth.jwt() ->> 'email') = 'cjg1015@nate.com');
 
 -- ── 5) 테이블 권한 ──────────────────────────────────────────────────────────
 -- (RLS 가 실제 접근을 제한하고, 아래 grant 는 역할별 SQL 권한만 맞춰 둡니다)

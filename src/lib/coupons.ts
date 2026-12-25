@@ -3,7 +3,7 @@
  *
  * 1) 제휴 쿠폰 정의 (Supabase `public.coupons`)
  *    - 활성 쿠폰: 누구나 읽기 (is_active = true)
- *    - 관리자(/admin): 로그인한 cjg101579@gmail.com 만 비활성 포함 전체 읽기·등록·수정·삭제
+ *    - 관리자(/admin): 로그인한 cjg1015@nate.com 만 비활성 포함 전체 읽기·등록·수정·삭제
  *      → 실제 쓰기 권한은 Supabase RLS 정책이 막습니다. (supabase/coupons.sql)
  *    - 테이블이 아직 없거나(relation "public.coupons" does not exist) 네트워크가 실패해도
  *      사이트가 절대 에러 없이 동작하도록 항상 안전한 빈 배열로 폴백합니다.
@@ -235,7 +235,7 @@ export async function fetchActiveCoupons(): Promise<CouponsFetchResult> {
   }
 }
 
-/* ───────────────────────── 관리자 전용 (RLS: cjg101579@gmail.com) ───────────────────────── */
+/* ───────────────────────── 관리자 전용 (RLS: cjg1015@nate.com) ───────────────────────── */
 
 /** 관리자: 비활성 포함 전체 쿠폰 (최근 등록 순) */
 export async function fetchAllCoupons(): Promise<CouponsFetchResult> {

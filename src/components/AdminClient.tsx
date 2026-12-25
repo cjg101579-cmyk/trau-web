@@ -28,7 +28,7 @@ const TABS: { id: AdminTab; label: string }[] = [
 /**
  * /admin 관리자 페이지 — 상단 `쿠폰 관리` | `업체 관리` 2탭.
  * - 비로그인: 카카오 로그인 안내 카드
- * - 관리자 이메일(cjg101579@gmail.com)이 아닌 계정: 접근 권한 없음 안내
+ * - 관리자 이메일(cjg1015@nate.com)이 아닌 계정: 접근 권한 없음 안내
  * - 관리자: 탭별 관리 화면 (실제 쓰기 권한은 Supabase RLS 가 같은 이메일로만 허용)
  */
 export default function AdminClient({ vendors }: AdminClientProps) {

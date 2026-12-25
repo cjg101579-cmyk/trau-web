@@ -7,7 +7,7 @@
  *  - action 'add'   : 새 매장 추가 (vendor_id = custom-xxxxxxxx)
  *
  * · 읽기: 누구나 (공개 매장 정보 오버레이)
- * · 쓰기: 관리자 이메일(cjg101579@gmail.com)로 로그인한 세션만 — Supabase RLS 가 막습니다. (supabase/admin.sql)
+ * · 쓰기: 관리자 이메일(cjg1015@nate.com)로 로그인한 세션만 — Supabase RLS 가 막습니다. (supabase/admin.sql)
  * · 테이블이 아직 없거나 실패해도 사이트는 빈 오버레이(원본 그대로)로 조용히 동작합니다.
  */
 import type { CategoryId, Vendor } from './types';
