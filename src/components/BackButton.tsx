@@ -11,7 +11,7 @@ interface BackButtonProps {
 }
 
 /**
- * 하위 페이지 상단 왼쪽의 공용 `← 뒤로가기` 버튼.
+ * 하위 페이지 상단 왼쪽의 공용 `← 이전` 버튼.
  *
  * - 같은 사이트에서 넘어왔거나(document.referrer 가 같은 origin) 방문 기록이 있으면 router.back()
  * - 그렇지 않으면(외부 링크·첫 진입·새 탭) fallbackHref(기본 '/')로 이동해 빈 화면을 막습니다.
@@ -54,7 +54,7 @@ export default function BackButton({ fallbackHref = '/', className = '' }: BackB
       className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-line-strong bg-white/80 px-4 text-[13px] font-semibold text-ink transition hover:border-brass/60 hover:bg-white hover:text-brass-ink active:scale-[0.98] ${className}`}
     >
       <IconArrowLeft className="h-4 w-4 shrink-0" />
-      뒤로가기
+      이전
     </button>
   );
 }

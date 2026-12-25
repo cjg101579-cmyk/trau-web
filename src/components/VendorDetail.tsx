@@ -4,6 +4,7 @@ import { formatDistance } from '@/lib/geo';
 import { telHref } from '@/lib/format';
 import type { Vendor } from '@/lib/types';
 import VendorActions from './VendorActions';
+import VendorSummaryBox from './VendorSummaryBox';
 import { IconClose, IconMapPin, IconNavigation, IconPhone } from './icons';
 
 interface VendorDetailProps {
@@ -55,6 +56,9 @@ export default function VendorDetail({ vendor, isFavorite, onToggleFavorite, onC
           </div>
         )}
       </div>
+
+      {/* 매장 상세 페이지(/vendor/[id])와 같은 'AI가 분석한 매장' 요약 박스 */}
+      <VendorSummaryBox vendor={vendor} className="mt-4" />
 
       <div className="mt-5">
         <VendorActions vendor={vendor} isFavorite={isFavorite} onToggleFavorite={onToggleFavorite} onNotify={onNotify} />

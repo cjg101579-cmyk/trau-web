@@ -1,7 +1,8 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { FAVORITES_CHANGED_EVENT, loadFavorites, writeFavorite } from '@/lib/favorites';
 import { formatDistance, haversineKm } from '@/lib/geo';
 import { shortSidoName } from '@/lib/regions';
@@ -314,6 +315,45 @@ interface SectionResult {
 type Step = 1 | 2 | 3 | 'result';
 type GeoStatus = 'idle' | 'locating' | 'ready' | 'error';
 
+/* ───────────────────────── 결과 상태 저장 (뒤로가기 복원용) ───────────────────────── */
+
+/** 추천 결과 화면 상태를 sessionStorage에 저장하는 키 */
+export const RECOMMEND_STATE_KEY = 'atp:recommend-state';
+const RECOMMEND_STATE_VERSION = 1;
+const VALID_BASIS: Basis[] = ['instagram', 'coupon', 'distance', 'balanced'];
+const VALID_REGION_KINDS: Region['kind'][] = ['all', 'sido', 'sigungu', 'keyword', 'near'];
+
+interface StoredSection {
+  categoryId: CategoryId;
+  /** 현재 화면에 보여 주는 추천 매장 ID (순서 유지) */
+  listIds: string[];
+  /** '다른 곳 보기'용 전체 후보 매장 ID (순서 유지) */
+  candidateIds: string[];
+  cursor: number;
+  widened: string | null;
+}
+
+interface StoredRecommendState {
+  v: number;
+  step: 'result';
+  region: Region;
+  selectedCats: CategoryId[];
+  basis: Basis;
+  nearEmpty: boolean;
+  userPos: UserPosition | null;
+  sections: StoredSection[];
+  scrollY: number;
+  savedAt: number;
+}
+
+function clearStoredRecommendState() {
+  try {
+    window.sessionStorage.removeItem(RECOMMEND_STATE_KEY);
+  } catch {
+    // 저장소를 쓸 수 없는 환경(시크릿 모드 등)에서는 조용히 건너뜁니다.
+  }
+}
+
 function geoErrorMessage(error: GeolocationPositionError): string {
   if (error.code === error.PERMISSION_DENIED) {
     return '위치 권한이 꺼져 있어요. 브라우저 주소창의 위치 권한을 허용한 뒤 다시 눌러 주세요.';
@@ -327,6 +367,7 @@ function geoErrorMessage(error: GeolocationPositionError): string {
 /* ───────────────────────── 컴포넌트 ───────────────────────── */
 
 export default function RecommendWizard({ categories, vendors }: RecommendWizardProps) {
+  const router = useRouter();
   const [step, setStep] = useState<Step>(1);
   const [region, setRegion] = useState<Region | null>(null);
   const [selectedCats, setSelectedCats] = useState<CategoryId[]>([]);
@@ -341,6 +382,14 @@ export default function RecommendWizard({ categories, vendors }: RecommendWizard
   const [toast, setToast] = useState<{ message: string; at: number } | null>(null);
   const { user, loading: authLoading, signInWithKakao } = useAuth();
   const [favorites, setFavorites] = useState<Set<string>>(new Set());
+  /** 최초 1회 복원(또는 ?fresh=1 초기화)을 마쳤는지 */
+  const hydratedRef = useRef(false);
+  /** 복원 직후 단계 변경으로 판단해 맨 위로 스크롤하는 것을 건너뛰기 위한 플래그 */
+  const restoringScrollRef = useRef(false);
+  /** 복원할 스크롤 위치 — 결과 화면이 그려진 뒤 적용하고 null로 비웁니다 */
+  const pendingScrollRef = useRef<number | null>(null);
+  const prevStepRef = useRef<Step | null>(null);
+  const scrollSaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   /* 찜 목록은 로그인한 사용자에게만 보여 줍니다(비로그인 상태에서는 노출·저장하지 않음) */
   useEffect(() => {
@@ -401,9 +450,213 @@ export default function RecommendWizard({ categories, vendors }: RecommendWizard
     return () => clearTimeout(timer);
   }, [toast]);
 
-  /* 단계가 바뀌면 맨 위로 */
+  /* 단계가 바뀌면 맨 위로 (처음 마운트·뒤로가기 복원 때는 건너뜁니다) */
   useEffect(() => {
-    if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'auto' });
+    const prev = prevStepRef.current;
+    prevStepRef.current = step;
+    if (prev === null || prev === step) return;
+    if (restoringScrollRef.current) {
+      restoringScrollRef.current = false;
+      return;
+    }
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [step]);
+
+  /** 결과 화면 상태(단계·조건·추천 매장 목록·스크롤 위치)를 sessionStorage에 저장합니다. */
+  const persistResult = useCallback(
+    (opts: {
+      region: Region | null;
+      cats: CategoryId[];
+      basis: Basis;
+      userPos: UserPosition | null;
+      nearEmpty: boolean;
+      sections: SectionResult[];
+      scrollY: number;
+    }) => {
+      if (!opts.region || opts.sections.length === 0) return;
+      const payload: StoredRecommendState = {
+        v: RECOMMEND_STATE_VERSION,
+        step: 'result',
+        region: opts.region,
+        selectedCats: opts.cats,
+        basis: opts.basis,
+        nearEmpty: opts.nearEmpty,
+        userPos: opts.userPos,
+        sections: opts.sections.map((section) => ({
+          categoryId: section.categoryId,
+          listIds: section.list.map((vendor) => vendor.id),
+          candidateIds: section.candidates.map((vendor) => vendor.id),
+          cursor: section.cursor,
+          widened: section.widened,
+        })),
+        scrollY: Math.max(0, Math.round(opts.scrollY)),
+        savedAt: Date.now(),
+      };
+      try {
+        window.sessionStorage.setItem(RECOMMEND_STATE_KEY, JSON.stringify(payload));
+      } catch {
+        // 저장 공간이 없거나 막혀 있으면 복원 없이 계속 동작합니다.
+      }
+    },
+    [],
+  );
+
+  /** 지금 보이는 결과 화면과 스크롤 위치를 그대로 저장합니다. (상세 보기 클릭·페이지 이탈 직전에 호출) */
+  const saveResultNow = useCallback(() => {
+    if (step !== 'result') return;
+    persistResult({
+      region,
+      cats: orderedCats,
+      basis,
+      userPos,
+      nearEmpty,
+      sections,
+      scrollY: typeof window !== 'undefined' ? window.scrollY : 0,
+    });
+  }, [basis, nearEmpty, orderedCats, persistResult, region, sections, step, userPos]);
+
+  /* 결과 화면에서 스크롤을 멈추면 잠시 뒤 스크롤 위치를 저장하고, 페이지를 떠날 때도 저장합니다. */
+  useEffect(() => {
+    if (step !== 'result') return;
+    const onScroll = () => {
+      if (scrollSaveTimerRef.current) clearTimeout(scrollSaveTimerRef.current);
+      scrollSaveTimerRef.current = setTimeout(() => {
+        scrollSaveTimerRef.current = null;
+        saveResultNow();
+      }, 180);
+    };
+    const onLeave = () => {
+      if (scrollSaveTimerRef.current) {
+        clearTimeout(scrollSaveTimerRef.current);
+        scrollSaveTimerRef.current = null;
+      }
+      saveResultNow();
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') onLeave();
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('pagehide', onLeave);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      if (scrollSaveTimerRef.current) {
+        clearTimeout(scrollSaveTimerRef.current);
+        scrollSaveTimerRef.current = null;
+      }
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('pagehide', onLeave);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [step, saveResultNow]);
+
+  /* 진입 시: ?fresh=1 이면 저장 상태를 비우고 1/3부터, 아니면 저장된 추천 결과 화면과 스크롤 위치를 복원합니다. */
+  useEffect(() => {
+    if (hydratedRef.current) return;
+    hydratedRef.current = true;
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('fresh') === '1') {
+        clearStoredRecommendState();
+        params.delete('fresh');
+        const rest = params.toString();
+        window.history.replaceState(null, '', `${window.location.pathname}${rest ? `?${rest}` : ''}${window.location.hash}`);
+        return;
+      }
+      const raw = window.sessionStorage.getItem(RECOMMEND_STATE_KEY);
+      if (!raw) return;
+      const stored = JSON.parse(raw) as Partial<StoredRecommendState> | null;
+      const storedRegion = stored?.region as Region | undefined;
+      if (
+        !stored ||
+        stored.v !== RECOMMEND_STATE_VERSION ||
+        stored.step !== 'result' ||
+        !storedRegion ||
+        !VALID_REGION_KINDS.includes(storedRegion.kind) ||
+        typeof storedRegion.label !== 'string'
+      ) {
+        clearStoredRecommendState();
+        return;
+      }
+
+      const validCategoryIds = new Set(categories.map((category) => category.id));
+      const cats = (Array.isArray(stored.selectedCats) ? stored.selectedCats : []).filter((id): id is CategoryId =>
+        validCategoryIds.has(id as CategoryId),
+      );
+      if (cats.length === 0) {
+        clearStoredRecommendState();
+        return;
+      }
+
+      const vendorById = new Map(vendors.map((vendor) => [vendor.id, vendor]));
+      const restoredSections: SectionResult[] = [];
+      for (const section of Array.isArray(stored.sections) ? stored.sections : []) {
+        if (!section || !validCategoryIds.has(section.categoryId)) continue;
+        const candidates = (Array.isArray(section.candidateIds) ? section.candidateIds : [])
+          .map((id) => vendorById.get(id))
+          .filter((vendor): vendor is RecVendor => !!vendor);
+        const list = (Array.isArray(section.listIds) ? section.listIds : [])
+          .map((id) => vendorById.get(id))
+          .filter((vendor): vendor is RecVendor => !!vendor);
+        if (candidates.length === 0 || list.length === 0) continue;
+        restoredSections.push({
+          categoryId: section.categoryId,
+          list,
+          candidates,
+          cursor: typeof section.cursor === 'number' && section.cursor >= 0 ? section.cursor : list.length,
+          widened: typeof section.widened === 'string' ? section.widened : null,
+        });
+      }
+      if (restoredSections.length === 0) {
+        clearStoredRecommendState();
+        return;
+      }
+
+      const savedBasis: Basis = VALID_BASIS.includes(stored.basis as Basis) ? (stored.basis as Basis) : 'balanced';
+      const savedPos =
+        stored.userPos && typeof stored.userPos.lat === 'number' && typeof stored.userPos.lng === 'number'
+          ? stored.userPos
+          : null;
+      const savedScroll = typeof stored.scrollY === 'number' && stored.scrollY > 0 ? stored.scrollY : 0;
+
+      restoringScrollRef.current = true;
+      pendingScrollRef.current = savedScroll;
+      setRegion(storedRegion);
+      setSelectedCats(cats);
+      setBasis(savedBasis);
+      setUserPos(savedPos);
+      setNearEmpty(!!stored.nearEmpty);
+      setSections(restoredSections);
+      setStep('result');
+    } catch {
+      clearStoredRecommendState();
+    }
+  }, [categories, vendors]);
+
+  /* 복원한 결과 화면이 그려진 뒤 저장해 둔 스크롤 위치로 되돌립니다. (레이아웃이 잡힐 때까지 몇 번 재시도) */
+  useEffect(() => {
+    if (step !== 'result') return;
+    const target = pendingScrollRef.current;
+    if (target === null) return;
+    pendingScrollRef.current = null;
+    if (target <= 0) return;
+    let cancelled = false;
+    let raf1 = requestAnimationFrame(() => {
+      raf1 = requestAnimationFrame(() => {
+        if (!cancelled) window.scrollTo({ top: target, left: 0, behavior: 'auto' });
+      });
+    });
+    const timers = [120, 320, 600].map((delay) =>
+      window.setTimeout(() => {
+        if (!cancelled && Math.abs(window.scrollY - target) > 2) {
+          window.scrollTo({ top: target, left: 0, behavior: 'auto' });
+        }
+      }, delay),
+    );
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(raf1);
+      timers.forEach((timer) => clearTimeout(timer));
+    };
   }, [step]);
 
   const showToast = useCallback((message: string) => {
@@ -532,7 +785,17 @@ export default function RecommendWizard({ categories, vendors }: RecommendWizard
     setNearEmpty(nearAllEmpty);
     setSections(nextSections);
     setStep('result');
-  }, [basis, categories, region, selectedCats, userPos, vendorsByCategory]);
+    // 결과 화면으로 들어가면 조건·추천 목록을 sessionStorage에 저장해 뒤로가기 때 그대로 복원합니다.
+    persistResult({
+      region,
+      cats,
+      basis,
+      userPos,
+      nearEmpty: nearAllEmpty,
+      sections: nextSections,
+      scrollY: 0,
+    });
+  }, [basis, categories, persistResult, region, selectedCats, userPos, vendorsByCategory]);
 
   /** 카드 한 칸만 같은 조건의 다음 후보로 바꿔 끼웁니다. */
   const replaceCard = useCallback(
@@ -556,19 +819,30 @@ export default function RecommendWizard({ categories, vendors }: RecommendWizard
         return;
       }
       const chosen = next;
-      setSections((prev) =>
-        prev.map((item) => {
-          if (item.categoryId !== categoryId) return item;
-          const list = [...item.list];
-          list[index] = chosen;
-          return { ...item, list, cursor };
-        }),
-      );
+      const updatedSections = sections.map((item) => {
+        if (item.categoryId !== categoryId) return item;
+        const list = [...item.list];
+        list[index] = chosen;
+        return { ...item, list, cursor };
+      });
+      setSections(updatedSections);
+      // 바꿔 끼운 결과도 저장해 두어 뒤로가기 때 같은 카드가 보이게 합니다.
+      persistResult({
+        region,
+        cats: orderedCats,
+        basis,
+        userPos,
+        nearEmpty,
+        sections: updatedSections,
+        scrollY: typeof window !== 'undefined' ? window.scrollY : 0,
+      });
     },
-    [sections, showToast],
+    [basis, nearEmpty, orderedCats, persistResult, region, sections, showToast, userPos],
   );
 
   const resetAll = useCallback(() => {
+    clearStoredRecommendState();
+    pendingScrollRef.current = null;
     setStep(1);
     setRegion(null);
     setSelectedCats([]);
@@ -579,11 +853,27 @@ export default function RecommendWizard({ categories, vendors }: RecommendWizard
     setGeoMessage('');
   }, []);
 
+  /** 결과 화면을 떠나 조건을 다시 고르는 경우 저장해 둔 결과 상태를 비웁니다. */
+  const editConditions = useCallback(() => {
+    clearStoredRecommendState();
+    pendingScrollRef.current = null;
+    setStep(1);
+  }, []);
+
+  /** 마법사 안의 `← 이전` — 1단계에서는 홈으로, 2·3·결과 단계에서는 직전 단계로 돌아갑니다. */
   const goBack = useCallback(() => {
+    if (step === 1) {
+      router.push('/');
+      return;
+    }
     if (step === 2) setStep(1);
     else if (step === 3) setStep(2);
-    else if (step === 'result') setStep(3);
-  }, [step]);
+    else if (step === 'result') {
+      clearStoredRecommendState();
+      pendingScrollRef.current = null;
+      setStep(3);
+    }
+  }, [step, router]);
 
   /* 지도에서 전체 보기 링크 */
   const mapHref = useMemo(() => {
@@ -622,12 +912,8 @@ export default function RecommendWizard({ categories, vendors }: RecommendWizard
         <button
           type="button"
           onClick={goBack}
-          disabled={step === 1}
-          className={`inline-flex h-9 items-center gap-1 rounded-full border px-3 text-[12.5px] font-medium transition ${
-            step === 1
-              ? 'invisible border-transparent'
-              : 'border-line bg-white/80 text-ink/75 hover:border-brass/50 hover:text-brass-ink'
-          }`}
+          data-testid="recommend-prev-button"
+          className="inline-flex h-9 items-center gap-1 rounded-full border border-line bg-white/80 px-3 text-[12.5px] font-medium text-ink/75 transition hover:border-brass/50 hover:text-brass-ink"
         >
           <IconArrowLeft className="h-4 w-4" />
           이전
@@ -1011,6 +1297,7 @@ export default function RecommendWizard({ categories, vendors }: RecommendWizard
                           distanceKm={distanceToUser(userPos, vendor)}
                           isFavorite={favorites.has(vendor.id)}
                           onToggleFavorite={() => toggleFavorite(vendor.id)}
+                          onOpenDetail={saveResultNow}
                         />
                       </li>
                     ))}
@@ -1035,7 +1322,7 @@ export default function RecommendWizard({ categories, vendors }: RecommendWizard
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
-                  onClick={() => setStep(1)}
+                  onClick={editConditions}
                   className="inline-flex h-11 items-center justify-center rounded-full border border-line-strong bg-white px-3 text-[12.5px] font-semibold text-ink/80 transition hover:border-brass/50 hover:text-brass-ink"
                 >
                   조건 바꾸기
@@ -1074,12 +1361,15 @@ function ResultCard({
   distanceKm,
   isFavorite,
   onToggleFavorite,
+  onOpenDetail,
 }: {
   vendor: RecVendor;
   dot: string;
   distanceKm: number | null;
   isFavorite: boolean;
   onToggleFavorite: () => void;
+  /** '상세 보기' 클릭 직전에 스크롤 위치까지 저장 */
+  onOpenDetail?: () => void;
 }) {
   const hasBadges = vendor.hasCoupon || distanceKm !== null;
   return (
@@ -1121,6 +1411,7 @@ function ResultCard({
       <div className="mt-3 grid grid-cols-2 gap-2 pl-4">
         <Link
           href={`/vendor/${encodeURIComponent(vendor.id)}`}
+          onClick={onOpenDetail}
           className="inline-flex h-9 w-full items-center justify-center rounded-full bg-ink px-3 text-[12.5px] font-semibold text-ivory transition hover:bg-ink-soft"
         >
           상세 보기

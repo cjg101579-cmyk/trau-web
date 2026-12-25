@@ -38,6 +38,9 @@ interface ExplorerProps {
 
 const EMPTY_VENDORS: Vendor[] = [];
 
+/** 홈 검색 목록의 스크롤 위치를 기억하는 sessionStorage 키 (매장 상세 → 이전 복원용) */
+const EXPLORER_SCROLL_KEY = 'atp:explorer-scroll';
+
 /** 검색 비교용: 소문자로 바꾸고 모든 공백을 제거합니다. ("제이케이 옴므" ↔ "제이케이옴므") */
 function compactText(value: string): string {
   return value.toLowerCase().replace(/\s+/g, '');
@@ -82,10 +85,25 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
   const [toast, setToast] = useState<{ message: string; at: number } | null>(null);
   /** 공유 링크(?v=)로 진입한 첫 선택 — 상세 카드 대신 지도가 첫 화면에 보이도록 스크롤을 한 번 건너뜁니다 */
   const deepLinkFocusRef = useRef(false);
+  /** 뒤로가기로 돌아왔을 때 복원할 목록 스크롤 위치 */
+  const pendingScrollRef = useRef<number | null>(null);
 
   /* 브라우저 저장소의 찜 목록 불러오기 + 공유 링크(?v=) 초기 선택 + 지도 보기(?view=map) 진입 */
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
+    /* 매장 상세로 떠나기 전 목록 스크롤 위치가 남아 있으면 같은 주소(검색·보기 상태)일 때만 복원합니다. */
+    try {
+      const savedRaw = window.sessionStorage.getItem(EXPLORER_SCROLL_KEY);
+      if (savedRaw) {
+        const saved = JSON.parse(savedRaw) as { search?: string; scrollY?: number } | null;
+        if (saved && saved.search === window.location.search && typeof saved.scrollY === 'number' && saved.scrollY > 0) {
+          pendingScrollRef.current = saved.scrollY;
+        }
+        window.sessionStorage.removeItem(EXPLORER_SCROLL_KEY);
+      }
+    } catch {
+      // 저장소를 쓸 수 없는 환경에서는 스크롤 복원 없이 계속 동작합니다.
+    }
     const sharedId = params.get('v');
     const wantMap = params.get('view') === 'map';
     const wantFav = params.get('saved') === '1' || params.get('fav') === '1';
@@ -131,11 +149,10 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
     }
 
     if (wantMap) {
-      // 헤더 '지도 보기' 같은 진입: 결과 화면의 지도 탭을 바로 엽니다.
+      // 헤더 '지도 보기'·추천 CTA 같은 진입: 결과 화면의 지도 탭을 바로 엽니다.
+      // view=map 은 주소창에 남겨 두어 뒤로가기로 돌아와도 지도 탭이 그대로 유지되게 합니다.
       setMapBrowse(true);
       setMobileView('map');
-      params.delete('view');
-      dirty = true;
     }
 
     if (wantFav) {
@@ -231,6 +248,15 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
 
   const notify = useCallback((message: string) => {
     setToast({ message, at: Date.now() });
+  }, []);
+
+  /** 주소창의 검색·보기 상태(q·cat·view)를 히스토리 추가 없이 조용히 갱신합니다. 뒤로가기로 돌아와도 같은 화면이 복원되게 합니다. */
+  const syncUrlParams = useCallback((mutate: (params: URLSearchParams) => void) => {
+    if (typeof window === 'undefined') return;
+    const url = new URL(window.location.href);
+    mutate(url.searchParams);
+    const search = url.searchParams.toString();
+    window.history.replaceState(null, '', `${url.pathname}${search ? `?${search}` : ''}${url.hash}`);
   }, []);
 
   const categoryVendors = useMemo(() => {
@@ -340,6 +366,60 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
     if (!isLanding) setResultsShownOnce(true);
   }, [isLanding]);
 
+  /** 현재 검색 목록의 스크롤 위치를 저장합니다. (매장 상세 이동·페이지 이탈 직전에 호출) */
+  const saveExplorerScroll = useCallback(() => {
+    if (typeof window === 'undefined' || window.location.search === '') return;
+    try {
+      window.sessionStorage.setItem(
+        EXPLORER_SCROLL_KEY,
+        JSON.stringify({ search: window.location.search, scrollY: Math.round(window.scrollY), at: Date.now() }),
+      );
+    } catch {
+      // 저장소를 쓸 수 없으면 복원 없이 계속 동작합니다.
+    }
+  }, []);
+
+  /* 검색 결과 화면에서 페이지를 떠날 때(다른 페이지 이동·새로고침 등) 스크롤 위치를 기억합니다. */
+  useEffect(() => {
+    if (isLanding) return;
+    const onLeave = () => saveExplorerScroll();
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') onLeave();
+    };
+    window.addEventListener('pagehide', onLeave);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.removeEventListener('pagehide', onLeave);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [isLanding, saveExplorerScroll]);
+
+  /* 뒤로가기로 돌아왔을 때 저장해 둔 목록 스크롤 위치로 되돌립니다. (목록이 그려질 때까지 몇 번 재시도) */
+  useEffect(() => {
+    if (isLanding || !resultsShownOnce || filtered.length === 0) return;
+    const target = pendingScrollRef.current;
+    if (target === null) return;
+    pendingScrollRef.current = null;
+    let cancelled = false;
+    let raf1 = requestAnimationFrame(() => {
+      raf1 = requestAnimationFrame(() => {
+        if (!cancelled) window.scrollTo({ top: target, left: 0, behavior: 'auto' });
+      });
+    });
+    const timers = [120, 320, 600].map((delay) =>
+      window.setTimeout(() => {
+        if (!cancelled && Math.abs(window.scrollY - target) > 2) {
+          window.scrollTo({ top: target, left: 0, behavior: 'auto' });
+        }
+      }, delay),
+    );
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(raf1);
+      timers.forEach((timer) => clearTimeout(timer));
+    };
+  }, [isLanding, resultsShownOnce, filtered.length]);
+
   const resetFilters = useCallback(() => {
     setQuery('');
     setMultiCats(null);
@@ -349,6 +429,7 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
     setBoundsFilter(null);
     if (typeof window !== 'undefined') {
       const url = new URL(window.location.href);
+      url.searchParams.delete('q');
       if (url.searchParams.has('cats')) url.searchParams.delete('cats');
       url.searchParams.delete('saved');
       url.searchParams.delete('fav');
@@ -371,6 +452,8 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
     setCategory('all');
     if (typeof window !== 'undefined') {
       const url = new URL(window.location.href);
+      url.searchParams.delete('q');
+      url.searchParams.delete('view');
       url.searchParams.delete('cat');
       url.searchParams.delete('cats');
       url.searchParams.delete('saved');
@@ -387,8 +470,32 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
       // 새 검색어를 입력하면 이전 지도 영역 필터는 해제하고 글자 검색으로 전환합니다.
       if (value.trim() !== '') setBoundsFilter(null);
       if (value.trim() === '' && !favOnly && !nearby) setSelectedId(null);
+      pendingScrollRef.current = null;
+      // 검색어를 주소창(?q=)에 바로 반영해 매장 상세 → 이전 시 검색 목록이 그대로 복원되게 합니다.
+      const trimmed = value.trim();
+      syncUrlParams((params) => {
+        if (trimmed) params.set('q', trimmed);
+        else params.delete('q');
+      });
+      try {
+        window.sessionStorage.removeItem(EXPLORER_SCROLL_KEY);
+      } catch {
+        // ignore
+      }
     },
-    [favOnly, nearby],
+    [favOnly, nearby, syncUrlParams],
+  );
+
+  /** 모바일 목록/지도 탭 전환 — 주소창(?view=map)에도 반영해 뒤로가기 때 같은 탭을 보여 줍니다. */
+  const changeMobileView = useCallback(
+    (next: 'list' | 'map') => {
+      setMobileView(next);
+      syncUrlParams((params) => {
+        if (next === 'map') params.set('view', 'map');
+        else params.delete('view');
+      });
+    },
+    [syncUrlParams],
   );
 
   const toggleFav = useCallback(
@@ -514,12 +621,13 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
     (vendorId: string) => {
       const isDesktop = typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches;
       if (!isDesktop && mobileView === 'list') {
+        saveExplorerScroll();
         router.push(vendorPath(vendorId));
         return;
       }
       setSelectedId(vendorId);
     },
-    [mobileView, router],
+    [mobileView, router, saveExplorerScroll],
   );
 
   /** '현 지도에서 검색' — 텍스트 검색어를 비우고, 지금 지도 영역 안의 매장을 카테고리 필터와 함께 표시합니다. */
@@ -529,7 +637,8 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
     setNearby(false);
     setSelectedId(null);
     setBoundsFilter(bounds);
-  }, []);
+    syncUrlParams((params) => params.delete('q'));
+  }, [syncUrlParams]);
 
   const closeDetail = useCallback(() => setSelectedId(null), []);
 
@@ -611,7 +720,7 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
           {isLanding && (
             <div className="mt-4 flex justify-center sm:mt-5">
               <Link
-                href="/recommend"
+                href="/recommend?fresh=1"
                 className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-ink/70 bg-white/85 px-5 text-[13px] font-semibold text-ink shadow-card transition hover:border-ink hover:bg-white active:scale-[0.98] sm:text-[13.5px]"
               >
                 <IconSparkle className="h-4 w-4 shrink-0 text-brass" />
@@ -633,7 +742,7 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
               type="button"
               role="tab"
               aria-selected={mobileView === 'list'}
-              onClick={() => setMobileView('list')}
+              onClick={() => changeMobileView('list')}
               className={`inline-flex h-10 items-center justify-center gap-1.5 rounded-full text-[13.5px] font-medium transition ${
                 mobileView === 'list' ? 'bg-ink text-ivory' : 'text-ink/60'
               }`}
@@ -645,7 +754,7 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
               type="button"
               role="tab"
               aria-selected={mobileView === 'map'}
-              onClick={() => setMobileView('map')}
+              onClick={() => changeMobileView('map')}
               className={`inline-flex h-10 items-center justify-center gap-1.5 rounded-full text-[13.5px] font-medium transition ${
                 mobileView === 'map' ? 'bg-ink text-ivory' : 'text-ink/60'
               }`}
