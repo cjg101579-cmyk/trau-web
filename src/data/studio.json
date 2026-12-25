@@ -6242,22 +6242,6 @@
     "instagramUrl": "https://www.instagram.com/studio.toee/"
   },
   {
-    "id": "13352217",
-    "category": "studio",
-    "sido": "경기도",
-    "sigungu": "고양시",
-    "name": "스튜디오라자",
-    "address": "경기도 고양시 덕양구 봉산로 242-14",
-    "phone": "02-383-6651",
-    "naver_map_url": "https://map.naver.com/p/entry/place/13352217",
-    "naver_place_id": "13352217",
-    "lat": 37.613081,
-    "lng": 126.8940252,
-    "sub_category": "사진,스튜디오",
-    "group": "중소도시",
-    "order": 386
-  },
-  {
     "id": "2033452124",
     "category": "studio",
     "sido": "경기도",
@@ -6527,22 +6511,6 @@
     "group": "중소도시",
     "order": 402,
     "instagramUrl": "https://www.instagram.com/hora_wedding/"
-  },
-  {
-    "id": "1603821840",
-    "category": "studio",
-    "sido": "경기도",
-    "sigungu": "남양주시",
-    "name": "진접사진관 밀도 스튜디오",
-    "address": "경기도 남양주시 진접읍 해밀예당1로189번길 26 1층",
-    "phone": "0507-1490-2134",
-    "naver_map_url": "https://map.naver.com/p/entry/place/1603821840",
-    "naver_place_id": "1603821840",
-    "lat": 37.7205089,
-    "lng": 127.2015879,
-    "sub_category": "사진,스튜디오",
-    "group": "중소도시",
-    "order": 403
   },
   {
     "id": "1697415552",
@@ -7168,22 +7136,6 @@
     "instagramUrl": "https://www.instagram.com/evans_graphy/"
   },
   {
-    "id": "1084156481",
-    "category": "studio",
-    "sido": "경기도",
-    "sigungu": "안산시",
-    "name": "안 산리마인드웨딩스튜디오",
-    "address": "경기도 안산시 단원구 이삭2길 63",
-    "phone": "0507-1306-9958",
-    "naver_map_url": "https://map.naver.com/p/entry/place/1084156481",
-    "naver_place_id": "1084156481",
-    "lat": 37.3124712,
-    "lng": 126.838135,
-    "sub_category": "사진,스튜디오",
-    "group": "중소도시",
-    "order": 441
-  },
-  {
     "id": "12027562",
     "category": "studio",
     "sido": "경기도",
@@ -7265,22 +7217,6 @@
     "group": "중소도시",
     "order": 446,
     "instagramUrl": "https://www.instagram.com/lucid_graphy/"
-  },
-  {
-    "id": "35044970",
-    "category": "studio",
-    "sido": "경기도",
-    "sigungu": "양주시",
-    "name": "양주초록사진관",
-    "address": "경기도 양주시 고읍남로 5-10",
-    "phone": "031-867-6610",
-    "naver_map_url": "https://map.naver.com/p/entry/place/35044970",
-    "naver_place_id": "35044970",
-    "lat": 37.7949877,
-    "lng": 127.0809157,
-    "sub_category": "사진,스튜디오",
-    "group": "중소도시",
-    "order": 447
   },
   {
     "id": "1811338563",
@@ -7800,22 +7736,6 @@
     "order": 478
   },
   {
-    "id": "500259209",
-    "category": "studio",
-    "sido": "경기도",
-    "sigungu": "화성시",
-    "name": "동탄가족사진 DU웨딩스튜디오",
-    "address": "경기도 화성시 동탄구 여울로3길 22 3층 DU웨딩스튜디오",
-    "phone": "031-8003-2860",
-    "naver_map_url": "https://map.naver.com/p/entry/place/500259209",
-    "naver_place_id": "500259209",
-    "lat": 37.2149178,
-    "lng": 127.0537558,
-    "sub_category": "사진,스튜디오",
-    "group": "중소도시",
-    "order": 479
-  },
-  {
     "id": "1171923288",
     "category": "studio",
     "sido": "강원특별자치도",
@@ -8102,22 +8022,6 @@
     "instagramUrl": "https://www.instagram.com/haru_officel/"
   },
   {
-    "id": "21672689",
-    "category": "studio",
-    "sido": "강원특별자치도",
-    "sigungu": "춘천시",
-    "name": "달콤한스튜디오",
-    "address": "강원특별자치도 춘천시 신동면 김유정로 1393 2층 201호",
-    "phone": "033-252-3115",
-    "naver_map_url": "https://map.naver.com/p/entry/place/21672689",
-    "naver_place_id": "21672689",
-    "lat": 37.8165401,
-    "lng": 127.7138295,
-    "sub_category": "사진,스튜디오",
-    "group": "중소도시",
-    "order": 497
-  },
-  {
     "id": "11888631",
     "category": "studio",
     "sido": "강원특별자치도",
@@ -8149,22 +8053,6 @@
     "group": "중소도시",
     "order": 499,
     "instagramUrl": "https://www.instagram.com/yoojifilm_studio/"
-  },
-  {
-    "id": "32205333",
-    "category": "studio",
-    "sido": "충청북도",
-    "sigungu": "제천시",
-    "name": "라루체웨딩스튜디오",
-    "address": "충청북도 제천시 의림대로 191",
-    "phone": "043-643-2646",
-    "naver_map_url": "https://map.naver.com/p/entry/place/32205333",
-    "naver_place_id": "32205333",
-    "lat": 37.144423,
-    "lng": 128.2133581,
-    "sub_category": "사진,스튜디오",
-    "group": "중소도시",
-    "order": 500
   },
   {
     "id": "19703616",
@@ -8367,22 +8255,6 @@
     "group": "중소도시",
     "order": 512,
     "instagramUrl": "https://www.instagram.com/cherryb.snap/"
-  },
-  {
-    "id": "2041089211",
-    "category": "studio",
-    "sido": "충청북도",
-    "sigungu": "청주시",
-    "name": "제이캐디",
-    "address": "충청북도 청주시 서원구 무심서로 379-1",
-    "phone": "0507-1380-1380",
-    "naver_map_url": "https://map.naver.com/p/entry/place/2041089211",
-    "naver_place_id": "2041089211",
-    "lat": 36.6266746,
-    "lng": 127.4846015,
-    "sub_category": "사진,스튜디오",
-    "group": "중소도시",
-    "order": 513
   },
   {
     "id": "3815604524",
@@ -10266,22 +10138,6 @@
     "order": 626
   },
   {
-    "id": "2061372684",
-    "category": "studio",
-    "sido": "제주특별자치도",
-    "sigungu": "서귀포시",
-    "name": "라니버스",
-    "address": "제주특별자치도 서귀포시 중정로 86 3층",
-    "phone": "0507-1320-8458",
-    "naver_map_url": "https://map.naver.com/p/entry/place/2061372684",
-    "naver_place_id": "2061372684",
-    "lat": 33.248162,
-    "lng": 126.5654562,
-    "sub_category": "사진,스튜디오",
-    "group": "중소도시",
-    "order": 627
-  },
-  {
     "id": "1523898639",
     "category": "studio",
     "sido": "제주특별자치도",
@@ -10415,23 +10271,6 @@
     "group": "중소도시",
     "order": 635,
     "instagramUrl": "https://www.instagram.com/lovestory_jeju/"
-  },
-  {
-    "id": "1308490953",
-    "category": "studio",
-    "sido": "제주특별자치도",
-    "sigungu": "제주시",
-    "name": "탐미그라피",
-    "address": "제주특별자치도 제주시 아봉로 98-32",
-    "phone": "0507-1366-7768",
-    "naver_map_url": "https://map.naver.com/p/entry/place/1308490953",
-    "naver_place_id": "1308490953",
-    "lat": 33.4766809,
-    "lng": 126.5529804,
-    "sub_category": "사진,스튜디오",
-    "group": "중소도시",
-    "order": 636,
-    "instagramUrl": "https://www.instagram.com/tammi_insta/"
   },
   {
     "id": "1444728723",

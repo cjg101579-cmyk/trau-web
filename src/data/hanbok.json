@@ -1373,38 +1373,6 @@
   "instagramUrl": "https://www.instagram.com/yeonwoo1711/"
  },
  {
-  "id": "1132956098",
-  "category": "hanbok",
-  "sido": "경기도",
-  "sigungu": "화성시",
-  "name": "백금순우리옷 화성점",
-  "address": "경기도 화성시 만세구 향남읍 행정중앙2로 67 향남프라자 2층 202호",
-  "phone": "0507-1305-1773",
-  "naver_map_url": "https://map.naver.com/p/entry/place/1132956098",
-  "naver_place_id": "1132956098",
-  "lat": 37.1299052,
-  "lng": 126.9225341,
-  "sub_category": "한복제작",
-  "group": "중소도시",
-  "order": 94
- },
- {
-  "id": "1736765209",
-  "category": "hanbok",
-  "sido": "강원특별자치도",
-  "sigungu": "강릉시",
-  "name": "황금바느질",
-  "address": "강원특별자치도 강릉시 범일로 692 102호 황금바느질",
-  "phone": "0507-1409-7353",
-  "naver_map_url": "https://map.naver.com/p/entry/place/1736765209",
-  "naver_place_id": "1736765209",
-  "lat": 37.7463183,
-  "lng": 128.8875057,
-  "sub_category": "한복제작",
-  "group": "중소도시",
-  "order": 95
- },
- {
   "id": "1597800981",
   "category": "hanbok",
   "sido": "강원특별자치도",
@@ -1419,38 +1387,6 @@
   "sub_category": "한복",
   "group": "중소도시",
   "order": 96
- },
- {
-  "id": "531406545",
-  "category": "hanbok",
-  "sido": "강원특별자치도",
-  "sigungu": "원주시",
-  "name": "자임한복",
-  "address": "강원특별자치도 원주시 중평길 26 원주예단가 2층",
-  "phone": "0507-1411-1671",
-  "naver_map_url": "https://map.naver.com/p/entry/place/531406545",
-  "naver_place_id": "531406545",
-  "lat": 37.34976,
-  "lng": 127.9509413,
-  "sub_category": "한복",
-  "group": "중소도시",
-  "order": 97
- },
- {
-  "id": "1805916190",
-  "category": "hanbok",
-  "sido": "강원특별자치도",
-  "sigungu": "원주시",
-  "name": "다운한복",
-  "address": "강원특별자치도 원주시 천사로 231 1층",
-  "phone": "033-746-4629",
-  "naver_map_url": "https://map.naver.com/p/entry/place/1805916190",
-  "naver_place_id": "1805916190",
-  "lat": 37.3523367,
-  "lng": 127.9491816,
-  "sub_category": "한복제작",
-  "group": "중소도시",
-  "order": 98
  },
  {
   "id": "1542083911",
@@ -1484,22 +1420,6 @@
   "group": "중소도시",
   "order": 100,
   "instagramUrl": "https://www.instagram.com/seonsuk_kim/"
- },
- {
-  "id": "1126604004",
-  "category": "hanbok",
-  "sido": "충청북도",
-  "sigungu": "청주시",
-  "name": "청주생활한복",
-  "address": "충청북도 청주시 상당구 무심동로336번길 87-1",
-  "phone": "0507-1322-4066",
-  "naver_map_url": "https://map.naver.com/p/entry/place/1126604004",
-  "naver_place_id": "1126604004",
-  "lat": 36.6314584,
-  "lng": 127.487926,
-  "sub_category": "한복",
-  "group": "중소도시",
-  "order": 101
  },
  {
   "id": "1290323023",
@@ -1565,22 +1485,6 @@
   "sub_category": "한복",
   "group": "중소도시",
   "order": 105
- },
- {
-  "id": "1120416084",
-  "category": "hanbok",
-  "sido": "충청남도",
-  "sigungu": "홍성군",
-  "name": "예랑미한복",
-  "address": "충청남도 홍성군 홍성읍 조양로 102",
-  "phone": "0507-1468-7827",
-  "naver_map_url": "https://map.naver.com/p/entry/place/1120416084",
-  "naver_place_id": "1120416084",
-  "lat": 36.6025824,
-  "lng": 126.6612112,
-  "sub_category": "한복제작",
-  "group": "중소도시",
-  "order": 106
  },
  {
   "id": "943048760",

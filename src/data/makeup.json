@@ -3699,22 +3699,6 @@
   "instagramUrl": "https://www.instagram.com/kanghanna_beauty/"
  },
  {
-  "id": "33919863",
-  "category": "makeup",
-  "sido": "경기도",
-  "sigungu": "고양시",
-  "name": "달콤상상 메이크업",
-  "address": "경기도 고양시 덕양구 성신로 77",
-  "phone": "0507-1401-7626",
-  "naver_map_url": "https://map.naver.com/p/entry/place/33919863",
-  "naver_place_id": "33919863",
-  "lat": 37.6273674,
-  "lng": 126.8371922,
-  "sub_category": "웨딩메이크업",
-  "group": "중소도시",
-  "order": 240
- },
- {
   "id": "1981081186",
   "category": "makeup",
   "sido": "경기도",
@@ -3948,22 +3932,6 @@
   "group": "중소도시",
   "order": 254,
   "instagramUrl": "https://www.instagram.com/bao_makeup/"
- },
- {
-  "id": "3023402284",
-  "category": "makeup",
-  "sido": "경기도",
-  "sigungu": "부천시",
-  "name": "고유메이크업",
-  "address": "경기도 부천시 원미구 석천로 176 7층 고유메이크업",
-  "phone": "0507-1453-0898",
-  "naver_map_url": "https://map.naver.com/p/entry/place/3023402284",
-  "naver_place_id": "3023402284",
-  "lat": 37.5030422,
-  "lng": 126.7631249,
-  "sub_category": "메이크업",
-  "group": "중소도시",
-  "order": 255
  },
  {
   "id": "1488151807",
@@ -4455,22 +4423,6 @@
   "instagramUrl": "https://www.instagram.com/thesoul_the.soul/"
  },
  {
-  "id": "1090652694",
-  "category": "makeup",
-  "sido": "경기도",
-  "sigungu": "오산시",
-  "name": "분바르기 메이크업 드레스",
-  "address": "경기도 오산시 가수안길 20 401호",
-  "phone": "0507-1373-7881",
-  "naver_map_url": "https://map.naver.com/p/entry/place/1090652694",
-  "naver_place_id": "1090652694",
-  "lat": 37.1442174,
-  "lng": 127.0514984,
-  "sub_category": "메이크업",
-  "group": "중소도시",
-  "order": 285
- },
- {
   "id": "2052771835",
   "category": "makeup",
   "sido": "경기도",
@@ -4536,22 +4488,6 @@
   "sub_category": "웨딩메이크업",
   "group": "중소도시",
   "order": 289
- },
- {
-  "id": "1302964928",
-  "category": "makeup",
-  "sido": "경기도",
-  "sigungu": "의정부시",
-  "name": "리엘 메이크업&헤어 의정부점",
-  "address": "경기도 의정부시 가능로109번길 10-22 1층",
-  "phone": "0507-1347-2085",
-  "naver_map_url": "https://map.naver.com/p/entry/place/1302964928",
-  "naver_place_id": "1302964928",
-  "lat": 37.7473515,
-  "lng": 127.0440613,
-  "sub_category": "메이크업",
-  "group": "중소도시",
-  "order": 290
  },
  {
   "id": "2041085793",
