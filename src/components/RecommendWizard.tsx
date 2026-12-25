@@ -14,6 +14,7 @@ import {
   IconHeart,
   IconHeartFilled,
   IconInfo,
+  IconInstagramCamera,
   IconLocate,
   IconMap,
   IconMapPin,
@@ -1081,7 +1082,7 @@ function ResultCard({
   isFavorite: boolean;
   onToggleFavorite: () => void;
 }) {
-  const hasBadges = vendor.hasInstagram || vendor.hasCoupon || distanceKm !== null;
+  const hasBadges = vendor.hasCoupon || distanceKm !== null;
   return (
     <article className="rounded-[20px] border border-line bg-white px-4 py-3.5 transition hover:border-brass/40">
       <div className="flex items-start gap-2">
@@ -1093,6 +1094,16 @@ function ResultCard({
         <h3 className="min-w-0 flex-1 break-words text-[15.5px] font-semibold leading-snug text-ink">
           {vendor.name}
         </h3>
+        {vendor.hasInstagram && (
+          <span
+            aria-label="인스타그램 있음"
+            title="인스타그램 있음"
+            data-testid="result-instagram-icon"
+            className="-mt-[5px] inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(45deg,#F58529,#DD2A7B,#8134AF)] text-white shadow-sm"
+          >
+            <IconInstagramCamera className="h-4 w-4" />
+          </span>
+        )}
       </div>
       <p className="mt-1.5 flex items-start gap-1.5 pl-4 text-[12.5px] leading-relaxed text-ink/60">
         <IconMapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brass/80" />
@@ -1106,11 +1117,6 @@ function ResultCard({
       )}
       {hasBadges && (
         <div className="mt-2.5 flex flex-wrap gap-1.5 pl-4">
-          {vendor.hasInstagram && (
-            <span className="rounded-full border border-line-strong bg-white px-2 py-0.5 text-[10.5px] font-semibold text-ink/70">
-              인스타 있음
-            </span>
-          )}
           {vendor.hasCoupon && (
             <span className="rounded-full bg-brass-wash px-2 py-0.5 text-[10.5px] font-semibold text-brass-ink">
               쿠폰 있음
