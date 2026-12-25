@@ -2,8 +2,17 @@
  * '올 댓 플래너 추천 매장' 슬롯 — 광고·제휴로 우선 노출할 매장 ID 목록.
  * - 비어 있으면: /recommend 3단계 '올 댓 플래너 추천 매장'이 선택한 카테고리별 랜덤 3곳을 보여 줍니다.
  *   (지역을 골랐으면 해당 지역 매장만 보여 줍니다 — 상위 지역으로 넓혀 채우지 않습니다.)
- * - 매장 ID를 넣으면: 각 카테고리 결과 맨 위에 해당 매장이 우선 노출됩니다.
- *   예) export const FEATURED_VENDOR_IDS: string[] = ['19997103', '11870458'];
+ * - 매장 ID를 넣으면: 각 카테고리 결과에 해당 매장이 우선 노출됩니다.
  *   (선택한 지역 밖의 매장은 슬롯에 있어도 노출하지 않습니다.)
+ *   - FEATURED_SECOND_SLOT_IDS에 있는 매장은 1번째가 아니라 2번째 자리(index 1, 2위)에 놓입니다.
+ *   - 예) export const FEATURED_VENDOR_IDS: string[] = ['19997103', '11870458'];
  */
-export const FEATURED_VENDOR_IDS: string[] = [];
+export const FEATURED_VENDOR_IDS: string[] = ['20579016']; // 제이케이 옴므 — '1위는 좀 그렇고 2위 정도' 요청으로 2번째 자리 배치
+
+/**
+ * '올 댓 플래너 추천 매장'에서 2번째 자리(index 1, 2위)에 배치할 매장 ID 목록.
+ * - 사용자 요청("1위는 좀 그렇고 2위 정도")에 따라, 이 목록에 있는 매장은
+ *   결과가 2곳 이상이면 항상 index 1(2위)에, 보여 줄 매장이 이 매장 하나뿐이면 index 0(1위)에 놓입니다.
+ * - 여기 넣는 매장 ID는 FEATURED_VENDOR_IDS에도 함께 등록해야 합니다.
+ */
+export const FEATURED_SECOND_SLOT_IDS: string[] = ['20579016']; // 제이케이 옴므

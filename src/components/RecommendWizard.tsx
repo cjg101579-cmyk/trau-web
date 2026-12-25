@@ -16,7 +16,7 @@ import {
 } from '@/lib/regions';
 import type { CategoryId, UserPosition } from '@/lib/types';
 import { VENDOR_COUPONS } from '@/config/coupons';
-import { FEATURED_VENDOR_IDS } from '@/config/featured';
+import { FEATURED_SECOND_SLOT_IDS, FEATURED_VENDOR_IDS } from '@/config/featured';
 import { currentLoginPath, useAuth } from './AuthProvider';
 import {
   IconArrowLeft,
@@ -245,11 +245,17 @@ function rankVendors(list: RecVendor[], basis: Basis, userPos: UserPosition | nu
     });
   }
   if (basis === 'featured') {
-    // '올 댓 플래너 추천 매장' — AI 분석 요약이 있는 매장을 먼저, 각 티어 안에서는 랜덤 순서
-    // (수동 우선 노출 ID 배치는 generate 에서 처리)
-    const withAi = shuffled(list.filter((vendor) => vendor.hasAiSummary));
-    const withoutAi = shuffled(list.filter((vendor) => !vendor.hasAiSummary));
-    return [...withAi, ...withoutAi];
+    // '올 댓 플래너 추천 매장' — 두 티어로 나눠 랭킹합니다(각 티어 안에서는 랜덤 셔플).
+    // · 티어 1: 인스타그램 + AI 분석 요약이 모두 확인된 매장
+    // · 티어 2: 인스타그램 또는 AI 분석 요약 중 하나로 정상 영업이 확인된 매장
+    // · 제외: 둘 다 없는 미검증 매장 (후보 단계에서 먼저 걸러집니다)
+    // (수동 우선 노출 ID의 1번째·2번째 자리 배치는 generate → arrangeFeatured 에서 처리)
+    const tierOne = shuffled(list.filter((vendor) => vendor.hasInstagram && vendor.hasAiSummary));
+    const tierOneIds = new Set(tierOne.map((vendor) => vendor.id));
+    const tierTwo = shuffled(
+      list.filter((vendor) => !tierOneIds.has(vendor.id) && (vendor.hasInstagram || vendor.hasAiSummary)),
+    );
+    return [...tierOne, ...tierTwo];
   }
   if (basis === 'instagram') {
     const order = shuffled(list);
@@ -261,6 +267,28 @@ function rankVendors(list: RecVendor[], basis: Basis, userPos: UserPosition | nu
   }
   // 골고루: 동네를 번갈아 섞어서
   return roundRobinByRegion(list);
+}
+
+/**
+ * '올 댓 플래너 추천 매장'의 최종 후보 순서를 만듭니다.
+ * - FEATURED_VENDOR_IDS(첫 자리 매장) → FEATURED_SECOND_SLOT_IDS(2위 정책 매장) → 일반 랭킹 순.
+ * - 2위 정책 매장은 결과가 2곳 이상이면 반드시 index 1(2위), 이 매장 하나뿐이면 index 0(1위)에 놓입니다.
+ * - 반환값은 화면에 보여 줄 list 에 이어 '다른 곳 보기'용 나머지 후보까지 붙인 전체 후보 순서입니다.
+ */
+function arrangeFeatured(featured: RecVendor[], ranked: RecVendor[], needed: number): RecVendor[] {
+  const lead = featured.filter((vendor) => !FEATURED_SECOND_SLOT_IDS.includes(vendor.id));
+  const secondSlot = featured.filter((vendor) => FEATURED_SECOND_SLOT_IDS.includes(vendor.id));
+  const rest = [...ranked];
+  const out: RecVendor[] = lead.slice(0, needed);
+  for (const vendor of secondSlot) {
+    if (out.length >= needed) break;
+    // 다른 매장이 하나도 없으면 index 0(1위), 하나라도 있으면 1위 자리를 채운 뒤 index 1(2위)로 들어갑니다.
+    if (out.length === 0 && rest.length > 0) out.push(rest.shift() as RecVendor);
+    out.splice(Math.min(1, out.length), 0, vendor);
+    if (out.length > needed) out.length = needed;
+  }
+  while (out.length < needed && rest.length > 0) out.push(rest.shift() as RecVendor);
+  return [...out, ...rest];
 }
 
 /** 카테고리 수에 맞춰 카테고리별 추천 개수(2~3곳, 총 최대 8곳)를 정합니다. */
@@ -861,15 +889,15 @@ export default function RecommendWizard({ categories, vendors }: RecommendWizard
           : [];
       const featuredIds = new Set(featuredInCat.map((vendor) => vendor.id));
       const basePoolSource = featuredIds.size > 0 ? catVendors.filter((vendor) => !featuredIds.has(vendor.id)) : catVendors;
-      // '올 댓 플래너 추천 매장'은 인스타그램으로 실제 운영을 확인할 수 있는 매장만 추천합니다.
+      // '올 댓 플래너 추천 매장'은 인스타그램 또는 AI 분석으로 정상 영업이 확인된 매장만 추천합니다.
+      // (둘 다 없는 미검증 매장은 추천 결과에서 제외 — 일반 지도/검색에는 그대로 노출됩니다.)
       const poolSource =
-        basis === 'featured' ? basePoolSource.filter((vendor) => vendor.hasInstagram) : basePoolSource;
+        basis === 'featured'
+          ? basePoolSource.filter((vendor) => vendor.hasInstagram || vendor.hasAiSummary)
+          : basePoolSource;
       const pool: PoolResult = buildPool(poolSource, region, userPos);
-      const candidates = [
-        ...featuredInCat,
-        ...rankVendors(pool.strict, basis, userPos),
-        ...rankVendors(pool.extra, basis, userPos),
-      ];
+      const ranked = [...rankVendors(pool.strict, basis, userPos), ...rankVendors(pool.extra, basis, userPos)];
+      const candidates = basis === 'featured' ? arrangeFeatured(featuredInCat, ranked, needed) : ranked;
       const list = candidates.slice(0, needed);
       return { categoryId, list, candidates, cursor: list.length, widened: pool.widened };
     });
@@ -1341,7 +1369,9 @@ export default function RecommendWizard({ categories, vendors }: RecommendWizard
                   : matchesRegion(vendor, region),
               );
               const regionHasCategoryVendors = regionCategoryVendors.length > 0;
-              const regionHasInstagramVendors = regionCategoryVendors.some((vendor) => vendor.hasInstagram);
+              const regionHasVerifiedVendors = regionCategoryVendors.some(
+                (vendor) => vendor.hasInstagram || vendor.hasAiSummary,
+              );
               return (
                 <section key={section.categoryId} className="mt-6" aria-label={`${category.label} 추천 매장`}>
                   <div className="flex items-center justify-between gap-2 px-0.5">
@@ -1371,7 +1401,7 @@ export default function RecommendWizard({ categories, vendors }: RecommendWizard
                         ? '이 지역에는 등록된 매장이 아직 없어요.'
                         : basis === 'coupon'
                           ? '이 카테고리에는 쿠폰 있는 매장이 아직 없어요.'
-                          : basis === 'featured' && !regionHasInstagramVendors
+                          : basis === 'featured' && !regionHasVerifiedVendors
                             ? '이 지역에는 조건에 맞는 추천 매장이 아직 없어요.'
                             : '조건에 맞는 매장이 없어요.'}
                     </p>
