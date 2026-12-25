@@ -176,7 +176,7 @@ export const DEFAULT_CATEGORY_ID: CategoryId = (ENABLED_CATEGORIES[0]?.id ?? 'su
 export const ALL_CHIP_CONFIG = {
   id: 'all',
   label: '전체',
-  /** 카테고리 필터 칩('전체') 앞 동그란 점 색 (다크 에스프레소) */
+  /** 업종 드롭다운('전체') 앞 동그란 점 색 (다크 에스프레소) */
   dot: '#3D1C02',
   activeBg: '#3D1C02',
   cluster: '#3D1C02',

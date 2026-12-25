@@ -1,0 +1,167 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import type { CategoryChipMeta, CategoryFilter } from '@/lib/types';
+import { IconCheck, IconChevronDown } from './icons';
+
+interface CategorySelectProps {
+  /** 전체 · 맞춤 정장/예복, 대여 · 한복 맞춤, 대여 · 촬영 스튜디오 · 헤어, 메이크업 */
+  options: CategoryChipMeta[];
+  value: CategoryFilter;
+  onChange: (id: CategoryFilter) => void;
+  /** 옵션을 고른 뒤 검색 입력창으로 포커스를 돌려보냅니다 */
+  onAfterSelect?: () => void;
+  size?: 'default' | 'hero';
+}
+
+const FALLBACK_DOT = '#3D1C02';
+
+/**
+ * 검색창 알약 왼쪽 앞쪽의 업종 선택 드롭다운.
+ * 왼쪽 칸 전체에 은은한 연골드 배경을 깔아 '누를 수 있는 선택 버튼'임을 한눈에 알 수 있게 하고,
+ * 오른쪽 경계의 세로 구분선(FilterBar)으로 검색 입력칸과 나눕니다.
+ * 윗줄에 작은 '업종' 라벨, 아랫줄에 선택된 업종 색 점 + 현재 선택명 + 진한 아래 화살표를 둡니다.
+ */
+export default function CategorySelect({ options, value, onChange, onAfterSelect, size = 'default' }: CategorySelectProps) {
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const menuRef = useRef<HTMLDivElement | null>(null);
+
+  const current = options.find((option) => option.id === value) ?? options[0];
+  const hero = size === 'hero';
+
+  /* 바깥 클릭·ESC 로 닫기 */
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.stopPropagation();
+        setOpen(false);
+        triggerRef.current?.focus();
+      }
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [open]);
+
+  /* 열리면 현재 선택된 옵션으로 포커스 이동 */
+  useEffect(() => {
+    if (!open) return;
+    const menu = menuRef.current;
+    if (!menu) return;
+    const target =
+      menu.querySelector<HTMLButtonElement>('[aria-checked="true"]') ?? menu.querySelector<HTMLButtonElement>('button');
+    target?.focus({ preventScroll: true });
+  }, [open]);
+
+  if (!current) return null;
+
+  const handleSelect = (id: CategoryFilter) => {
+    setOpen(false);
+    onChange(id);
+    // 업종을 바꾼 뒤 바로 검색어를 이어서 입력할 수 있게 검색창으로 포커스를 돌려줍니다.
+    onAfterSelect?.();
+  };
+
+  return (
+    <div ref={rootRef} className="relative h-full shrink-0">
+      <button
+        ref={triggerRef}
+        type="button"
+        data-testid="category-select-trigger"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label={`업종 선택: ${current.label}`}
+        onClick={() => setOpen((prev) => !prev)}
+        onKeyDown={(event) => {
+          if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+            event.preventDefault();
+            setOpen(true);
+          }
+        }}
+        className={`flex h-full max-w-[156px] touch-manipulation items-center gap-1.5 rounded-l-full border-r border-ink/15 pl-3.5 pr-2.5 text-left transition active:bg-[#EBD9A8] sm:max-w-[240px] sm:gap-2 sm:pl-5 sm:pr-3.5 ${
+          open ? 'bg-[#EEDFB4]' : 'bg-[#F6EBD0] hover:bg-[#EFE0B8]'
+        }`}
+      >
+        <span className="flex min-w-0 flex-col items-start gap-[3px]">
+          <span className="text-[10px] font-medium leading-none tracking-[0.02em] text-ink/55">업종</span>
+          <span className="flex min-w-0 items-center gap-1.5">
+            <span
+              aria-hidden="true"
+              className="h-2 w-2 shrink-0 rounded-full ring-1 ring-black/10"
+              style={{ backgroundColor: current.dotColor ?? FALLBACK_DOT }}
+            />
+            {/* 모바일에서는 긴 업종 이름이 검색 입력칸을 잡아먹지 않게 말줄임, 메뉴에서는 풀네임 표시 */}
+            <span
+              className={`min-w-0 truncate font-semibold leading-none text-ink ${hero ? 'text-[13px] sm:text-[13.5px]' : 'text-[12.5px] sm:text-[13px]'}`}
+            >
+              {current.label}
+            </span>
+          </span>
+        </span>
+        <IconChevronDown
+          strokeWidth={2.4}
+          className={`h-3.5 w-3.5 shrink-0 text-ink/75 transition-transform sm:h-4 sm:w-4 ${open ? 'rotate-180' : ''}`}
+        />
+      </button>
+
+      {open && (
+        <div
+          ref={menuRef}
+          role="menu"
+          aria-label="업종"
+          onKeyDown={(event) => {
+            if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+            event.preventDefault();
+            const items = Array.from(
+              menuRef.current?.querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]') ?? [],
+            );
+            if (items.length === 0) return;
+            const currentIndex = items.indexOf(document.activeElement as HTMLButtonElement);
+            const nextIndex =
+              event.key === 'ArrowDown'
+                ? (currentIndex + 1 + items.length) % items.length
+                : (currentIndex - 1 + items.length) % items.length;
+            items[nextIndex]?.focus();
+          }}
+          className="animate-fade-in absolute left-0 top-[calc(100%+8px)] z-50 min-w-[240px] rounded-2xl border border-line bg-white p-1.5 shadow-lift"
+        >
+          {options.map((option) => {
+            const selected = option.id === value;
+            return (
+              <button
+                key={option.id}
+                type="button"
+                role="menuitemradio"
+                aria-checked={selected}
+                data-category-id={option.id}
+                onClick={() => handleSelect(option.id)}
+                className={`flex w-full touch-manipulation items-center gap-2 rounded-xl px-2.5 py-2.5 text-left text-[13px] transition ${
+                  selected
+                    ? 'bg-ivory font-semibold text-ink'
+                    : 'font-medium text-ink/75 hover:bg-ivory/60 hover:text-ink'
+                }`}
+              >
+                <span
+                  aria-hidden="true"
+                  className="h-2 w-2 shrink-0 rounded-full"
+                  style={{ backgroundColor: option.dotColor ?? FALLBACK_DOT }}
+                />
+                <span className="min-w-0 flex-1 whitespace-nowrap">{option.label}</span>
+                {selected && <IconCheck className="h-3.5 w-3.5 shrink-0 text-brass-ink" />}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}

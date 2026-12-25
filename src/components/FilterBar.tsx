@@ -2,6 +2,7 @@
 
 import { useRef } from 'react';
 import type { CategoryChipMeta, CategoryFilter } from '@/lib/types';
+import CategorySelect from './CategorySelect';
 import { IconClose, IconNavigation } from './icons';
 
 export type GeoStatus = 'idle' | 'locating' | 'ready' | 'error';
@@ -13,7 +14,7 @@ interface FilterBarProps {
   geoStatus: GeoStatus;
   geoMessage: string;
   onNearbyClick: () => void;
-  /** 검색창 아래 1줄 알약 칩 옵션 (전체 · 맞춤정장,예복 · 한복 · 촬영 스튜디오 · 헤어, 메이크업) */
+  /** 검색창 앞쪽 업종 드롭다운 옵션 (전체 · 맞춤 정장/예복, 대여 · 한복 맞춤, 대여 · 촬영 스튜디오 · 헤어, 메이크업) */
   categories: CategoryChipMeta[];
   category: CategoryFilter;
   onCategoryChange: (id: CategoryFilter) => void;
@@ -23,12 +24,10 @@ interface FilterBarProps {
   size?: 'default' | 'hero';
 }
 
-const FALLBACK_DOT = '#3D1C02';
-
 /**
- * 첫 화면 검색 영역 — [매장·지역 검색] 알약 하나와 '내 위치 기준' 버튼,
- * 그 아래 한 줄 카테고리 알약 칩 바(● 전체 · ● 맞춤 정장/예복, 대여 · …).
- * 모바일에서는 검색 알약·'내 위치 기준' 버튼이 세로로 쌓이고, 카테고리 칩 줄은 가로로 스크롤합니다.
+ * 첫 화면 검색 영역 — [업종 선택 ▾ | 매장·지역 검색] 알약 하나와 '내 위치 기준' 버튼.
+ * 왼쪽 연골드 '업종' 칸(CategorySelect)이 세로 구분선으로 검색 입력칸과 나뉩니다.
+ * 모바일에서는 검색 알약이 한 줄 100% 폭을 쓰고 '내 위치 기준' 버튼이 그 아래에 놓입니다.
  */
 export default function FilterBar({
   query,
@@ -62,6 +61,13 @@ export default function FilterBar({
         <div
           className={`flex w-full min-w-0 items-center rounded-full border border-line bg-white shadow-card transition focus-within:border-brass/60 focus-within:ring-2 focus-within:ring-brass/15 sm:w-auto sm:flex-1 ${pillClass}`}
         >
+          <CategorySelect
+            options={categories}
+            value={category}
+            onChange={onCategoryChange}
+            onAfterSelect={() => inputRef.current?.focus({ preventScroll: true })}
+            size={size}
+          />
           <div className="relative h-full min-w-0 flex-1">
             <input
               ref={inputRef}
@@ -73,8 +79,8 @@ export default function FilterBar({
               autoComplete="off"
               aria-label="매장·지역 검색"
               placeholder={placeholder}
-              className={`h-full w-full rounded-full bg-transparent pl-4 text-ink outline-none transition placeholder:text-ink/35 sm:pl-5 [&::-webkit-search-cancel-button]:hidden ${
-                query ? 'pr-10 sm:pr-11' : 'pr-4 sm:pr-5'
+              className={`h-full w-full rounded-r-full bg-transparent pl-3 text-ink outline-none transition placeholder:text-ink/35 sm:pl-4 [&::-webkit-search-cancel-button]:hidden ${
+                query ? 'pr-10 sm:pr-11' : 'pr-3 sm:pr-4'
               } ${inputClass}`}
             />
             {query && (
@@ -103,39 +109,6 @@ export default function FilterBar({
           <IconNavigation className={`${nearbyIconClass} ${locating ? 'animate-pulse' : ''}`} />
           {locating ? '위치 확인 중…' : '내 위치 기준'}
         </button>
-      </div>
-
-      {/* 카테고리 필터 — 한 줄의 슬림한 미니 알약 칩 바. 모바일은 가로 스크롤(스크롤바 숨김), 데스크톱은 한 줄 중앙 정렬 */}
-      <div
-        role="group"
-        aria-label="카테고리 필터"
-        data-testid="category-chip-bar"
-        className="-mx-4 mt-2.5 flex items-center gap-1.5 overflow-x-auto px-4 pb-0.5 whitespace-nowrap [-ms-overflow-style:none] [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:justify-center sm:gap-2 sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden"
-      >
-        {categories.map((option) => {
-          const selected = option.id === category;
-          return (
-            <button
-              key={option.id}
-              type="button"
-              onClick={() => onCategoryChange(option.id)}
-              aria-pressed={selected}
-              data-category-id={option.id}
-              className={`inline-flex h-[30px] shrink-0 touch-manipulation items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-[12.5px] font-medium leading-none tracking-[-0.01em] transition active:scale-[0.98] sm:px-3 ${
-                selected
-                  ? 'border-ink bg-ink font-semibold text-ivory shadow-[0_1px_2px_rgba(61,28,2,0.18)]'
-                  : 'border-black/10 bg-white/65 text-ink/70 hover:border-brass/40 hover:bg-white hover:text-ink'
-              }`}
-            >
-              <span
-                aria-hidden="true"
-                className={`h-1.5 w-1.5 shrink-0 rounded-full ${selected ? 'ring-2 ring-ivory/30' : ''}`}
-                style={{ backgroundColor: option.dotColor ?? FALLBACK_DOT }}
-              />
-              {option.label}
-            </button>
-          );
-        })}
       </div>
 
       {geoStatus === 'error' && geoMessage && (
