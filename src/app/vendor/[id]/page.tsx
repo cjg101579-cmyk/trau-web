@@ -21,28 +21,27 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
   const vendor = getVendorById(id);
-  if (!vendor) return { title: '매장을 찾을 수 없어요' };
+  if (!vendor) return {};
 
   const categoryLabel = CATEGORY_BY_ID[vendor.category]?.label ?? '맞춤정장';
-  const title = `${vendor.name} — ${vendor.sido} ${vendor.sigungu} ${categoryLabel}`;
   const summary = [vendor.address, vendor.phone ? `전화 ${vendor.phone}` : ''].filter(Boolean).join(' · ');
   const description = `${vendor.name} · ${summary}. 네이버지도 기준 ${vendor.sido} ${vendor.sigungu} ${categoryLabel} 매장 정보와 지도 링크.`;
   const path = vendorPath(vendor.id);
+  const shareTitle = `${vendor.name} · All That Planner · 올 댓 플래너`;
 
   return {
-    title,
     description,
     alternates: { canonical: path },
     openGraph: {
-      title: `${vendor.name} · All That Planner`,
+      title: shareTitle,
       description,
       url: path,
       type: 'website',
-      images: [{ url: '/og/og-cover.png', width: 1200, height: 630, alt: `${vendor.name} · All That Planner` }],
+      images: [{ url: '/og/og-cover.png', width: 1200, height: 630, alt: shareTitle }],
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${vendor.name} · All That Planner`,
+      title: shareTitle,
       description,
       images: ['/og/og-cover.png'],
     },

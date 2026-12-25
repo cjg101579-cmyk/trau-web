@@ -30,7 +30,7 @@ export default function SiteHeader({ onHome }: SiteHeaderProps) {
               : undefined
           }
           className="group flex min-w-0 items-center gap-2 sm:gap-2.5"
-          aria-label="All That Planner · 올댓플래너 홈으로"
+          aria-label="All That Planner · 올 댓 플래너 홈으로"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img

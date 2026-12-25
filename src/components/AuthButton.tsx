@@ -212,7 +212,7 @@ export default function AuthButton({ siteName = 'All That Planner' }: AuthButton
               <h2 id="auth-modal-title" className="mt-2 font-serif text-[19px] font-bold leading-tight tracking-tight text-ink">
                 {siteName}
               </h2>
-              <p className="mt-1 text-[12px] font-medium text-ink/50">올댓플래너</p>
+              <p className="mt-1 text-[12px] font-medium text-ink/50">올 댓 플래너</p>
               <p className="mt-3 text-[13.5px] leading-relaxed text-ink/70">
                 카카오 계정으로 간편하게
                 <br />
@@ -238,7 +238,7 @@ export default function AuthButton({ siteName = 'All That Planner' }: AuthButton
               <p className="mt-3 text-[11.5px] leading-relaxed text-ink/45">
                 닉네임과 프로필 사진만 받아요.
                 <br />
-                비밀번호는 올댓플래너에 저장되지 않습니다.
+                비밀번호는 올 댓 플래너에 저장되지 않습니다.
               </p>
             </div>
           </div>,

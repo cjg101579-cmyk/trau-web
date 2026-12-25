@@ -1800,23 +1800,6 @@
   "order": 107
  },
  {
-  "id": "1650187388",
-  "category": "makeup",
-  "sido": "서울특별시",
-  "sigungu": "용산구",
-  "name": "세랑 메이크업 & 헤어",
-  "address": "서울특별시 용산구 서빙고로 17 센트럴파크 해링턴스퀘어 D몰동 2층 2041호",
-  "phone": "0507-1391-1388",
-  "naver_map_url": "https://map.naver.com/p/entry/place/1650187388",
-  "naver_place_id": "1650187388",
-  "lat": 37.5257665,
-  "lng": 126.9678526,
-  "sub_category": "메이크업",
-  "group": "서울",
-  "order": 108,
-  "instagramUrl": "https://www.instagram.com/serang_makeuphair/"
- },
- {
   "id": "1745384489",
   "category": "makeup",
   "sido": "서울특별시",

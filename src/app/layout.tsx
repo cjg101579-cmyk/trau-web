@@ -7,17 +7,16 @@ import { getSiteUrl } from '@/lib/env';
 import './globals.css';
 
 const siteUrl = getSiteUrl();
-const siteName = 'All That Planner · 올댓플래너';
-const defaultTitle = 'All That Planner · 올댓플래너 — 전국 맞춤정장·한복·촬영 스튜디오·헤어, 메이크업 웨딩 지도';
+const siteName = 'All That Planner · 올 댓 플래너';
+/** 모든 페이지 브라우저 탭 제목 — 하위 페이지도 이 제목 하나로 고정합니다. */
+const siteTitle = 'All That Planner · 올 댓 플래너';
+const defaultTitle = 'All That Planner · 올 댓 플래너 — 전국 맞춤정장·한복·촬영 스튜디오·헤어, 메이크업 웨딩 지도';
 const defaultDescription =
-  '네이버지도 기준 전국 맞춤정장·한복·촬영 스튜디오·헤어, 메이크업 1,685곳(맞춤정장 497곳 · 한복 121곳 · 촬영 스튜디오 648곳 · 헤어, 메이크업 419곳)을 지역·이름·현재 위치로 찾아보는 웨딩 지도. 매장 주소와 전화번호를 한눈에.';
+  '네이버지도 기준 전국 맞춤정장·한복·촬영 스튜디오·헤어, 메이크업 1,683곳(맞춤정장 496곳 · 한복 121곳 · 촬영 스튜디오 648곳 · 헤어, 메이크업 418곳)을 지역·이름·현재 위치로 찾아보는 웨딩 지도. 매장 주소와 전화번호를 한눈에.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: {
-    default: defaultTitle,
-    template: '%s · All That Planner',
-  },
+  title: siteTitle,
   description: defaultDescription,
   applicationName: 'All That Planner',
   authors: [{ name: 'All That Planner' }],
@@ -33,7 +32,7 @@ export const metadata: Metadata = {
   },
   appleWebApp: {
     capable: true,
-    title: '올댓플래너',
+    title: '올 댓 플래너',
     statusBarStyle: 'default',
   },
   formatDetection: {
@@ -53,7 +52,7 @@ export const metadata: Metadata = {
         url: '/og/og-cover.png',
         width: 1200,
         height: 630,
-        alt: 'All That Planner · 올댓플래너 — 전국 맞춤정장·한복·촬영 스튜디오·헤어, 메이크업 웨딩 지도',
+        alt: 'All That Planner · 올 댓 플래너 — 전국 맞춤정장·한복·촬영 스튜디오·헤어, 메이크업 웨딩 지도',
       },
     ],
   },

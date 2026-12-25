@@ -7,9 +7,8 @@ import { VENDOR_COUPONS } from '@/config/coupons';
 import { getVendorsByCategory } from '@/lib/vendors';
 
 export const metadata: Metadata = {
-  title: '0원 추천 마법사 — 어디부터 볼지 모르겠어요',
   description:
-    '지역·카테고리·기준을 버튼으로 고르면 올댓플래너 실제 매장 DB에서 맞는 곳만 추천받는 무료 추천 마법사. 맞춤 정장/예복, 대여 · 한복 맞춤, 대여 · 촬영 스튜디오 · 헤어, 메이크업.',
+    '지역·카테고리·기준을 버튼으로 고르면 올 댓 플래너 실제 매장 DB에서 맞는 곳만 추천받는 무료 추천 서비스. 맞춤 정장/예복, 대여 · 한복 맞춤, 대여 · 촬영 스튜디오 · 헤어, 메이크업.',
   alternates: { canonical: '/recommend' },
 };
 

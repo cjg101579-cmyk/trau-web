@@ -6,7 +6,6 @@ import ContactForm from '@/components/ContactForm';
 import { getContactEmail, WEB3FORMS_KEY } from '@/lib/env';
 
 export const metadata: Metadata = {
-  title: '입점·제휴 문의 · 정보 수정 요청',
   description:
     'All That Planner · 올댓플래너에 매장 입점을 문의하거나, 등록된 매장 정보의 수정·삭제를 요청하는 페이지입니다.',
   alternates: { canonical: '/contact' },

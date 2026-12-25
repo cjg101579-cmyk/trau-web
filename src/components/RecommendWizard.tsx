@@ -8,6 +8,8 @@ import { replaceUrlSilently } from '@/lib/nav';
 import { formatDistance, haversineKm } from '@/lib/geo';
 import { shortSidoName } from '@/lib/regions';
 import type { CategoryId, UserPosition } from '@/lib/types';
+import { VENDOR_COUPONS } from '@/config/coupons';
+import { FEATURED_VENDOR_IDS } from '@/config/featured';
 import { currentLoginPath, useAuth } from './AuthProvider';
 import {
   IconArrowLeft,
@@ -141,16 +143,23 @@ function matchesRegion(vendor: RecVendor, region: Region): boolean {
 
 /* ───────────────────────── 추천 로직 ───────────────────────── */
 
-type Basis = 'instagram' | 'coupon' | 'distance' | 'balanced';
+type Basis = 'featured' | 'instagram' | 'coupon' | 'distance' | 'balanced';
+
+/** 등록된 제휴 쿠폰이 1개 이상일 때만 '쿠폰 있는 곳 우선' 기준을 보여 줍니다. */
+const COUPON_OPTION_ENABLED = VENDOR_COUPONS.length > 0;
 
 const BASIS_OPTIONS: { id: Basis; label: string; hint: string }[] = [
+  { id: 'featured', label: '올 댓 플래너 추천 매장', hint: '카테고리별 추천 매장을 보여드려요' },
+  ...(COUPON_OPTION_ENABLED
+    ? [{ id: 'coupon' as const, label: '쿠폰 있는 곳 우선', hint: '제휴 쿠폰이 있는 매장만 보여드려요' }]
+    : []),
   { id: 'instagram', label: '인스타그램 있는 곳 우선', hint: '포트폴리오를 바로 확인할 수 있어요' },
-  { id: 'coupon', label: '쿠폰 있는 곳 우선', hint: '제휴 쿠폰이 있는 매장을 먼저 보여드려요' },
   { id: 'distance', label: '내 위치에서 가까운 곳', hint: '1단계에서 내 위치를 허용하면 거리순으로' },
   { id: 'balanced', label: '골고루 추천해 줘', hint: '선택한 카테고리·동네를 고루 섞어서' },
 ];
 
 const BASIS_LABEL: Record<Basis, string> = {
+  featured: '올 댓 플래너 추천',
   instagram: '인스타그램 있는 곳 우선',
   coupon: '쿠폰 있는 곳 우선',
   distance: '내 위치에서 가까운 곳',
@@ -214,13 +223,17 @@ function rankVendors(list: RecVendor[], basis: Basis, userPos: UserPosition | nu
       return da - db;
     });
   }
+  if (basis === 'featured') {
+    // '올 댓 플래너 추천 매장' — 우선 노출 ID 배치는 generate 에서 처리하고, 나머지는 랜덤 순서
+    return shuffled(list);
+  }
   if (basis === 'instagram') {
     const order = shuffled(list);
     return [...order.filter((vendor) => vendor.hasInstagram), ...order.filter((vendor) => !vendor.hasInstagram)];
   }
   if (basis === 'coupon') {
-    const order = shuffled(list);
-    return [...order.filter((vendor) => vendor.hasCoupon), ...order.filter((vendor) => !vendor.hasCoupon)];
+    // 쿠폰 기준은 후보 자체를 쿠폰 있는 매장만으로 거릅니다(generate 참고).
+    return shuffled(list);
   }
   // 골고루: 동네를 번갈아 섞어서
   return roundRobinByRegion(list);
@@ -321,7 +334,7 @@ type GeoStatus = 'idle' | 'locating' | 'ready' | 'error';
 /** 추천 결과 화면 상태를 sessionStorage에 저장하는 키 */
 export const RECOMMEND_STATE_KEY = 'atp:recommend-state';
 const RECOMMEND_STATE_VERSION = 1;
-const VALID_BASIS: Basis[] = ['instagram', 'coupon', 'distance', 'balanced'];
+const VALID_BASIS: Basis[] = ['featured', 'instagram', 'coupon', 'distance', 'balanced'];
 const VALID_REGION_KINDS: Region['kind'][] = ['all', 'sido', 'sigungu', 'keyword', 'near'];
 
 interface StoredSection {
@@ -612,7 +625,10 @@ export default function RecommendWizard({ categories, vendors }: RecommendWizard
         return;
       }
 
-      const savedBasis: Basis = VALID_BASIS.includes(stored.basis as Basis) ? (stored.basis as Basis) : 'balanced';
+      const savedBasis: Basis =
+        VALID_BASIS.includes(stored.basis as Basis) && !(stored.basis === 'coupon' && !COUPON_OPTION_ENABLED)
+          ? (stored.basis as Basis)
+          : 'balanced';
       const savedPos =
         stored.userPos && typeof stored.userPos.lat === 'number' && typeof stored.userPos.lng === 'number'
           ? stored.userPos
@@ -767,15 +783,38 @@ export default function RecommendWizard({ categories, vendors }: RecommendWizard
   const generate = useCallback(() => {
     if (!region || selectedCats.length === 0) return;
     const cats = categories.map((category) => category.id).filter((id) => selectedCats.includes(id));
-    const counts = allocationFor(cats.length);
+    // '올 댓 플래너 추천 매장'은 선택한 카테고리마다 3곳씩 보여 줍니다.
+    const counts = basis === 'featured' ? cats.map(() => MAX_PER_CATEGORY) : allocationFor(cats.length);
     let nearAllEmpty = false;
 
     const nextSections: SectionResult[] = cats.map((categoryId, index) => {
-      const catVendors = vendorsByCategory.get(categoryId) ?? [];
+      const allVendors = vendorsByCategory.get(categoryId) ?? [];
       const needed = counts[index];
-      const pool = buildPool(catVendors, region, needed, userPos);
-      if (region.kind === 'near' && pool.widened && pool.strict.length === 0) nearAllEmpty = true;
+      // '쿠폰 있는 곳 우선'은 쿠폰 있는 매장만 후보로 씁니다.
+      const catVendors = basis === 'coupon' ? allVendors.filter((vendor) => vendor.hasCoupon) : allVendors;
+      if (catVendors.length === 0) {
+        return { categoryId, list: [], candidates: [], cursor: 0, widened: null };
+      }
+
+      // 광고·제휴 슬롯(FEATURED_VENDOR_IDS)에 등록된 매장은 맨 위에 우선 노출합니다.
+      const featuredInCat =
+        basis === 'featured'
+          ? FEATURED_VENDOR_IDS.map((id) => catVendors.find((vendor) => vendor.id === id)).filter(
+              (vendor): vendor is RecVendor => !!vendor,
+            )
+          : [];
+      const featuredIds = new Set(featuredInCat.map((vendor) => vendor.id));
+      const poolSource = featuredIds.size > 0 ? catVendors.filter((vendor) => !featuredIds.has(vendor.id)) : catVendors;
+      const remaining = Math.max(0, needed - featuredInCat.length);
+      const pool: PoolResult =
+        remaining > 0
+          ? buildPool(poolSource, region, remaining, userPos)
+          : { strict: [], extra: [], widened: null };
+      if (region.kind === 'near' && pool.widened && pool.strict.length === 0 && featuredInCat.length === 0) {
+        nearAllEmpty = true;
+      }
       const candidates = [
+        ...featuredInCat,
         ...rankVendors(pool.strict, basis, userPos),
         ...rankVendors(pool.extra, basis, userPos),
       ];
@@ -1226,7 +1265,7 @@ export default function RecommendWizard({ categories, vendors }: RecommendWizard
               className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-ink px-7 text-[14px] font-semibold text-ivory shadow-card transition hover:bg-ink-soft sm:w-auto"
             >
               <IconSparkle className="h-4 w-4" />
-              추천 받기
+              결과 보기
             </button>
           </div>
         </section>
@@ -1274,7 +1313,6 @@ export default function RecommendWizard({ categories, vendors }: RecommendWizard
             {sections.map((section) => {
               const category = categories.find((item) => item.id === section.categoryId);
               if (!category) return null;
-              const noCouponInList = basis === 'coupon' && !section.list.some((vendor) => vendor.hasCoupon);
               return (
                 <section key={section.categoryId} className="mt-6" aria-label={`${category.label} 추천 매장`}>
                   <div className="flex items-center justify-between gap-2 px-0.5">
@@ -1303,9 +1341,11 @@ export default function RecommendWizard({ categories, vendors }: RecommendWizard
                       </li>
                     ))}
                   </ul>
-                  {noCouponInList && (
-                    <p className="mt-2 px-1 text-[11.5px] leading-relaxed text-ink/45">
-                      이 지역에는 쿠폰 있는 매장이 없어 일반 순서로 보여드려요.
+                  {section.list.length === 0 && (
+                    <p className="mt-2 rounded-2xl bg-white px-3.5 py-3 text-[12px] leading-relaxed text-ink/55">
+                      {basis === 'coupon'
+                        ? '이 카테고리에는 쿠폰 있는 매장이 아직 없어요.'
+                        : '조건에 맞는 매장이 없어요.'}
                     </p>
                   )}
                 </section>
