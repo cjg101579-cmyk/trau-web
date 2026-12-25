@@ -625,7 +625,8 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
         {resultsShownOnce && (
         <div className={isLanding ? 'hidden' : undefined} aria-hidden={isLanding || undefined}>
 
-        {/* 모바일 목록/지도 토글 */}
+        {/* 모바일 목록/지도 토글 — 찜 목록 로그인 안내 중에는 숨깁니다 */}
+        {!savedLoginRequired && (
         <div className="lg:hidden">
           <div role="tablist" aria-label="보기 방식" className="grid grid-cols-2 gap-1 rounded-full border border-line bg-white p-1">
             <button
@@ -654,6 +655,7 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
             </button>
           </div>
         </div>
+        )}
 
         {/* 본문: 좌측 목록/매장 안내 · 우측 지도(핀만 표시) */}
         <div className="mt-4 grid gap-5 lg:grid-cols-[minmax(0,450px)_minmax(0,1fr)] lg:items-start">
