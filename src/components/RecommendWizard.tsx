@@ -2,13 +2,17 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { FAVORITES_CHANGED_EVENT, loadFavorites, writeFavorite } from '@/lib/favorites';
 import { formatDistance, haversineKm } from '@/lib/geo';
 import { shortSidoName } from '@/lib/regions';
 import type { CategoryId, UserPosition } from '@/lib/types';
+import { currentLoginPath, useAuth } from './AuthProvider';
 import {
   IconArrowLeft,
   IconCheck,
   IconClose,
+  IconHeart,
+  IconHeartFilled,
   IconInfo,
   IconLocate,
   IconMap,
@@ -335,6 +339,21 @@ export default function RecommendWizard({ categories, vendors }: RecommendWizard
   const [sections, setSections] = useState<SectionResult[]>([]);
   const [nearEmpty, setNearEmpty] = useState(false);
   const [toast, setToast] = useState<{ message: string; at: number } | null>(null);
+  const { user, loading: authLoading, signInWithKakao } = useAuth();
+  const [favorites, setFavorites] = useState<Set<string>>(new Set());
+
+  /* 찜 목록은 로그인한 사용자에게만 보여 줍니다(비로그인 상태에서는 노출·저장하지 않음) */
+  useEffect(() => {
+    if (authLoading) return;
+    setFavorites(user ? loadFavorites() : new Set());
+  }, [user, authLoading]);
+
+  /* 다른 화면에서 찜 상태가 바뀌면 함께 갱신 */
+  useEffect(() => {
+    const refresh = () => setFavorites(user && !authLoading ? loadFavorites() : new Set());
+    window.addEventListener(FAVORITES_CHANGED_EVENT, refresh);
+    return () => window.removeEventListener(FAVORITES_CHANGED_EVENT, refresh);
+  }, [user, authLoading]);
 
   const vendorsByCategory = useMemo(() => {
     const map = new Map<CategoryId, RecVendor[]>();
@@ -390,6 +409,25 @@ export default function RecommendWizard({ categories, vendors }: RecommendWizard
   const showToast = useCallback((message: string) => {
     setToast({ message, at: Date.now() });
   }, []);
+
+  const toggleFavorite = useCallback(
+    (vendorId: string) => {
+      if (authLoading) return;
+      // 비로그인: 찜 상태를 토글·저장하지 않고 곧바로 카카오 로그인(회원가입)으로 이동합니다.
+      if (!user) {
+        void signInWithKakao(currentLoginPath());
+        return;
+      }
+      const willAdd = !favorites.has(vendorId);
+      const next = new Set(favorites);
+      if (willAdd) next.add(vendorId);
+      else next.delete(vendorId);
+      setFavorites(next);
+      writeFavorite(vendorId, willAdd);
+      showToast(willAdd ? '찜한 매장에 담았어요' : '찜한 매장에서 뺐어요');
+    },
+    [favorites, user, authLoading, signInWithKakao, showToast],
+  );
 
   /* ── 1단계 ── */
   const pickRegion = useCallback((next: Region) => {
@@ -965,13 +1003,14 @@ export default function RecommendWizard({ categories, vendors }: RecommendWizard
                     )}
                   </div>
                   <ul className="mt-2.5 space-y-2.5">
-                    {section.list.map((vendor, index) => (
+                    {section.list.map((vendor) => (
                       <li key={vendor.id}>
                         <ResultCard
                           vendor={vendor}
                           dot={category.dot}
                           distanceKm={distanceToUser(userPos, vendor)}
-                          onRedraw={() => replaceCard(section.categoryId, index)}
+                          isFavorite={favorites.has(vendor.id)}
+                          onToggleFavorite={() => toggleFavorite(vendor.id)}
                         />
                       </li>
                     ))}
@@ -1033,12 +1072,14 @@ function ResultCard({
   vendor,
   dot,
   distanceKm,
-  onRedraw,
+  isFavorite,
+  onToggleFavorite,
 }: {
   vendor: RecVendor;
   dot: string;
   distanceKm: number | null;
-  onRedraw: () => void;
+  isFavorite: boolean;
+  onToggleFavorite: () => void;
 }) {
   const hasBadges = vendor.hasInstagram || vendor.hasCoupon || distanceKm !== null;
   return (
@@ -1082,20 +1123,25 @@ function ResultCard({
           )}
         </div>
       )}
-      <div className="mt-3 flex gap-2 pl-4">
+      <div className="mt-3 grid grid-cols-2 gap-2 pl-4">
         <Link
           href={`/vendor/${encodeURIComponent(vendor.id)}`}
-          className="inline-flex h-9 flex-1 items-center justify-center rounded-full bg-ink px-3 text-[12.5px] font-semibold text-ivory transition hover:bg-ink-soft"
+          className="inline-flex h-9 w-full items-center justify-center rounded-full bg-ink px-3 text-[12.5px] font-semibold text-ivory transition hover:bg-ink-soft"
         >
           상세 보기
         </Link>
         <button
           type="button"
-          onClick={onRedraw}
-          className="inline-flex h-9 flex-1 items-center justify-center gap-1 rounded-full border border-line-strong bg-white px-3 text-[12.5px] font-semibold text-ink transition hover:border-brass/50 hover:text-brass-ink"
+          aria-pressed={isFavorite}
+          onClick={onToggleFavorite}
+          className={`inline-flex h-9 w-full items-center justify-center gap-1 rounded-full border px-3 text-[12.5px] font-semibold transition active:scale-[0.98] ${
+            isFavorite
+              ? 'border-brass/50 bg-brass-wash text-brass-ink'
+              : 'border-line-strong bg-white text-ink hover:border-brass/50 hover:text-brass-ink'
+          }`}
         >
-          <IconRefresh className="h-3.5 w-3.5" />
-          다른 곳 보기
+          {isFavorite ? <IconHeartFilled className="h-3.5 w-3.5 text-brass" /> : <IconHeart className="h-3.5 w-3.5" />}
+          {isFavorite ? '찜됨' : '찜하기'}
         </button>
       </div>
     </article>
