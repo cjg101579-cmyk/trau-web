@@ -5,14 +5,11 @@ import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import { FAVORITES_CHANGED_EVENT, loadFavorites } from '@/lib/favorites';
 import { COUPONS_CHANGED_EVENT, countClaimedCoupons } from '@/lib/coupons';
-import { useAuth } from './AuthProvider';
+import { currentLoginPath, useAuth } from './AuthProvider';
 import { IconHeart, IconTicket } from './icons';
 
-/** 다른 화면(매장 상세의 '쿠폰 받기' 등)에서 로그인 모달을 열도록 요청하는 이벤트 이름 */
-export const OPEN_LOGIN_EVENT = 'trau:open-login';
-
 /** 카카오 공식 말풍선 로고 */
-function KakaoBubbleIcon({ className }: { className?: string }) {
+export function KakaoBubbleIcon({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" className={className ?? 'h-5 w-5'}>
       <path
@@ -100,7 +97,7 @@ export default function AuthButton({ siteName = 'All That Planner' }: AuthButton
 
   // 찜 개수 배지: 메뉴가 열릴 때 · 찜 목록이 바뀔 때 · 다른 탭에서 바뀔 때 갱신
   useEffect(() => {
-    const refresh = () => setFavCount(loadFavorites().size);
+    const refresh = () => setFavCount(user ? loadFavorites().size : 0);
     refresh();
     if (!menuOpen) return;
     refresh();
@@ -126,22 +123,12 @@ export default function AuthButton({ siteName = 'All That Planner' }: AuthButton
     };
   }, [menuOpen, user]);
 
-  // 매장 상세의 '쿠폰 받기' 등 다른 곳에서 로그인이 필요해 모달을 열도록 요청하면 바로 열어 줍니다.
-  useEffect(() => {
-    const onOpenLogin = () => {
-      if (user) return;
-      setMenuOpen(false);
-      setLoginOpen(true);
-    };
-    window.addEventListener(OPEN_LOGIN_EVENT, onOpenLogin);
-    return () => window.removeEventListener(OPEN_LOGIN_EVENT, onOpenLogin);
-  }, [user]);
-
   const handleKakao = async () => {
     if (busy) return;
     setBusy(true);
     try {
-      await signInWithKakao();
+      // 로그인 후 지금 보던 화면으로 그대로 돌아옵니다.
+      await signInWithKakao(currentLoginPath());
     } finally {
       setBusy(false);
     }
@@ -152,14 +139,15 @@ export default function AuthButton({ siteName = 'All That Planner' }: AuthButton
     await signOut();
   };
 
-  /** 찜한 업체 — 홈이면 바로 찜 필터를 켜고, 다른 페이지면 /?fav=1 로 이동 */
+  /** 찜한 업체 — 홈이면 바로 찜 필터를 켜고, 다른 페이지면 /?saved=1 로 이동 */
   const handleOpenFavorites = () => {
     setMenuOpen(false);
     if (typeof window !== 'undefined' && window.location.pathname === '/') {
+      window.history.replaceState(null, '', '/?saved=1');
       window.dispatchEvent(new Event('trau:open-favorites'));
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else {
-      router.push('/?fav=1');
+      router.push('/?saved=1');
     }
   };
 

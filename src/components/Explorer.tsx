@@ -19,13 +19,15 @@ import type {
   Vendor,
 } from '@/lib/types';
 import EmptyState from './EmptyState';
+import { currentLoginPath, useAuth } from './AuthProvider';
+import { KakaoBubbleIcon } from './AuthButton';
 import FilterBar, { type GeoStatus } from './FilterBar';
 import Footer, { LandingFooter } from './Footer';
 import NaverMap from './NaverMap';
 import SiteHeader from './SiteHeader';
 import VendorCard from './VendorCard';
 import VendorDetail from './VendorDetail';
-import { IconArrowLeft, IconList, IconMap, IconSearch, IconSparkle } from './icons';
+import { IconArrowLeft, IconHeart, IconList, IconMap, IconSearch, IconSparkle } from './icons';
 
 interface ExplorerProps {
   categories: CategoryChipMeta[];
@@ -60,6 +62,7 @@ function shortSigunguName(sigungu: string): string {
 
 export default function Explorer({ categories, vendorsByCategory, naver, initialCategory }: ExplorerProps) {
   const router = useRouter();
+  const { user, loading: authLoading, signInWithKakao } = useAuth();
   const [category, setCategory] = useState<CategoryFilter>(initialCategory);
   /** 추천 마법사에서 넘어온 복수 카테고리(/?cats=suit,makeup) — 설정되면 드롭다운 대신 이 카테고리들만 보여 줍니다 */
   const [multiCats, setMultiCats] = useState<CategoryId[] | null>(null);
@@ -82,12 +85,10 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
 
   /* 브라우저 저장소의 찜 목록 불러오기 + 공유 링크(?v=) 초기 선택 + 지도 보기(?view=map) 진입 */
   useEffect(() => {
-    setFavorites(loadFavorites());
-
     const params = new URLSearchParams(window.location.search);
     const sharedId = params.get('v');
     const wantMap = params.get('view') === 'map';
-    const wantFav = params.get('fav') === '1';
+    const wantFav = params.get('saved') === '1' || params.get('fav') === '1';
     // 추천 마법사 CTA(/?q=강남&cat=suit ...)에서 넘어온 검색어
     const qParam = params.get('q');
     if (qParam && qParam.trim()) setQuery(qParam.trim());
@@ -139,8 +140,10 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
 
     if (wantFav) {
       // 프로필 메뉴 '찜한 업체' 진입: 찜한 매장만 보기를 바로 켭니다.
+      // 주소창에는 ?saved=1 을 남겨 두어 로그인 후에도 이 화면으로 돌아오게 합니다.
       setFavOnly(true);
       params.delete('fav');
+      params.set('saved', '1');
       dirty = true;
     }
 
@@ -176,6 +179,12 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
     window.addEventListener('trau:open-favorites', onOpenFavorites);
     return () => window.removeEventListener('trau:open-favorites', onOpenFavorites);
   }, []);
+
+  /* 찜 목록은 로그인한 사용자에게만 보여 줍니다(비로그인 상태에서는 노출·저장하지 않음) */
+  useEffect(() => {
+    if (authLoading) return;
+    setFavorites(user ? loadFavorites() : new Set());
+  }, [user, authLoading]);
 
   /* 토스트 자동 닫힘 */
   useEffect(() => {
@@ -247,7 +256,7 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
 
   const filtered = useMemo(() => {
     let list = categoryVendors.filter((vendor) => {
-      if (favOnly && !favorites.has(vendor.id)) return false;
+      if (favOnly && (!user || !favorites.has(vendor.id))) return false;
       if (boundsFilter) {
         if (vendor.lat === null || vendor.lng === null) return false;
         if (
@@ -300,7 +309,7 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
       list = withDistance.map((entry) => entry.vendor);
     }
     return list;
-  }, [categoryVendors, favOnly, favorites, boundsFilter, queryTokens, nearby, userPos]);
+  }, [categoryVendors, favOnly, favorites, user, boundsFilter, queryTokens, nearby, userPos]);
 
   const selectedVendor = useMemo(
     () => (selectedId ? filtered.find((vendor) => vendor.id === selectedId) ?? null : null),
@@ -310,6 +319,8 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
   const nearbyPos = nearby && userPos ? userPos : null;
 
   const hasActiveFilters = normalizedQuery !== '' || favOnly || boundsFilter !== null;
+  /** /?saved=1 직접 진입한 비로그인 사용자 — 찜 목록 대신 로그인 안내를 보여 줍니다 */
+  const savedLoginRequired = favOnly && !authLoading && !user;
 
   /**
    * 첫 화면(랜딩) = 검색어 없음 AND 내 위치 기준 미활성 AND 찜만 보기 미활성 AND 선택된 매장 없음 AND 지도 영역 검색 미활성.
@@ -338,10 +349,10 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
     setBoundsFilter(null);
     if (typeof window !== 'undefined') {
       const url = new URL(window.location.href);
-      if (url.searchParams.has('cats')) {
-        url.searchParams.delete('cats');
-        window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
-      }
+      if (url.searchParams.has('cats')) url.searchParams.delete('cats');
+      url.searchParams.delete('saved');
+      url.searchParams.delete('fav');
+      window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
     }
   }, []);
 
@@ -362,6 +373,8 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
       const url = new URL(window.location.href);
       url.searchParams.delete('cat');
       url.searchParams.delete('cats');
+      url.searchParams.delete('saved');
+      url.searchParams.delete('fav');
       window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
     }
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -380,6 +393,12 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
 
   const toggleFav = useCallback(
     (vendorId: string) => {
+      if (authLoading) return;
+      // 비로그인: 찜 상태를 토글·저장하지 않고 곧바로 카카오 로그인(회원가입)으로 이동합니다.
+      if (!user) {
+        void signInWithKakao(currentLoginPath());
+        return;
+      }
       const willAdd = !favorites.has(vendorId);
       const next = new Set(favorites);
       if (willAdd) next.add(vendorId);
@@ -389,7 +408,7 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
       if (!willAdd && next.size === 0) setFavOnly(false);
       notify(willAdd ? '찜한 매장에 담았어요' : '찜한 매장에서 뺐어요');
     },
-    [favorites, notify],
+    [favorites, notify, user, authLoading, signInWithKakao],
   );
 
   const handleNearbyClick = useCallback(() => {
@@ -514,7 +533,7 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
 
   const closeDetail = useCallback(() => setSelectedId(null), []);
 
-  const detailFavorite = selectedVendor ? favorites.has(selectedVendor.id) : false;
+  const detailFavorite = selectedVendor && user ? favorites.has(selectedVendor.id) : false;
   const detailDistance = selectedVendor && nearbyPos ? distanceToVendor(nearbyPos, selectedVendor) : null;
 
   const sidebarRef = useRef<HTMLElement | null>(null);
@@ -694,6 +713,7 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
                     </button>
                   </div>
                 )}
+                {!savedLoginRequired && (
                 <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 px-1">
                   <p className="text-[12.5px] text-ink/55">
                     <strong className="font-semibold text-ink">{filtered.length}</strong>곳
@@ -714,8 +734,40 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
                     <span className="hidden text-[11.5px] text-ink/35 lg:inline">카드나 핀을 누르면 왼쪽에 매장 안내가 열려요</span>
                   </div>
                 </div>
+                )}
 
-                {filtered.length === 0 ? (
+                {savedLoginRequired ? (
+                  <section
+                    data-testid="saved-login-required"
+                    aria-label="찜한 매장 로그인 안내"
+                    className="rounded-[22px] border border-line bg-paper p-6 text-center shadow-card"
+                  >
+                    <span className="mx-auto inline-flex h-14 w-14 items-center justify-center rounded-full bg-brass-wash text-brass">
+                      <IconHeart className="h-7 w-7" />
+                    </span>
+                    <p className="mt-4 text-[16px] font-semibold text-ink">로그인 후 찜한 매장을 볼 수 있어요.</p>
+                    <p className="mt-1.5 text-[13px] leading-relaxed text-ink/55">
+                      카카오 계정으로 간편하게 시작하고, 마음에 드는 매장을 저장해 보세요.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => void signInWithKakao(currentLoginPath())}
+                      className="mt-5 inline-flex h-12 w-full max-w-[280px] items-center justify-center gap-2 rounded-xl bg-[#FEE500] px-4 text-[15px] font-semibold text-[#191919] transition hover:brightness-95 active:brightness-90"
+                    >
+                      <KakaoBubbleIcon className="h-[19px] w-[19px]" />
+                      <span>카카오로 시작하기</span>
+                    </button>
+                    <div className="mt-3">
+                      <button
+                        type="button"
+                        onClick={resetFilters}
+                        className="text-[12.5px] font-medium text-brass-ink underline-offset-2 hover:underline"
+                      >
+                        지도로 돌아가기
+                      </button>
+                    </div>
+                  </section>
+                ) : filtered.length === 0 ? (
                   <EmptyState
                     icon={<IconSearch className="h-7 w-7" />}
                     title={favOnly ? '찜한 매장이 없어요' : '조건에 맞는 매장이 없어요'}
@@ -734,7 +786,7 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
                         <VendorCard
                           vendor={vendor}
                           selected={vendor.id === selectedId}
-                          isFavorite={favorites.has(vendor.id)}
+                          isFavorite={user ? favorites.has(vendor.id) : false}
                           distanceKm={nearbyPos ? distanceToVendor(nearbyPos, vendor) : null}
                           onSelect={() => handleSelect(vendor.id)}
                           onToggleFavorite={() => toggleFav(vendor.id)}

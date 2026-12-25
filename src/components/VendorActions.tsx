@@ -8,8 +8,7 @@ import { loadFavorites, writeFavorite } from '@/lib/favorites';
 import { telHref } from '@/lib/format';
 import { shareVendor } from '@/lib/share';
 import type { Vendor } from '@/lib/types';
-import { OPEN_LOGIN_EVENT } from './AuthButton';
-import { useAuth } from './AuthProvider';
+import { currentLoginPath, useAuth } from './AuthProvider';
 import { IconClose, IconExternalLink, IconHeart, IconHeartFilled, IconInstagramCamera, IconNavigation, IconPhone, IconShare, IconTicket } from './icons';
 
 interface VendorActionsProps {
@@ -82,7 +81,7 @@ function detectMobilePlatform(ua: string): MobilePlatform | null {
 
 export default function VendorActions({ vendor, isFavorite, onToggleFavorite, onNotify }: VendorActionsProps) {
   const controlled = typeof onToggleFavorite === 'function';
-  const { user } = useAuth();
+  const { user, loading: authLoading, signInWithKakao } = useAuth();
   /** 이 매장에 지금 발급 가능한 제휴 쿠폰 (나머지 매장은 null) */
   const vendorCoupon = getVendorCoupon(vendor.id);
   const [internalFav, setInternalFav] = useState(false);
@@ -101,8 +100,9 @@ export default function VendorActions({ vendor, isFavorite, onToggleFavorite, on
 
   useEffect(() => {
     if (controlled) return;
-    setInternalFav(loadFavorites().has(vendor.id));
-  }, [controlled, vendor.id]);
+    // 비로그인 상태에서는 찜 상태를 보여 주거나 저장하지 않습니다.
+    setInternalFav(user && !authLoading ? loadFavorites().has(vendor.id) : false);
+  }, [controlled, vendor.id, user, authLoading]);
 
   /* 이 매장의 제휴 쿠폰을 내가 받았는지 — 로그인 사용자가 바뀌거나 쿠폰 상태가 바뀌면 갱신 */
   useEffect(() => {
@@ -172,7 +172,7 @@ export default function VendorActions({ vendor, isFavorite, onToggleFavorite, on
     window.location.href = tmapRouteHref;
   };
 
-  const active = controlled ? Boolean(isFavorite) : internalFav;
+  const active = user ? (controlled ? Boolean(isFavorite) : internalFav) : false;
   const tel = telHref(vendor.phone);
   const kakaoHref = kakaoMapHref(vendor);
   const tmapRouteHref = tmapHref(vendor);
@@ -180,6 +180,12 @@ export default function VendorActions({ vendor, isFavorite, onToggleFavorite, on
   const hasDetailRow = Boolean(vendor.naverMapUrl || instagramUrl);
 
   const handleFavorite = () => {
+    if (authLoading) return;
+    // 비로그인: 찜 상태를 토글·저장하지 않고 곧바로 카카오 로그인(회원가입)으로 이동합니다.
+    if (!user) {
+      void signInWithKakao(currentLoginPath());
+      return;
+    }
     if (onToggleFavorite) {
       onToggleFavorite(vendor.id);
       return;
@@ -200,18 +206,18 @@ export default function VendorActions({ vendor, isFavorite, onToggleFavorite, on
 
   /**
    * 쿠폰 받기 — 제휴 쿠폰이 있는 매장에서만 동작합니다.
+   * - 비로그인: 쿠폰 유무와 상관없이 먼저 로그인 여부를 체크해 곧바로 카카오 로그인(회원가입)으로 이동합니다.
    * - 쿠폰 없는 매장: 기존처럼 안내만
-   * - 비로그인: 안내 + 로그인 모달 열기
    * - 로그인: 즉시 발급(쿠폰당 1장) + 토스트, 이미 쓴 쿠폰은 다시 받을 수 없음
    */
   const handleCoupon = () => {
-    if (!vendorCoupon) {
-      notify('현재 제휴 쿠폰이 없는 매장입니다.');
+    if (authLoading) return;
+    if (!user) {
+      void signInWithKakao(currentLoginPath());
       return;
     }
-    if (!user) {
-      notify('로그인 후 쿠폰을 받을 수 있어요.');
-      window.dispatchEvent(new Event(OPEN_LOGIN_EVENT));
+    if (!vendorCoupon) {
+      notify('현재 제휴 쿠폰이 없는 매장입니다.');
       return;
     }
     const existing = getClaimedCoupon(user.id, vendorCoupon.id);

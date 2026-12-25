@@ -65,6 +65,20 @@ const AUTH_URL_PARAMS = [
   'type',
 ] as const;
 
+/**
+ * 현재 화면 경로(쿼리 포함) — 카카오 로그인 후 이 화면으로 그대로 돌아오도록 redirectTo 에 넘깁니다.
+ * 인증 콜백 파라미터(?code=..., ?state=...)는 제거하고, 해시 토큰도 정리합니다.
+ */
+export function currentLoginPath(): string {
+  if (typeof window === 'undefined') return '/';
+  const url = new URL(window.location.href);
+  for (const key of AUTH_URL_PARAMS) url.searchParams.delete(key);
+  if (/#.*(access_token|refresh_token|error_description|provider_token)=/.test(url.hash)) url.hash = '';
+  const search = url.searchParams.toString();
+  const path = `${url.pathname || '/'}${search ? `?${search}` : ''}${url.hash}`;
+  return path.startsWith('/') ? path : '/';
+}
+
 function cleanAuthParamsFromUrl() {
   if (typeof window === 'undefined') return;
   const url = new URL(window.location.href);
@@ -125,7 +139,8 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
 
   const signInWithKakao = useCallback(async (redirectPath?: string) => {
     setError(null);
-    const safePath = redirectPath && redirectPath.startsWith('/') ? redirectPath : '/';
+    const requested = redirectPath ?? currentLoginPath();
+    const safePath = requested.startsWith('/') ? requested : '/';
     try {
       // 카카오 비즈 앱 전환 전에는 account_email 스코프를 요청하면 KOE205 오류가 나므로
       // 프로필(닉네임·프로필 이미지)만 요청합니다.
