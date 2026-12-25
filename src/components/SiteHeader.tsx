@@ -17,7 +17,8 @@ const SITE_TAGLINE = '결혼 준비, 어디가 좋을지 어디가 좋은지';
 export default function SiteHeader({ onHome }: SiteHeaderProps) {
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-ivory/90 backdrop-blur-md">
-      <div className="mx-auto flex h-16 w-full max-w-[1520px] items-center justify-between gap-2 px-3 sm:gap-3 sm:px-6 lg:px-8">
+      {/* 오른쪽 로그인 버튼이 화면 끝·스크롤바에 잘리지 않도록 좌우 여백을 넉넉히 두고, 로고 영역만 줄어들게 합니다 */}
+      <div className="mx-auto grid h-16 w-full max-w-[1520px] grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-4 sm:gap-3 sm:px-6 lg:px-8 xl:px-12">
         <Link
           href="/"
           onClick={
@@ -49,7 +50,7 @@ export default function SiteHeader({ onHome }: SiteHeaderProps) {
           <span className="hidden min-w-0 truncate text-[13.5px] font-medium text-ink/85 md:block">{SITE_TAGLINE}</span>
         </Link>
 
-        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+        <div className="flex shrink-0 items-center justify-end gap-1 sm:gap-2">
           <AuthButton />
         </div>
       </div>

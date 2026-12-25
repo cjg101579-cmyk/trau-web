@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import BackButton from '@/components/BackButton';
 import Footer from '@/components/Footer';
 import SiteHeader from '@/components/SiteHeader';
 import { IconArrowLeft, IconArrowUpRight } from '@/components/icons';
@@ -14,7 +15,8 @@ export default function AboutPage() {
   return (
     <div className="flex min-h-dvh flex-col bg-ivory">
       <SiteHeader />
-      <main className="mx-auto w-full max-w-3xl flex-1 px-4 pb-10 pt-8 sm:px-6">
+      <main className="mx-auto w-full max-w-3xl flex-1 scroll-mt-20 px-4 pb-10 pt-5 sm:px-6 sm:pt-6">
+        <BackButton fallbackHref="/" className="mb-4" />
         <p className="text-[12px] font-semibold tracking-wide text-brass-ink">All That Planner · 올댓플래너</p>
         <h1 className="mt-2 font-display text-[32px] font-semibold leading-[1.18] tracking-tight text-ink sm:text-[40px]">
           안내

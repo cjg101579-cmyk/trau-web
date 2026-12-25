@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import BackButton from '@/components/BackButton';
 import Footer from '@/components/Footer';
 import SiteHeader from '@/components/SiteHeader';
 import ContactForm from '@/components/ContactForm';
@@ -17,7 +18,8 @@ export default function ContactPage() {
   return (
     <div className="flex min-h-dvh flex-col bg-ivory">
       <SiteHeader />
-      <main className="mx-auto w-full max-w-3xl flex-1 px-4 pb-10 pt-7 sm:px-6 sm:pt-8">
+      <main className="mx-auto w-full max-w-3xl flex-1 scroll-mt-20 px-4 pb-10 pt-5 sm:px-6 sm:pt-6">
+        <BackButton fallbackHref="/" className="mb-4" />
         <p className="text-[12px] font-semibold tracking-wide text-brass-ink">All That Planner · 올댓플래너</p>
         <h1 className="mt-1.5 font-serif text-[28px] font-semibold leading-[1.2] tracking-tight text-ink sm:text-[34px]">
           입점·제휴 문의 · 정보 수정 요청

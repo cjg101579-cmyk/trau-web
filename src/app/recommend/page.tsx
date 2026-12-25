@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import BackButton from '@/components/BackButton';
 import Footer from '@/components/Footer';
 import RecommendWizard, { type RecCategory, type RecVendor } from '@/components/RecommendWizard';
 import SiteHeader from '@/components/SiteHeader';
@@ -41,7 +42,8 @@ export default function RecommendPage() {
   return (
     <div className="flex min-h-dvh flex-col bg-ivory">
       <SiteHeader />
-      <main className="mx-auto w-full max-w-2xl flex-1 px-4 pb-10 pt-5 sm:px-6 sm:pt-7">
+      <main className="mx-auto w-full max-w-2xl flex-1 scroll-mt-20 px-4 pb-10 pt-5 sm:px-6 sm:pt-6">
+        <BackButton fallbackHref="/" className="mb-4" />
         <RecommendWizard categories={categories} vendors={vendors} />
       </main>
       <Footer />

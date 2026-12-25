@@ -1,11 +1,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import BackButton from '@/components/BackButton';
 import Footer from '@/components/Footer';
 import SiteHeader from '@/components/SiteHeader';
 import VendorActions from '@/components/VendorActions';
 import VendorSummaryBox from '@/components/VendorSummaryBox';
-import { IconArrowLeft, IconArrowUpRight, IconMapPin, IconPhone } from '@/components/icons';
+import { IconArrowUpRight, IconMapPin, IconPhone } from '@/components/icons';
 import { CATEGORY_BY_ID } from '@/config/categories';
 import { getSiteUrl } from '@/lib/env';
 import { regionLabel, telHref, vendorPath } from '@/lib/format';
@@ -85,13 +86,9 @@ export default async function VendorDetailPage({ params }: { params: Promise<{ i
   return (
     <div className="flex min-h-dvh flex-col bg-ivory">
       <SiteHeader />
-      <main className="mx-auto w-full max-w-3xl flex-1 px-4 pb-10 pt-6 sm:px-6">
-        <nav aria-label="위치" className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] text-ink/45">
-          <Link href="/" className="inline-flex items-center gap-1.5 transition hover:text-brass-ink">
-            <IconArrowLeft className="h-3.5 w-3.5" />
-            지도로 돌아가기
-          </Link>
-          <span aria-hidden="true">/</span>
+      <main className="mx-auto w-full max-w-3xl flex-1 scroll-mt-20 px-4 pb-10 pt-5 sm:px-6 sm:pt-6">
+        <BackButton fallbackHref="/" />
+        <nav aria-label="위치" className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] text-ink/45">
           <span>{categoryLabel}</span>
           <span aria-hidden="true">/</span>
           <span className="text-ink/60">{vendor.sido} {vendor.sigungu}</span>

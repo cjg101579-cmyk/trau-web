@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import BackButton from '@/components/BackButton';
 import Footer from '@/components/Footer';
 import SiteHeader from '@/components/SiteHeader';
 import { useAuth } from '@/components/AuthProvider';
@@ -134,7 +135,8 @@ export default function CouponsClient() {
   return (
     <div className="flex min-h-dvh flex-col bg-[#FCEFC5] text-[#3D1C02]">
       <SiteHeader />
-      <main className="mx-auto w-full max-w-3xl flex-1 px-4 pb-10 pt-7 sm:px-6 sm:pt-9">
+      <main className="mx-auto w-full max-w-3xl flex-1 scroll-mt-20 px-4 pb-10 pt-5 sm:px-6 sm:pt-6">
+        <BackButton fallbackHref="/" className="mb-4" />
         <p className="text-[12px] font-semibold tracking-wide text-brass-ink">All That Planner · 올댓플래너</p>
         <div className="mt-1.5 flex items-baseline gap-2">
           <h1 className="font-sans text-[28px] font-bold leading-[1.2] tracking-tight text-[#3D1C02] sm:text-[34px]">
