@@ -105,12 +105,12 @@ export default function FilterBar({
         </button>
       </div>
 
-      {/* 카테고리 필터 — 한 줄 알약 칩 바. 모바일은 가로 스크롤(스크롤바 숨김), 데스크톱은 한 줄 정렬 */}
+      {/* 카테고리 필터 — 한 줄의 슬림한 미니 알약 칩 바. 모바일은 가로 스크롤(스크롤바 숨김), 데스크톱은 한 줄 중앙 정렬 */}
       <div
         role="group"
         aria-label="카테고리 필터"
         data-testid="category-chip-bar"
-        className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-0.5 whitespace-nowrap [-ms-overflow-style:none] [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden"
+        className="-mx-4 mt-2.5 flex items-center gap-1.5 overflow-x-auto px-4 pb-0.5 whitespace-nowrap [-ms-overflow-style:none] [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:justify-center sm:gap-2 sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden"
       >
         {categories.map((option) => {
           const selected = option.id === category;
@@ -121,15 +121,15 @@ export default function FilterBar({
               onClick={() => onCategoryChange(option.id)}
               aria-pressed={selected}
               data-category-id={option.id}
-              className={`inline-flex h-10 shrink-0 touch-manipulation items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-[13px] font-medium transition active:scale-[0.98] ${
+              className={`inline-flex h-[30px] shrink-0 touch-manipulation items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-[12.5px] font-medium leading-none tracking-[-0.01em] transition active:scale-[0.98] sm:px-3 ${
                 selected
-                  ? 'border-ink bg-ink text-ivory shadow-card'
-                  : 'border-line-strong bg-white text-ink/80 hover:border-brass/50 hover:text-ink'
+                  ? 'border-ink bg-ink font-semibold text-ivory shadow-[0_1px_2px_rgba(61,28,2,0.18)]'
+                  : 'border-black/10 bg-white/65 text-ink/70 hover:border-brass/40 hover:bg-white hover:text-ink'
               }`}
             >
               <span
                 aria-hidden="true"
-                className={`h-2 w-2 shrink-0 rounded-full ${selected ? 'ring-2 ring-ivory/35' : ''}`}
+                className={`h-1.5 w-1.5 shrink-0 rounded-full ${selected ? 'ring-2 ring-ivory/30' : ''}`}
                 style={{ backgroundColor: option.dotColor ?? FALLBACK_DOT }}
               />
               {option.label}
