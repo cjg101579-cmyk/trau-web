@@ -1,10 +1,14 @@
+import aiSummariesRaw from '@/data/ai_summaries.json';
 import dressRaw from '@/data/dress.json';
 import hanbokRaw from '@/data/hanbok.json';
 import makeupRaw from '@/data/makeup.json';
 import studioRaw from '@/data/studio.json';
 import suitsRaw from '@/data/suits.json';
 import { CATEGORIES, ENABLED_CATEGORIES, type CategoryConfig } from '@/config/categories';
-import type { CategoryId, RawNaverRecord, Vendor } from './types';
+import type { AiSummary, CategoryId, RawNaverRecord, Vendor } from './types';
+
+/** 공개 웹·공식 채널 기반 AI 분석 요약 (src/data/ai_summaries.json) — id 로 조회 */
+const AI_SUMMARIES: Record<string, AiSummary> = (aiSummariesRaw ?? {}) as Record<string, AiSummary>;
 
 type RawRecord = RawNaverRecord & Record<string, unknown>;
 
@@ -99,6 +103,13 @@ export function getVendorsByCategory(category: CategoryId): Vendor[] {
       if (!entry || typeof entry !== 'object') return;
       const record = normalizeRecord(entry as RawRecord, category, index, usedIds);
       if (record) {
+        const ai = AI_SUMMARIES[record.id];
+        if (ai && typeof ai.summary === 'string' && ai.summary.trim()) {
+          record.aiSummary = {
+            summary: ai.summary.trim(),
+            sources: Array.isArray(ai.sources) ? ai.sources.filter((s) => typeof s === 'string' && s.trim()) : [],
+          };
+        }
         vendors.push(record);
       }
     });

@@ -21,17 +21,27 @@ export interface VendorSummaryChip {
 }
 
 export interface VendorSummary {
-  /** 박스 제목 — 담백하게 '매장 안내' */
+  /** 박스 제목 — 팩트 요약은 '매장 안내', AI 분석 요약은 'AI가 분석한 매장' */
   title: string;
-  /** 소개 문장 (업체 제공 글이 있으면 그 글, 없으면 자동 생성 문장) */
+  /** 소개 문장 (업체 제공 글 > AI 분석 요약 > 자동 생성 문장) */
   description: string;
   /** 해당하는 것만 담은 핵심 팩트 칩 */
   chips: VendorSummaryChip[];
-  /** true = 업체가 직접 보내 준 소개글, false = 검증된 필드 자동 요약 */
+  /** true = 업체가 직접 보내 준 소개글, false = AI 분석·자동 요약 */
   isCustom: boolean;
   /** 소개글 출처 */
-  source: 'custom' | 'generated';
+  source: 'custom' | 'ai' | 'generated';
+  /** AI 분석 요약일 때만 붙는 하단 작은 면책 문구 */
+  disclaimer?: string;
 }
+
+/** 박스 제목 — 기본 팩트 요약 */
+const SUMMARY_TITLE = '매장 안내';
+/** 박스 제목 — 공개 웹 기반 AI 분석 요약 */
+const AI_SUMMARY_TITLE = 'AI가 분석한 매장';
+/** AI 분석 요약 하단 면책 문구 */
+const AI_SUMMARY_DISCLAIMER =
+  '공개된 웹·공식 채널 정보를 바탕으로 AI가 요약한 안내예요. 실제 내용과 다를 수 있으니 방문 전 매장에 확인해 주세요.';
 
 /** 문장에 쓰는 카테고리 이름 (매장 명사 포함) */
 const CATEGORY_NOUN: Record<CategoryId, string> = {
@@ -182,11 +192,24 @@ export function buildVendorSummary(vendor: Vendor): VendorSummary {
   const custom = trimStr(vendor.customDescription);
   if (custom) {
     return {
-      title: '매장 안내',
+      title: SUMMARY_TITLE,
       description: custom,
       chips,
       isCustom: true,
       source: 'custom',
+    };
+  }
+
+  // 공개 웹·공식 채널에서 확인한 정보로 만든 AI 분석 요약이 있으면 노출
+  const aiSummary = trimStr(vendor.aiSummary?.summary);
+  if (aiSummary) {
+    return {
+      title: AI_SUMMARY_TITLE,
+      description: aiSummary,
+      chips,
+      isCustom: false,
+      source: 'ai',
+      disclaimer: AI_SUMMARY_DISCLAIMER,
     };
   }
 
@@ -212,7 +235,7 @@ export function buildVendorSummary(vendor: Vendor): VendorSummary {
   const follow = follows[variantIndex(`${vendor.id}:follow`, follows.length)];
 
   return {
-    title: '매장 안내',
+    title: SUMMARY_TITLE,
     description: `${opener} ${follow}`,
     chips,
     isCustom: false,

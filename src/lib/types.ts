@@ -47,6 +47,14 @@ export interface RawNaverRecord {
   customDescription?: string;
 }
 
+/** 공개 웹·공식 채널에서 확인한 정보만으로 AI가 요약한 매장 안내 (src/data/ai_summaries.json) */
+export interface AiSummary {
+  /** 2~3줄 자연스러운 요약 */
+  summary: string;
+  /** 확인에 사용한 공개 출처(공식 홈페이지·공개 기사 등) */
+  sources: string[];
+}
+
 /** 앱 내부에서 공통으로 쓰는 정규화된 매장 모델 */
 export interface Vendor {
   /** URL 에 들어가는 고유 ID (네이버 플레이스 ID, 없으면 v-번호) */
@@ -72,6 +80,8 @@ export interface Vendor {
   order: number;
   /** 업체가 직접 보내 준 소개글 — 있으면 자동 요약 대신 우선 노출 */
   customDescription?: string;
+  /** 공개 웹 기반 AI 분석 요약 — 있으면 'AI가 분석한 매장' 박스로 노출 */
+  aiSummary?: AiSummary;
 }
 
 export interface UserPosition {
