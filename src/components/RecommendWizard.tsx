@@ -6,7 +6,14 @@ import { useRouter } from 'next/navigation';
 import { FAVORITES_CHANGED_EVENT, loadFavorites, writeFavorite } from '@/lib/favorites';
 import { replaceUrlSilently } from '@/lib/nav';
 import { formatDistance, haversineKm } from '@/lib/geo';
-import { shortSidoName } from '@/lib/regions';
+import {
+  canonicalSido,
+  normalizeRegionTokens,
+  regionTokenMatches,
+  sameSido,
+  shortSidoName,
+  shortSigunguName,
+} from '@/lib/regions';
 import type { CategoryId, UserPosition } from '@/lib/types';
 import { VENDOR_COUPONS } from '@/config/coupons';
 import { FEATURED_VENDOR_IDS } from '@/config/featured';
@@ -44,6 +51,8 @@ export interface RecVendor {
   lat: number | null;
   lng: number | null;
   hasInstagram: boolean;
+  /** AI가 분석한 매장 요약(ai_summaries.json)이 있는지 */
+  hasAiSummary: boolean;
   hasCoupon: boolean;
 }
 
@@ -60,6 +69,23 @@ type Region =
   | { kind: 'sigungu'; label: string; sido: string; sigungu: string; districts?: string[]; searchQuery: string }
   | { kind: 'keyword'; label: string; query: string; searchQuery: string }
   | { kind: 'near'; label: string; searchQuery: string };
+
+interface RegionSuggestion {
+  key: string;
+  kind: 'sido' | 'sigungu';
+  sido: string;
+  sigungu?: string;
+  count: number;
+  /** 드롭다운에 보여 줄 이름 (예: '부산 전체', '부산 부산진구') */
+  label: string;
+}
+
+/** 인기 지역 칩이 지금 선택된 지역과 같은 곳을 가리키는지 (부산 ↔ 부산 전체처럼 이름이 달라도 같은 시·도면 활성) */
+function isChipActive(region: Region | null, chipRegion: Region): boolean {
+  if (!region || region.kind !== chipRegion.kind) return false;
+  if (region.kind === 'sido' && chipRegion.kind === 'sido') return sameSido(region.sido, chipRegion.sido);
+  return region.label === chipRegion.label;
+}
 
 const REGION_CHIPS: { id: string; label: string; region: Region }[] = [
   { id: 'seoul', label: '서울 전체', region: { kind: 'sido', label: '서울 전체', sido: '서울특별시', searchQuery: '서울' } },
@@ -101,32 +127,28 @@ function compactText(value: string): string {
   return value.toLowerCase().replace(/\s+/g, '');
 }
 
-/** 시·군·구 이름에서 행정 접미사(시·군·구)를 떼어 검색 매칭에 함께 사용합니다. ("강남구" → "강남") */
-function shortSigunguName(sigungu: string): string {
-  const stripped = sigungu.replace(/(특별시|광역시|특별자치시|특별자치도|도|시|군|구)$/, '').trim();
-  return stripped.length >= 2 ? stripped : sigungu;
-}
-
 function matchesRegion(vendor: RecVendor, region: Region): boolean {
   switch (region.kind) {
     case 'all':
     case 'near':
       return true;
     case 'sido':
-      return vendor.sido === region.sido;
+      // '부산' 같은 약칭과 데이터의 공식 명칭('부산광역시')을 같은 지역으로 봅니다.
+      return sameSido(vendor.sido, region.sido);
     case 'sigungu': {
-      if (vendor.sido !== region.sido || vendor.sigungu !== region.sigungu) return false;
+      if (!sameSido(vendor.sido, region.sido) || vendor.sigungu.trim() !== region.sigungu.trim()) return false;
       if (region.districts && region.districts.length > 0) {
         return region.districts.some((district) => vendor.address.includes(district));
       }
       return true;
     }
     case 'keyword': {
-      const tokens = region.query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      const tokens = normalizeRegionTokens(region.query);
       if (tokens.length === 0) return true;
       const haystack = [
         vendor.name,
         vendor.sido,
+        canonicalSido(vendor.sido),
         shortSidoName(vendor.sido),
         vendor.sigungu,
         shortSigunguName(vendor.sigungu),
@@ -135,7 +157,7 @@ function matchesRegion(vendor: RecVendor, region: Region): boolean {
         .join(' ')
         .toLowerCase();
       const compact = compactText(haystack);
-      return tokens.every((token) => haystack.includes(token) || compact.includes(compactText(token)));
+      return tokens.every((token) => regionTokenMatches(token, haystack, compact));
     }
   }
 }
@@ -223,8 +245,11 @@ function rankVendors(list: RecVendor[], basis: Basis, userPos: UserPosition | nu
     });
   }
   if (basis === 'featured') {
-    // '올 댓 플래너 추천 매장' — 우선 노출 ID 배치는 generate 에서 처리하고, 나머지는 랜덤 순서
-    return shuffled(list);
+    // '올 댓 플래너 추천 매장' — AI 분석 요약이 있는 매장을 먼저, 각 티어 안에서는 랜덤 순서
+    // (수동 우선 노출 ID 배치는 generate 에서 처리)
+    const withAi = shuffled(list.filter((vendor) => vendor.hasAiSummary));
+    const withoutAi = shuffled(list.filter((vendor) => !vendor.hasAiSummary));
+    return [...withAi, ...withoutAi];
   }
   if (basis === 'instagram') {
     const order = shuffled(list);
@@ -396,29 +421,89 @@ export default function RecommendWizard({ categories, vendors }: RecommendWizard
     return map;
   }, [vendors]);
 
-  /** 직접 지역명 검색용 시·군·구 목록 */
-  const sigunguOptions = useMemo(() => {
-    const map = new Map<string, { key: string; sido: string; sigungu: string; count: number }>();
+  /** 직접 지역명 검색용 시·도 전체 목록 (매장 수 내림차순) */
+  const sidoOptions = useMemo(() => {
+    const map = new Map<string, { sido: string; count: number }>();
     for (const vendor of vendors) {
-      if (!vendor.sido || !vendor.sigungu) continue;
-      const key = `${vendor.sido}::${vendor.sigungu}`;
-      const entry = map.get(key);
+      if (!vendor.sido) continue;
+      const sido = canonicalSido(vendor.sido);
+      const entry = map.get(sido);
       if (entry) entry.count += 1;
-      else map.set(key, { key, sido: vendor.sido, sigungu: vendor.sigungu, count: 1 });
+      else map.set(sido, { sido, count: 1 });
     }
-    return [...map.values()].sort((a, b) => b.count - a.count || a.sigungu.localeCompare(b.sigungu, 'ko'));
+    return [...map.values()].sort((a, b) => b.count - a.count || a.sido.localeCompare(b.sido, 'ko'));
   }, [vendors]);
 
-  const suggestions = useMemo(() => {
-    const query = compactText(regionQuery.trim());
-    if (!query) return [];
-    return sigunguOptions
+  /** 직접 지역명 검색용 시·군·구 목록 (동 이름으로 찾을 때를 대비해 주소 문자열도 함께 가집니다) */
+  const sigunguOptions = useMemo(() => {
+    const map = new Map<string, { key: string; sido: string; sigungu: string; count: number; addresses: string[] }>();
+    for (const vendor of vendors) {
+      if (!vendor.sido || !vendor.sigungu) continue;
+      const sido = canonicalSido(vendor.sido);
+      const key = `${sido}::${vendor.sigungu}`;
+      const entry = map.get(key);
+      if (entry) {
+        entry.count += 1;
+        if (vendor.address) entry.addresses.push(vendor.address);
+      } else {
+        map.set(key, {
+          key,
+          sido,
+          sigungu: vendor.sigungu,
+          count: 1,
+          addresses: vendor.address ? [vendor.address] : [],
+        });
+      }
+    }
+    return [...map.values()]
+      .map((option) => ({ ...option, addressHaystack: compactText(option.addresses.join(' ')) }))
+      .sort((a, b) => b.count - a.count || a.sigungu.localeCompare(b.sigungu, 'ko'));
+  }, [vendors]);
+
+  /** 드롭다운 항목: 시·도 전체('부산 전체')가 항상 시·군·구 목록보다 맨 위에 옵니다. */
+  const suggestions = useMemo<RegionSuggestion[]>(() => {
+    const compactQuery = compactText(regionQuery.trim()).replace(/전체$/, '');
+    if (!compactQuery) return [];
+
+    const sidoMatches: RegionSuggestion[] = sidoOptions
       .filter((option) => {
-        const haystack = compactText(`${shortSidoName(option.sido)} ${option.sido} ${option.sigungu} ${shortSigunguName(option.sigungu)}`);
-        return haystack.includes(query);
+        const names = [compactText(option.sido), compactText(shortSidoName(option.sido))];
+        return names.some((name) => name.startsWith(compactQuery) || compactQuery.startsWith(name));
       })
-      .slice(0, 8);
-  }, [regionQuery, sigunguOptions]);
+      .map((option) => ({
+        key: `sido::${option.sido}`,
+        kind: 'sido',
+        sido: option.sido,
+        count: option.count,
+        label: `${shortSidoName(option.sido)} 전체`,
+      }));
+
+    const sigunguMatches: RegionSuggestion[] = sigunguOptions
+      .map((option) => {
+        const shortSido = shortSidoName(option.sido);
+        const nameHaystack = compactText(
+          `${shortSido} ${option.sido} ${shortSido}${option.sigungu} ${option.sigungu} ${shortSigunguName(option.sigungu)}`,
+        );
+        const nameMatch = nameHaystack.includes(compactQuery);
+        // 이름이 맞으면 먼저, 아니면 주소(동 이름 등) 안에 검색어가 있을 때 그 시·군·구를 보여 줍니다. ('성수' → 서울 성동구)
+        const addressMatch = !nameMatch && option.addressHaystack.includes(compactQuery);
+        return { option, nameMatch, addressMatch };
+      })
+      .filter((entry) => entry.nameMatch || entry.addressMatch)
+      // 세종특별자치시처럼 시·도와 시·군·구 이름이 같은 항목은 '세종 전체' 하나로 합칩니다.
+      .filter((entry) => shortSigunguName(entry.option.sigungu) !== shortSidoName(entry.option.sido))
+      .sort((a, b) => Number(b.nameMatch) - Number(a.nameMatch) || b.option.count - a.option.count)
+      .map(({ option }) => ({
+        key: `sigungu::${option.key}`,
+        kind: 'sigungu',
+        sido: option.sido,
+        sigungu: option.sigungu,
+        count: option.count,
+        label: `${shortSidoName(option.sido)} ${option.sigungu}`,
+      }));
+
+    return [...sidoMatches, ...sigunguMatches].slice(0, 8);
+  }, [regionQuery, sidoOptions, sigunguOptions]);
 
   const orderedCats = useMemo(
     () => categories.map((category) => category.id).filter((id) => selectedCats.includes(id)),
@@ -707,10 +792,11 @@ export default function RecommendWizard({ categories, vendors }: RecommendWizard
 
   const pickSigungu = useCallback(
     (option: { sido: string; sigungu: string }) => {
+      const sido = canonicalSido(option.sido);
       pickRegion({
         kind: 'sigungu',
-        label: `${shortSidoName(option.sido)} ${option.sigungu}`,
-        sido: option.sido,
+        label: `${shortSidoName(sido)} ${option.sigungu}`,
+        sido,
         sigungu: option.sigungu,
         searchQuery: shortSigunguName(option.sigungu),
       });
@@ -718,24 +804,26 @@ export default function RecommendWizard({ categories, vendors }: RecommendWizard
     [pickRegion],
   );
 
-  const pickKeyword = useCallback(
-    (raw: string) => {
-      const query = raw.trim();
-      if (!query) return;
-      // 정확히 같은 시·군·구가 하나만 있으면 그 지역으로 바로 고릅니다.
-      const exact = sigunguOptions.find(
-        (option) =>
-          option.sigungu === query ||
-          shortSigunguName(option.sigungu) === query ||
-          `${shortSidoName(option.sido)} ${option.sigungu}` === query,
-      );
-      if (exact) {
-        pickSigungu(exact);
-        return;
-      }
-      pickRegion({ kind: 'keyword', label: `‘${query}’`, query, searchQuery: query });
+  const pickSido = useCallback(
+    (sido: string) => {
+      const official = canonicalSido(sido);
+      pickRegion({
+        kind: 'sido',
+        label: `${shortSidoName(official)} 전체`,
+        sido: official,
+        searchQuery: shortSidoName(official),
+      });
     },
-    [pickRegion, pickSigungu, sigunguOptions],
+    [pickRegion],
+  );
+
+  /** 드롭다운에서 고른 항목('부산 전체' 또는 '부산 부산진구')을 적용합니다. */
+  const pickSuggestion = useCallback(
+    (option: RegionSuggestion) => {
+      if (option.kind === 'sido') pickSido(option.sido);
+      else if (option.sigungu) pickSigungu({ sido: option.sido, sigungu: option.sigungu });
+    },
+    [pickSido, pickSigungu],
   );
 
   /* ── 2단계 ── */
@@ -772,7 +860,10 @@ export default function RecommendWizard({ categories, vendors }: RecommendWizard
             )
           : [];
       const featuredIds = new Set(featuredInCat.map((vendor) => vendor.id));
-      const poolSource = featuredIds.size > 0 ? catVendors.filter((vendor) => !featuredIds.has(vendor.id)) : catVendors;
+      const basePoolSource = featuredIds.size > 0 ? catVendors.filter((vendor) => !featuredIds.has(vendor.id)) : catVendors;
+      // '올 댓 플래너 추천 매장'은 인스타그램으로 실제 운영을 확인할 수 있는 매장만 추천합니다.
+      const poolSource =
+        basis === 'featured' ? basePoolSource.filter((vendor) => vendor.hasInstagram) : basePoolSource;
       const pool: PoolResult = buildPool(poolSource, region, userPos);
       const candidates = [
         ...featuredInCat,
@@ -940,7 +1031,7 @@ export default function RecommendWizard({ categories, vendors }: RecommendWizard
           <p className="mt-6 text-[12px] font-semibold text-ink/60">인기 지역</p>
           <div className="mt-2.5 flex flex-wrap gap-2">
             {REGION_CHIPS.map((chip) => {
-              const active = region !== null && region.kind === chip.region.kind && region.label === chip.region.label;
+              const active = isChipActive(region, chip.region);
               return (
                 <button
                   key={chip.id}
@@ -998,10 +1089,8 @@ export default function RecommendWizard({ categories, vendors }: RecommendWizard
                 onFocus={() => setSuggestOpen(true)}
                 onBlur={() => setTimeout(() => setSuggestOpen(false), 140)}
                 onKeyDown={(event) => {
-                  if (event.key !== 'Enter') return;
-                  event.preventDefault();
-                  if (suggestions.length > 0) pickSigungu(suggestions[0]);
-                  else if (regionQuery.trim()) pickKeyword(regionQuery);
+                  // Enter로는 아무것도 자동 선택하지 않습니다. 드롭다운 항목을 직접 눌러 골라야 지역이 정해집니다.
+                  if (event.key === 'Enter') event.preventDefault();
                 }}
                 type="search"
                 enterKeyHint="search"
@@ -1026,6 +1115,12 @@ export default function RecommendWizard({ categories, vendors }: RecommendWizard
               )}
             </div>
 
+            {suggestOpen && regionQuery.trim() && suggestions.length === 0 && (
+              <p className="mt-2 rounded-2xl border border-line bg-white px-3.5 py-3 text-[12.5px] leading-relaxed text-ink/55">
+                ‘{regionQuery.trim()}’에 해당하는 지역이 없어요. 시·도나 시·군·구 이름으로 다시 찾아 주세요. (예: 부산, 강동구, 수원시)
+              </p>
+            )}
+
             {suggestOpen && regionQuery.trim() && suggestions.length > 0 && (
               <ul className="mt-2 overflow-hidden rounded-2xl border border-line bg-white shadow-lift" role="listbox" aria-label="지역 검색 결과">
                 {suggestions.map((option) => (
@@ -1035,31 +1130,19 @@ export default function RecommendWizard({ categories, vendors }: RecommendWizard
                       role="option"
                       aria-selected={false}
                       onMouseDown={(event) => event.preventDefault()}
-                      onClick={() => pickSigungu(option)}
+                      data-region-kind={option.kind}
+                      onClick={() => pickSuggestion(option)}
                       className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-[13.5px] font-medium text-ink/80 transition hover:bg-ivory/60"
                     >
                       <span className="inline-flex min-w-0 items-center gap-1.5">
                         <IconMapPin className="h-3.5 w-3.5 shrink-0 text-brass/80" />
-                        <span className="truncate">
-                          {shortSidoName(option.sido)} {option.sigungu}
-                        </span>
+                        <span className="truncate">{option.label}</span>
                       </span>
                       <span className="shrink-0 text-[11.5px] text-ink/40">{option.count}곳</span>
                     </button>
                   </li>
                 ))}
               </ul>
-            )}
-
-            {regionQuery.trim() && (
-              <button
-                type="button"
-                onMouseDown={(event) => event.preventDefault()}
-                onClick={() => pickKeyword(regionQuery)}
-                className="mt-2 text-[12.5px] font-medium text-brass-ink underline-offset-2 hover:underline"
-              >
-                ‘{regionQuery.trim()}’ 검색 결과 전체에서 찾기
-              </button>
             )}
           </div>
 
@@ -1252,11 +1335,13 @@ export default function RecommendWizard({ categories, vendors }: RecommendWizard
               const category = categories.find((item) => item.id === section.categoryId);
               if (!category) return null;
               // 선택한 지역에 이 카테고리 매장이 하나도 없는지 (빈 결과 안내 문구 구분용)
-              const regionHasCategoryVendors = (vendorsByCategory.get(section.categoryId) ?? []).some((vendor) =>
+              const regionCategoryVendors = (vendorsByCategory.get(section.categoryId) ?? []).filter((vendor) =>
                 region.kind === 'near'
                   ? (distanceToUser(userPos, vendor) ?? Infinity) <= NEAR_RADIUS_KM
                   : matchesRegion(vendor, region),
               );
+              const regionHasCategoryVendors = regionCategoryVendors.length > 0;
+              const regionHasInstagramVendors = regionCategoryVendors.some((vendor) => vendor.hasInstagram);
               return (
                 <section key={section.categoryId} className="mt-6" aria-label={`${category.label} 추천 매장`}>
                   <div className="flex items-center justify-between gap-2 px-0.5">
@@ -1286,7 +1371,9 @@ export default function RecommendWizard({ categories, vendors }: RecommendWizard
                         ? '이 지역에는 등록된 매장이 아직 없어요.'
                         : basis === 'coupon'
                           ? '이 카테고리에는 쿠폰 있는 매장이 아직 없어요.'
-                          : '조건에 맞는 매장이 없어요.'}
+                          : basis === 'featured' && !regionHasInstagramVendors
+                            ? '이 지역에는 조건에 맞는 추천 매장이 아직 없어요.'
+                            : '조건에 맞는 매장이 없어요.'}
                     </p>
                   )}
                 </section>

@@ -3,7 +3,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { shortSidoName } from '@/lib/regions';
+import {
+  canonicalSido,
+  normalizeRegionTokens,
+  regionTokenMatches,
+  shortSidoName,
+  shortSigunguName,
+} from '@/lib/regions';
 import { distanceToVendor } from '@/lib/geo';
 import { vendorPath } from '@/lib/format';
 import { loadFavorites, writeFavorite } from '@/lib/favorites';
@@ -63,12 +69,6 @@ function geoErrorMessage(error: GeolocationPositionError): string {
     return '현재 위치를 찾는 데 시간이 오래 걸려요. 잠시 후 다시 시도해 주세요.';
   }
   return '현재 위치를 찾지 못했어요. 잠시 후 다시 시도해 주세요.';
-}
-
-/** 시·군·구 이름에서 행정 접미사(구·시·군)를 떼어 검색 매칭에 함께 사용합니다. ("강남구" → "강남") */
-function shortSigunguName(sigungu: string): string {
-  const stripped = sigungu.replace(/(특별시|광역시|특별자치시|특별자치도|도|시|군|구)$/, '').trim();
-  return stripped.length >= 2 ? stripped : '';
 }
 
 export default function Explorer({ categories, vendorsByCategory, naver, initialCategory }: ExplorerProps) {
@@ -344,10 +344,8 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
   const searchPlaceholder = activeChip?.placeholder ?? '지역·매장 검색';
 
   const normalizedQuery = query.trim().toLowerCase();
-  const queryTokens = useMemo(
-    () => normalizedQuery.split(/\s+/).filter(Boolean),
-    [normalizedQuery],
-  );
+  // '부산 전체'처럼 뒤에 '전체'가 붙은 검색어도 '부산'으로 찾습니다.
+  const queryTokens = useMemo(() => normalizeRegionTokens(normalizedQuery), [normalizedQuery]);
 
   const filtered = useMemo(() => {
     let list = categoryVendors.filter((vendor) => {
@@ -371,6 +369,7 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
         const haystack = [
           vendor.name,
           vendor.sido,
+          canonicalSido(vendor.sido),
           shortSidoName(vendor.sido),
           vendor.sigungu,
           shortSigunguName(vendor.sigungu),
@@ -384,9 +383,7 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
           .join(' ')
           .toLowerCase();
         const compactHaystack = compactText(haystack);
-        const matches = queryTokens.every(
-          (token) => haystack.includes(token) || compactHaystack.includes(compactText(token)),
-        );
+        const matches = queryTokens.every((token) => regionTokenMatches(token, haystack, compactHaystack));
         if (!matches) return false;
       }
       return true;
@@ -413,7 +410,7 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
 
   const nearbyPos = nearby && userPos ? userPos : null;
 
-  const hasActiveFilters = normalizedQuery !== '' || favOnly || boundsFilter !== null;
+  const hasActiveFilters = queryTokens.length > 0 || favOnly || boundsFilter !== null;
   /** /?saved=1 직접 진입한 비로그인 사용자 — 찜 목록 대신 로그인 안내를 보여 줍니다 */
   const savedLoginRequired = favOnly && !authLoading && !user;
 

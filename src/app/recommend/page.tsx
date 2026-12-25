@@ -32,6 +32,7 @@ export default function RecommendPage() {
       lat: vendor.lat,
       lng: vendor.lng,
       hasInstagram: !!vendor.instagramUrl,
+      hasAiSummary: !!vendor.aiSummary,
       hasCoupon: couponVendorIds.has(vendor.id),
     })),
   );
