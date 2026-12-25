@@ -506,7 +506,7 @@ export default function RecommendWizard({ categories, vendors }: RecommendWizard
         label: `${shortSidoName(option.sido)} 전체`,
       }));
 
-    const sigunguMatches: RegionSuggestion[] = sigunguOptions
+    const sigunguCandidates = sigunguOptions
       .map((option) => {
         const shortSido = shortSidoName(option.sido);
         const nameHaystack = compactText(
@@ -519,7 +519,15 @@ export default function RecommendWizard({ categories, vendors }: RecommendWizard
       })
       .filter((entry) => entry.nameMatch || entry.addressMatch)
       // 세종특별자치시처럼 시·도와 시·군·구 이름이 같은 항목은 '세종 전체' 하나로 합칩니다.
-      .filter((entry) => shortSigunguName(entry.option.sigungu) !== shortSidoName(entry.option.sido))
+      .filter((entry) => shortSigunguName(entry.option.sigungu) !== shortSidoName(entry.option.sido));
+
+    // 시·도 / 시·군·구 이름에 직접 맞는 항목이 하나라도 있으면, 하위 주소(동·면·도로명)에서만
+    // 우연히 걸린 항목은 제외합니다. ('강동' → 서울 강동구만, 강릉시 강동면 제외)
+    // '성수'·'청담'처럼 이름 매칭이 0건일 때만 주소 매칭 항목을 보여 줍니다.
+    const hasNameMatch = sidoMatches.length > 0 || sigunguCandidates.some((entry) => entry.nameMatch);
+
+    const sigunguMatches: RegionSuggestion[] = sigunguCandidates
+      .filter((entry) => !hasNameMatch || entry.nameMatch)
       .sort((a, b) => Number(b.nameMatch) - Number(a.nameMatch) || b.option.count - a.option.count)
       .map(({ option }) => ({
         key: `sigungu::${option.key}`,
