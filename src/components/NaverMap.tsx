@@ -40,7 +40,7 @@ type MapStatus = 'no-key' | 'loading' | 'ready' | 'error';
  * — 맞춤정장: 녹색 핀(#16A34A / 선택 #14532D)
  * — 한복: 버건디 핀(#9F1239 / 선택 #6E0D28)
  * — 촬영 스튜디오: 파란 핀(#2563EB / 선택 #1E3A8A)
- * — 헤어 메이크업: 보라 핀(#9333EA / 선택 #581C87)
+ * — 헤어, 메이크업: 보라 핀(#9333EA / 선택 #581C87)
  */
 function pinIcon(naver: NaverMaps, selected: boolean, category: CategoryId | string) {
   const meta = CATEGORY_BY_ID[category as CategoryId]?.map;
@@ -349,7 +349,7 @@ export default function NaverMap({
         sigungu: vendor.sigungu,
       }));
 
-    // 클러스터 배지 색: 맞춤정장=#15803D, 한복=#9F1239, 촬영 스튜디오=#1D4ED8, 헤어 메이크업=#7E22CE, 전체=다크 에스프레소(#3D1C02)
+    // 클러스터 배지 색: 맞춤정장=#15803D, 한복=#9F1239, 촬영 스튜디오=#1D4ED8, 헤어, 메이크업=#7E22CE, 전체=다크 에스프레소(#3D1C02)
     const clusterColor =
       filter === 'all'
         ? ALL_CHIP_CONFIG.cluster

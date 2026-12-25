@@ -5,7 +5,7 @@ import type { CategoryChipMeta, CategoryFilter } from '@/lib/types';
 import { IconCheck, IconChevronDown } from './icons';
 
 interface CategorySelectProps {
-  /** 전체 · 맞춤정장,예복 · 한복 · 촬영 스튜디오 · 헤어 메이크업 */
+  /** 전체 · 맞춤정장,예복 · 한복 · 촬영 스튜디오 · 헤어, 메이크업 */
   options: CategoryChipMeta[];
   value: CategoryFilter;
   onChange: (id: CategoryFilter) => void;

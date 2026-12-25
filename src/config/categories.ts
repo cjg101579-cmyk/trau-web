@@ -115,10 +115,10 @@ export const CATEGORIES: CategoryConfig[] = [
   },
   {
     id: 'makeup',
-    label: '헤어 메이크업',
-    chipLabel: '헤어 메이크업',
+    label: '헤어, 메이크업',
+    chipLabel: '헤어, 메이크업',
     labelEn: 'Hair & Makeup',
-    tagline: '네이버지도 기준 전국 헤어 메이크업 매장',
+    tagline: '네이버지도 기준 전국 헤어, 메이크업 매장',
     dataFile: 'makeup.json',
     enabled: true,
     map: {
@@ -132,8 +132,8 @@ export const CATEGORIES: CategoryConfig[] = [
       activeBg: '#7E22CE',
       mark: 'dot',
     },
-    searchPlaceholder: '헤어 메이크업 검색',
-    keywords: ['헤어', '메이크업', '웨딩헤어', '웨딩메이크업', '혼주메이크업', '혼주헤어', '웨딩 헤어 메이크업', '헤어메이크업', '웨딩 헤어', '웨딩 메이크업'],
+    searchPlaceholder: '헤어, 메이크업 검색',
+    keywords: ['헤어', '메이크업', '웨딩헤어', '웨딩메이크업', '혼주메이크업', '혼주헤어', '웨딩 헤어 메이크업', '헤어, 메이크업', '헤어메이크업', '웨딩 헤어', '웨딩 메이크업'],
   },
   {
     id: 'dress',

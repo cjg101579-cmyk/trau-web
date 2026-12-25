@@ -14,7 +14,7 @@ interface FilterBarProps {
   geoStatus: GeoStatus;
   geoMessage: string;
   onNearbyClick: () => void;
-  /** 검색창 앞쪽 드롭다운 옵션 (전체 · 맞춤정장,예복 · 한복 · 촬영 스튜디오 · 헤어 메이크업) */
+  /** 검색창 앞쪽 드롭다운 옵션 (전체 · 맞춤정장,예복 · 한복 · 촬영 스튜디오 · 헤어, 메이크업) */
   categories: CategoryChipMeta[];
   category: CategoryFilter;
   onCategoryChange: (id: CategoryFilter) => void;

@@ -8,7 +8,7 @@
 --
 -- 카테고리 확장
 --   category check 제약에 'suit', 'hanbok', 'studio', 'makeup', 'dress' 가 이미 포함되어 있어
---   한복·촬영 스튜디오·헤어 메이크업·드레스 데이터는 행을 추가하기만 하면 됩니다.
+--   한복·촬영 스튜디오·헤어, 메이크업·드레스 데이터는 행을 추가하기만 하면 됩니다.
 --   (프론트 노출은 src/config/categories.ts 의 enabled 로 켭니다)
 -- ════════════════════════════════════════════════════════════════════════════
 
@@ -34,7 +34,7 @@ create table if not exists public.vendors (
 
 comment on table  public.vendors                  is 'Trau · 트라우 매장 목록 — 맞춤정장(497곳)에서 시작해 한복·스튜디오·드레스로 확장';
 comment on column public.vendors.id               is '고유 ID — 네이버 플레이스 ID, 없으면 v-번호';
-comment on column public.vendors.category         is 'suit(맞춤정장) | hanbok(맞춤한복) | studio(촬영 스튜디오) | makeup(헤어 메이크업) | dress(드레스)';
+comment on column public.vendors.category         is 'suit(맞춤정장) | hanbok(맞춤한복) | studio(촬영 스튜디오) | makeup(헤어, 메이크업) | dress(드레스)';
 comment on column public.vendors.region_rank      is '시·군·구 안에서의 추천 순위 (1 = 지역 대표)';
 comment on column public.vendors.selection_reason is '지역 대표로 선정한 근거 (매장 상세·지도 패널에 표시)';
 comment on column public.vendors.is_active        is 'false 이면 공개 읽기에서 제외 — 관리자(service_role)만 수정';
