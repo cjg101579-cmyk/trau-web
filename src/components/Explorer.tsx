@@ -8,6 +8,14 @@ import { distanceToVendor } from '@/lib/geo';
 import { vendorPath } from '@/lib/format';
 import { loadFavorites, writeFavorite } from '@/lib/favorites';
 import { preloadNaverMaps } from '@/lib/naverMaps';
+import {
+  clearExplorerState,
+  consumeBackNavigationFlag,
+  readExplorerState,
+  replaceUrlSilently,
+  writeExplorerState,
+  type ExplorerStoredState,
+} from '@/lib/nav';
 import { CATEGORY_BY_ID } from '@/config/categories';
 import type {
   CategoryChipMeta,
@@ -87,10 +95,13 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
   const deepLinkFocusRef = useRef(false);
   /** 뒤로가기로 돌아왔을 때 복원할 목록 스크롤 위치 */
   const pendingScrollRef = useRef<number | null>(null);
+  /** 최초 1회 마운트 복원(URL·sessionStorage)을 마쳤는지 — 복원 전 빈 상태로 저장되지 않게 합니다 */
+  const [hydrated, setHydrated] = useState(false);
 
   /* 브라우저 저장소의 찜 목록 불러오기 + 공유 링크(?v=) 초기 선택 + 지도 보기(?view=map) 진입 */
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
+    const backNav = consumeBackNavigationFlag();
     /* 매장 상세로 떠나기 전 목록 스크롤 위치가 남아 있으면 같은 주소(검색·보기 상태)일 때만 복원합니다. */
     try {
       const savedRaw = window.sessionStorage.getItem(EXPLORER_SCROLL_KEY);
@@ -104,6 +115,48 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
     } catch {
       // 저장소를 쓸 수 없는 환경에서는 스크롤 복원 없이 계속 동작합니다.
     }
+
+    /* ① 주소창에 검색·필터 상태(q/cat/cats/view/saved/v)가 있으면 언제나 그것을 최우선으로 반영합니다.
+          ② 매장 상세 등에서 '← 이전'으로 돌아온 것이라면 sessionStorage에 저장해 둔 마지막 상태 중
+             주소창에 없는 항목만 보완해 그 화면을 그대로 복원합니다. (예: ?v= 공유 링크가 ?cat=... 로 정리된 뒤 복귀) */
+    const urlHasState = ['q', 'cat', 'cats', 'view', 'saved', 'fav', 'v'].some((key) => params.has(key));
+    const stored = backNav ? readExplorerState() : null;
+    if (stored) {
+      let changed = false;
+      if (!params.has('q') && stored.q && stored.q.trim()) {
+        params.set('q', stored.q.trim());
+        changed = true;
+      }
+      if (!params.has('cat') && !params.has('cats')) {
+        if (stored.cats && stored.cats.length > 1) {
+          params.set('cats', stored.cats.join(','));
+          changed = true;
+        } else if (stored.cat && stored.cat !== 'all') {
+          params.set('cat', stored.cat);
+          changed = true;
+        }
+      }
+      if (!params.has('view') && stored.view === 'map') {
+        params.set('view', 'map');
+        changed = true;
+      }
+      if (!params.has('saved') && !params.has('fav') && stored.saved) {
+        params.set('saved', '1');
+        changed = true;
+      }
+      if (stored.v) {
+        params.set('v', stored.v);
+        changed = true;
+      }
+      if (changed) {
+        const restoredQuery = params.toString();
+        replaceUrlSilently(`${window.location.pathname}?${restoredQuery}${window.location.hash}`);
+      }
+    } else if (!urlHasState && !backNav) {
+      // 로고·첫 화면으로 새로 들어온 경우 이전 검색 상태는 초기화합니다.
+      clearExplorerState();
+    }
+
     const sharedId = params.get('v');
     const wantMap = params.get('view') === 'map';
     const wantFav = params.get('saved') === '1' || params.get('fav') === '1';
@@ -184,11 +237,27 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
       if (nextCategory && nextCategory !== 'all') params.set('cat', nextCategory);
       else params.delete('cat');
       const rest = params.toString();
-      window.history.replaceState(null, '', `${window.location.pathname}${rest ? `?${rest}` : ''}${window.location.hash}`);
+      replaceUrlSilently(`${window.location.pathname}${rest ? `?${rest}` : ''}${window.location.hash}`);
     }
+    setHydrated(true);
     // 최초 1회만 실행
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  /* 검색·필터·보기 상태를 sessionStorage에도 저장합니다. (매장 상세에서 '← 이전'으로 돌아올 때 URL이 비어도 복원) */
+  useEffect(() => {
+    if (!hydrated) return;
+    const q = query.trim();
+    const saved: ExplorerStoredState = {};
+    if (q) saved.q = q;
+    if (multiCats && multiCats.length > 1) saved.cats = multiCats;
+    else if (category !== 'all') saved.cat = category;
+    if (mobileView === 'map' || mapBrowse) saved.view = 'map';
+    if (favOnly) saved.saved = true;
+    if (selectedId) saved.v = selectedId;
+    if (saved.q || saved.cats || saved.cat || saved.view || saved.saved || saved.v) writeExplorerState(saved);
+    else clearExplorerState();
+  }, [hydrated, query, category, multiCats, mobileView, mapBrowse, favOnly, selectedId]);
 
   /* 프로필 메뉴의 '찜한 업체' — 홈에서 이미 보고 있을 때는 새로고침 없이 찜 필터만 켭니다 */
   useEffect(() => {
@@ -256,7 +325,7 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
     const url = new URL(window.location.href);
     mutate(url.searchParams);
     const search = url.searchParams.toString();
-    window.history.replaceState(null, '', `${url.pathname}${search ? `?${search}` : ''}${url.hash}`);
+    replaceUrlSilently(`${url.pathname}${search ? `?${search}` : ''}${url.hash}`);
   }, []);
 
   const categoryVendors = useMemo(() => {
@@ -433,7 +502,8 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
       if (url.searchParams.has('cats')) url.searchParams.delete('cats');
       url.searchParams.delete('saved');
       url.searchParams.delete('fav');
-      window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
+      replaceUrlSilently(`${url.pathname}${url.search}${url.hash}`);
+      clearExplorerState();
     }
   }, []);
 
@@ -450,6 +520,12 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
     setGeoStatus('idle');
     setGeoMessage('');
     setCategory('all');
+    clearExplorerState();
+    try {
+      window.sessionStorage.removeItem(EXPLORER_SCROLL_KEY);
+    } catch {
+      // ignore
+    }
     if (typeof window !== 'undefined') {
       const url = new URL(window.location.href);
       url.searchParams.delete('q');
@@ -458,7 +534,7 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
       url.searchParams.delete('cats');
       url.searchParams.delete('saved');
       url.searchParams.delete('fav');
-      window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
+      replaceUrlSilently(`${url.pathname}${url.search}${url.hash}`);
     }
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
@@ -599,7 +675,7 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
         url.searchParams.delete('cats');
         if (next === 'all') url.searchParams.delete('cat');
         else url.searchParams.set('cat', next);
-        window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
+        replaceUrlSilently(`${url.pathname}${url.search}${url.hash}`);
       }
       // 검색어·내 위치·찜 필터는 유지한 채 카테고리만 바꿉니다. 새 카테고리에 없는 선택 매장은 해제합니다.
       setSelectedId((current) => {

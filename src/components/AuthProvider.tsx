@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from 'react';
 import type { User } from '@supabase/supabase-js';
+import { replaceUrlSilently } from '@/lib/nav';
 import { getSupabase } from '@/lib/supabase';
 
 export interface AuthUser {
@@ -96,7 +97,7 @@ function cleanAuthParamsFromUrl() {
   }
   if (changed) {
     const query = url.searchParams.toString();
-    window.history.replaceState(window.history.state, '', `${url.pathname}${query ? `?${query}` : ''}${url.hash}`);
+    replaceUrlSilently(`${url.pathname}${query ? `?${query}` : ''}${url.hash}`);
   }
 }
 

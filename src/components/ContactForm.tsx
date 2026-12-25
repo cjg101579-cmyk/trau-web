@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { copyToClipboard } from '@/lib/clipboard';
+import { replaceUrlSilently } from '@/lib/nav';
 import { IconArrowUpRight, IconCheck, IconExternalLink, IconInfo } from './icons';
 
 export type ContactRequestType = 'join' | 'edit';
@@ -263,7 +264,7 @@ export default function ContactForm({ contactEmail, web3formsKey = '' }: Contact
       const url = new URL(window.location.href);
       if (next === 'edit') url.searchParams.set('type', 'edit');
       else url.searchParams.delete('type');
-      window.history.replaceState(null, '', `${url.pathname}${url.search}`);
+      replaceUrlSilently(`${url.pathname}${url.search}`);
     }
   };
 

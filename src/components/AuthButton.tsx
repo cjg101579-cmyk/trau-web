@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import { FAVORITES_CHANGED_EVENT, loadFavorites } from '@/lib/favorites';
 import { COUPONS_CHANGED_EVENT, countClaimedCoupons } from '@/lib/coupons';
+import { replaceUrlSilently } from '@/lib/nav';
 import { currentLoginPath, useAuth } from './AuthProvider';
 import { IconHeart, IconTicket } from './icons';
 
@@ -143,7 +144,7 @@ export default function AuthButton({ siteName = 'All That Planner' }: AuthButton
   const handleOpenFavorites = () => {
     setMenuOpen(false);
     if (typeof window !== 'undefined' && window.location.pathname === '/') {
-      window.history.replaceState(null, '', '/?saved=1');
+      replaceUrlSilently('/?saved=1');
       window.dispatchEvent(new Event('trau:open-favorites'));
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else {

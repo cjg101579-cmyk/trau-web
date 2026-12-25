@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import AuthProvider from '@/components/AuthProvider';
+import NavTracker from '@/components/NavTracker';
 import PwaRegister from '@/components/PwaRegister';
 import { getSiteUrl } from '@/lib/env';
 import './globals.css';
@@ -99,7 +100,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         />
       </head>
       <body className="min-h-dvh bg-ivory font-sans text-ink antialiased">
-        <AuthProvider>{children}</AuthProvider>
+        <AuthProvider>
+          <NavTracker />
+          {children}
+        </AuthProvider>
         <PwaRegister />
       </body>
     </html>

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { FAVORITES_CHANGED_EVENT, loadFavorites, writeFavorite } from '@/lib/favorites';
+import { replaceUrlSilently } from '@/lib/nav';
 import { formatDistance, haversineKm } from '@/lib/geo';
 import { shortSidoName } from '@/lib/regions';
 import type { CategoryId, UserPosition } from '@/lib/types';
@@ -559,7 +560,7 @@ export default function RecommendWizard({ categories, vendors }: RecommendWizard
         clearStoredRecommendState();
         params.delete('fresh');
         const rest = params.toString();
-        window.history.replaceState(null, '', `${window.location.pathname}${rest ? `?${rest}` : ''}${window.location.hash}`);
+        replaceUrlSilently(`${window.location.pathname}${rest ? `?${rest}` : ''}${window.location.hash}`);
         return;
       }
       const raw = window.sessionStorage.getItem(RECOMMEND_STATE_KEY);
