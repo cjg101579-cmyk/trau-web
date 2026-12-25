@@ -6,7 +6,7 @@ import SiteHeader from '@/components/SiteHeader';
 import { IconArrowLeft, IconArrowUpRight } from '@/components/icons';
 
 export const metadata: Metadata = {
-  description: 'All That Planner · 올댓플래너 입점·제휴 문의와 매장 정보 수정·삭제 요청 안내입니다.',
+  description: '결혼 준비, 어디가 좋을지 어디가 좋은지',
   alternates: { canonical: '/about' },
 };
 

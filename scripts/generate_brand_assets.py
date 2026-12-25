@@ -126,7 +126,7 @@ def draw_og_cover(logo_full: Image.Image, width: int = 1200, height: int = 630) 
         ty = 104 + lh + 44
         draw.text(((width - tw) / 2, ty), tagline, font=title_font, fill=INK)
         draw.line([(width / 2 - 30, ty + 62), (width / 2 + 30, ty + 62)], fill=BRASS, width=2)
-        sub = "올댓플래너 · 전국 맞춤정장·한복 웨딩 지도"
+        sub = "All That Planner · 올 댓 플래너"
         sw = draw.textlength(sub, font=sub_font)
         draw.text(((width - sw) / 2, ty + 84), sub, font=sub_font, fill=INK_MUTED)
     return img

@@ -52,7 +52,7 @@ export const CATEGORIES: CategoryConfig[] = [
     label: '맞춤정장',
     chipLabel: '맞춤 정장/예복, 대여',
     labelEn: 'Bespoke Tailors',
-    tagline: '네이버지도 기준 전국 맞춤정장 매장',
+    tagline: '네이버지도 기준 맞춤정장·예복 매장',
     dataFile: 'suits.json',
     enabled: true,
     map: {
@@ -74,7 +74,7 @@ export const CATEGORIES: CategoryConfig[] = [
     label: '맞춤한복',
     chipLabel: '한복 맞춤, 대여',
     labelEn: 'Hanbok Ateliers',
-    tagline: '네이버지도 기준 전국 맞춤한복 매장',
+    tagline: '네이버지도 기준 한복 맞춤·대여 매장',
     dataFile: 'hanbok.json',
     enabled: true,
     map: {
@@ -96,7 +96,7 @@ export const CATEGORIES: CategoryConfig[] = [
     label: '촬영 스튜디오',
     chipLabel: '촬영 스튜디오',
     labelEn: 'Wedding Photo Studios',
-    tagline: '네이버지도 기준 전국 촬영 스튜디오',
+    tagline: '네이버지도 기준 웨딩 촬영 스튜디오',
     dataFile: 'studio.json',
     enabled: true,
     map: {
@@ -118,7 +118,7 @@ export const CATEGORIES: CategoryConfig[] = [
     label: '헤어, 메이크업',
     chipLabel: '헤어, 메이크업',
     labelEn: 'Hair & Makeup',
-    tagline: '네이버지도 기준 전국 헤어, 메이크업 매장',
+    tagline: '네이버지도 기준 헤어·메이크업 매장',
     dataFile: 'makeup.json',
     enabled: true,
     map: {

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import CouponsClient from './CouponsClient';
 
 export const metadata: Metadata = {
-  description: 'All That Planner · 올댓플래너에서 받은 제휴 매장 쿠폰을 한눈에 확인하는 페이지입니다.',
+  description: '결혼 준비, 어디가 좋을지 어디가 좋은지',
   alternates: { canonical: '/coupons' },
 };
 

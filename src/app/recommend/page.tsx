@@ -7,8 +7,7 @@ import { VENDOR_COUPONS } from '@/config/coupons';
 import { getVendorsByCategory } from '@/lib/vendors';
 
 export const metadata: Metadata = {
-  description:
-    '지역·카테고리·기준을 버튼으로 고르면 올 댓 플래너 실제 매장 DB에서 맞는 곳만 추천받는 무료 추천 서비스. 맞춤 정장/예복, 대여 · 한복 맞춤, 대여 · 촬영 스튜디오 · 헤어, 메이크업.',
+  description: '결혼 준비, 어디가 좋을지 어디가 좋은지',
   alternates: { canonical: '/recommend' },
 };
 

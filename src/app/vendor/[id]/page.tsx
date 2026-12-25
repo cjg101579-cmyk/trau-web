@@ -23,17 +23,17 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const vendor = getVendorById(id);
   if (!vendor) return {};
 
-  const categoryLabel = CATEGORY_BY_ID[vendor.category]?.label ?? '맞춤정장';
-  const summary = [vendor.address, vendor.phone ? `전화 ${vendor.phone}` : ''].filter(Boolean).join(' · ');
-  const description = `${vendor.name} · ${summary}. 네이버지도 기준 ${vendor.sido} ${vendor.sigungu} ${categoryLabel} 매장 정보와 지도 링크.`;
+  // 링크 미리보기에는 어떤 매장 페이지를 공유해도 브랜드 이름과 브랜드 문구만 표시합니다.
+  const description = '결혼 준비, 어디가 좋을지 어디가 좋은지';
   const path = vendorPath(vendor.id);
-  const shareTitle = `${vendor.name} · All That Planner · 올 댓 플래너`;
+  const shareTitle = 'All That Planner · 올 댓 플래너';
 
   return {
     description,
     alternates: { canonical: path },
     openGraph: {
       title: shareTitle,
+      siteName: shareTitle,
       description,
       url: path,
       type: 'website',
