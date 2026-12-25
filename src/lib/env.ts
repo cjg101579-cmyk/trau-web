@@ -1,7 +1,7 @@
 import type { NaverMapRuntimeConfig } from './types';
 
 /** 환경변수가 없을 때 사용하는 기본 배포 주소 */
-const DEFAULT_SITE_URL = 'https://trau-web-nine.vercel.app';
+const DEFAULT_SITE_URL = 'https://www.allthatplanner.com';
 
 /** 입점·수정 문의 기본 수신 이메일 — NEXT_PUBLIC_CONTACT_EMAIL 로 언제든 바꿀 수 있습니다 */
 const DEFAULT_CONTACT_EMAIL = 'cjg101579@gmail.com';

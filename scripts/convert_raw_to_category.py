@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """네이버지도 원본 수집 JSON → Trau 카테고리 데이터(정규 형식) 변환 스크립트.
 
-한복·스튜디오·드레스 등 새 카테고리 목록이 준비됐을 때 사용합니다.
+한복·스튜디오·헤어메이크업·드레스 등 새 카테고리 목록이 준비됐을 때 사용합니다.
 
 입력으로 허용하는 두 가지 형식:
   1) "지역별 상위 목록" 한글 키 형식: 상호명, 시도, 시군구, 주소, 전화번호, 영업시간/상태,
@@ -106,7 +106,7 @@ def convert(record: dict, category: str, index: int, used_ids: set[str]) -> dict
 def main() -> None:
     parser = argparse.ArgumentParser(description="네이버지도 원본 JSON → Trau 카테고리 JSON 변환")
     parser.add_argument("--input", required=True, type=Path, help="원본 JSON 파일")
-    parser.add_argument("--category", required=True, choices=["suit", "hanbok", "studio", "dress"])
+    parser.add_argument("--category", required=True, choices=["suit", "hanbok", "studio", "makeup", "dress"])
     parser.add_argument("--output", required=True, type=Path, help="출력 JSON 파일 (예: src/data/hanbok.json)")
     args = parser.parse_args()
 

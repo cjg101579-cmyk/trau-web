@@ -8,7 +8,7 @@ import type { CategoryChipMeta, CategoryFilter, Vendor } from '@/lib/types';
 export const dynamic = 'force-dynamic';
 
 export default function HomePage() {
-  // 검색창 앞쪽 카테고리 선택 옵션: 전체 · 맞춤정장,예복 · 한복 · 웨딩촬영스튜디오 (활성 카테고리를 켜면 자동으로 늘어납니다)
+  // 검색창 앞쪽 카테고리 선택 옵션: 전체 · 맞춤정장,예복 · 한복 · 촬영 스튜디오 · 헤어 메이크업 (활성 카테고리를 켜면 자동으로 늘어납니다)
   const chips: CategoryChipMeta[] = [
     {
       id: 'all',
@@ -34,7 +34,7 @@ export default function HomePage() {
   }
 
   const naver = getNaverMapConfig();
-  // 첫 화면 기본값은 '전체' — 검색하면 맞춤정장(녹색)·한복(버건디)·웨딩촬영스튜디오(파랑) 핀이 함께 보입니다.
+  // 첫 화면 기본값은 '전체' — 검색하면 맞춤정장(녹색)·한복(버건디)·촬영 스튜디오(파랑)·헤어 메이크업(보라) 핀이 함께 보입니다.
   const initialCategory: CategoryFilter = 'all';
 
   return (

@@ -1,5 +1,6 @@
 import dressRaw from '@/data/dress.json';
 import hanbokRaw from '@/data/hanbok.json';
+import makeupRaw from '@/data/makeup.json';
 import studioRaw from '@/data/studio.json';
 import suitsRaw from '@/data/suits.json';
 import { CATEGORIES, ENABLED_CATEGORIES, type CategoryConfig } from '@/config/categories';
@@ -17,6 +18,7 @@ const RAW_BY_CATEGORY: Record<CategoryId, unknown> = {
   suit: suitsRaw,
   hanbok: hanbokRaw,
   studio: studioRaw,
+  makeup: makeupRaw,
   dress: dressRaw,
 };
 
@@ -130,7 +132,7 @@ export function getEnabledCategories(): CategoryConfig[] {
 }
 
 export function getCategoryCounts(): Record<CategoryId, number> {
-  const counts: Record<CategoryId, number> = { suit: 0, hanbok: 0, studio: 0, dress: 0 };
+  const counts: Record<CategoryId, number> = { suit: 0, hanbok: 0, studio: 0, makeup: 0, dress: 0 };
   for (const category of CATEGORIES) {
     counts[category.id] = getVendorsByCategory(category.id).length;
   }

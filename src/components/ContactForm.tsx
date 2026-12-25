@@ -70,7 +70,7 @@ function buildWeb3Payload(
   };
 }
 
-const JOIN_CATEGORIES = ['맞춤 정장/예복, 대여', '한복 맞춤, 대여', '웨딩촬영 스튜디오', '웨딩헤어메이크업', '기타'];
+const JOIN_CATEGORIES = ['맞춤 정장/예복, 대여', '한복 맞춤, 대여', '촬영 스튜디오', '헤어 메이크업', '기타'];
 const EDIT_TYPES = ['정보 수정', '폐업·삭제 요청', '기타'];
 
 const inputBaseCls =

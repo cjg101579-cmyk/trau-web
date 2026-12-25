@@ -1,4 +1,4 @@
-export type CategoryId = 'suit' | 'hanbok' | 'studio' | 'dress';
+export type CategoryId = 'suit' | 'hanbok' | 'studio' | 'makeup' | 'dress';
 
 /**
  * 네이버지도 원본 수집 JSON(한글 키, "지역별 상위 목록" 형식) 레코드.

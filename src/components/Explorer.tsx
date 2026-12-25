@@ -521,7 +521,7 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
               </p>
             </div>
           )}
-          {/* 카테고리 선택(전체 · 맞춤정장,예복 · 한복 · 웨딩촬영스튜디오)은 검색창 알약 왼쪽 앞쪽 드롭다운에서 고릅니다 */}
+          {/* 카테고리 선택(전체 · 맞춤정장,예복 · 한복 · 촬영 스튜디오 · 헤어 메이크업)은 검색창 알약 왼쪽 앞쪽 드롭다운에서 고릅니다 */}
           <FilterBar
             query={query}
             onQueryChange={handleQueryChange}
