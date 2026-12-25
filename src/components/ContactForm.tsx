@@ -41,7 +41,8 @@ function buildWeb3Payload(
       카테고리: join.category.trim(),
       '지역·주소': join.region.trim(),
       전화번호: join.phone.trim(),
-      '인스타/홈페이지/플레이스 링크': join.link.trim(),
+      인스타그램: join.instagram.trim(),
+      홈페이지: join.homepage.trim(),
       '쿠폰 증정': join.coupon === 'yes' ? '있음' : '없음',
       '쿠폰 혜택': join.coupon === 'yes' ? couponBenefitText(join) : '해당 없음',
       '최소 이용 금액': join.coupon === 'yes' ? couponMinAmountText(join) || '제한 없음' : '해당 없음',
@@ -94,7 +95,10 @@ interface JoinFields {
   category: string;
   region: string;
   phone: string;
-  link: string;
+  /** 인스타그램 주소 (선택) */
+  instagram: string;
+  /** 홈페이지 주소 (선택) */
+  homepage: string;
   contact: string;
   message: string;
   /** 쿠폰 증정 여부 */
@@ -126,7 +130,8 @@ const EMPTY_JOIN: JoinFields = {
   category: '',
   region: '',
   phone: '',
-  link: '',
+  instagram: '',
+  homepage: '',
   contact: '',
   message: '',
   coupon: 'none',
@@ -190,7 +195,8 @@ function buildSummary(tab: ContactRequestType, join: JoinFields, edit: EditField
       join.category.trim() ? line('카테고리', join.category) : '',
       join.region.trim() ? line('지역·주소', join.region) : '',
       join.phone.trim() ? line('전화번호', join.phone) : '',
-      join.link.trim() ? line('인스타/홈페이지/플레이스 링크', join.link) : '',
+      join.instagram.trim() ? line('인스타그램', join.instagram) : '',
+      join.homepage.trim() ? line('홈페이지', join.homepage) : '',
       line('쿠폰 증정', join.coupon === 'yes' ? '있음' : '없음'),
       ...(join.coupon === 'yes' && couponBenefitText(join) ? [line('쿠폰 혜택', couponBenefitText(join))] : []),
       ...(join.coupon === 'yes' && couponMinAmountText(join) ? [line('최소 이용 금액', couponMinAmountText(join))] : []),
@@ -605,17 +611,46 @@ export default function ContactForm({ contactEmail, web3formsKey = '' }: Contact
                 </label>
               </div>
 
-              <label className={fieldLabel}>
-                인스타 / 홈페이지 / 플레이스 링크
-                <input
-                  type="text"
-                  inputMode="url"
-                  value={join.link}
-                  onChange={(e) => updateJoin('link', e.target.value)}
-                  placeholder="예: https://instagram.com/... 또는 네이버 플레이스 링크"
-                  className={inputCls}
-                />
-              </label>
+              <fieldset>
+                <legend className={fieldLabel}>
+                  온라인 채널 <span className="ml-1 text-[11.5px] font-normal text-ink/45">선택</span>
+                </legend>
+                <p className="mt-1 text-[11.5px] leading-relaxed text-ink/45">
+                  둘 다 적지 않아도 돼요. 있는 것만 알려 주세요.
+                </p>
+                <div className="mt-3 space-y-4">
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <label className={fieldLabel}>
+                      인스타그램
+                      <input
+                        type="text"
+                        inputMode="url"
+                        name="instagram"
+                        data-testid="contact-instagram"
+                        value={join.instagram}
+                        onChange={(e) => updateJoin('instagram', e.target.value)}
+                        placeholder="예: https://instagram.com/아이디"
+                        autoComplete="url"
+                        className={inputCls}
+                      />
+                    </label>
+                    <label className={fieldLabel}>
+                      홈페이지
+                      <input
+                        type="text"
+                        inputMode="url"
+                        name="homepage"
+                        data-testid="contact-homepage"
+                        value={join.homepage}
+                        onChange={(e) => updateJoin('homepage', e.target.value)}
+                        placeholder="예: https://..."
+                        autoComplete="url"
+                        className={inputCls}
+                      />
+                    </label>
+                  </div>
+                </div>
+              </fieldset>
 
               <div>
                 <span className={fieldLabel} id="join-coupon-label">
