@@ -231,6 +231,26 @@ export function IconSparkle(props: IconProps) {
   );
 }
 
+/** 더하기 아이콘 */
+export function IconPlus(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M12 5v14" />
+      <path d="M5 12h14" />
+    </Svg>
+  );
+}
+
+/** 관리자(운영) 아이콘 — 방패 */
+export function IconShield(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M12 3 5 6v5.5c0 4.3 2.9 7.9 7 9.5 4.1-1.6 7-5.2 7-9.5V6l-7-3Z" />
+      <path d="m9 12 2.2 2.2L15.2 10" />
+    </Svg>
+  );
+}
+
 /** 쿠폰·티켓 아이콘 */
 export function IconTicket(props: IconProps) {
   return (

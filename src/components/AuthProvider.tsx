@@ -17,6 +17,8 @@ export interface AuthUser {
   id: string;
   nickname: string;
   avatarUrl: string | null;
+  /** Supabase Auth user.email — 관리자(/admin) 판별에 사용합니다 (없으면 null) */
+  email: string | null;
 }
 
 interface AuthContextValue {
@@ -46,7 +48,7 @@ function toAuthUser(user: User): AuthUser {
   const meta = (user.user_metadata ?? {}) as Record<string, unknown>;
   const nickname = pickText(meta, NICKNAME_KEYS) || (user.email ? user.email.split('@')[0] : '') || '회원';
   const avatarUrl = pickText(meta, AVATAR_KEYS) || null;
-  return { id: user.id, nickname, avatarUrl };
+  return { id: user.id, nickname, avatarUrl, email: user.email ?? null };
 }
 
 /** 로그인 콜백 후 주소창에 남은 인증 파라미터(?code=..., ?state=..., ?error=...)를 정리합니다 */

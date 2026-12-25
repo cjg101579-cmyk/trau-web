@@ -68,6 +68,10 @@ export interface Vendor {
   naverMapUrl: string;
   /** 인스타그램 프로필 링크 — 수집된 매장만 값이 있으며, 있으면 '매장 자세히 보기' 옆에 2열로 표시 */
   instagramUrl?: string | null;
+  /** 홈페이지 링크 — 관리자 페이지에서 입력한 매장만 값이 있음 */
+  homepageUrl?: string | null;
+  /** 영업시간 안내 — 관리자 페이지에서 입력한 매장만 값이 있음 */
+  hoursNote?: string | null;
   naverPlaceId: string;
   lat: number | null;
   lng: number | null;

@@ -18,6 +18,8 @@ import type { CategoryId, UserPosition } from '@/lib/types';
 import { VENDOR_COUPONS } from '@/config/coupons';
 import { FEATURED_SECOND_SLOT_IDS, FEATURED_VENDOR_IDS } from '@/config/featured';
 import { currentLoginPath, useAuth } from './AuthProvider';
+import { useCoupons } from './CouponsProvider';
+import { useVendorChanges } from './VendorChangesProvider';
 import {
   IconArrowLeft,
   IconCheck,
@@ -171,17 +173,25 @@ type Basis = 'featured' | 'instagram' | 'coupon' | 'balanced';
  */
 type SelectableBasis = Basis;
 
-/** 등록된 제휴 쿠폰이 1개 이상일 때만 '쿠폰 있는 곳 우선' 기준을 보여 줍니다. */
-const COUPON_OPTION_ENABLED = VENDOR_COUPONS.length > 0;
+/** 코드로 고정한 제휴 쿠폰이 1개 이상일 때도 '쿠폰 있는 곳 우선' 기준을 켭니다. */
+const STATIC_COUPON_OPTION_ENABLED = VENDOR_COUPONS.length > 0;
 
-const BASIS_OPTIONS: { id: SelectableBasis; label: string; hint: string }[] = [
-  { id: 'featured', label: '올 댓 플래너 추천 매장', hint: '카테고리별 추천 매장을 보여드려요' },
-  ...(COUPON_OPTION_ENABLED
-    ? [{ id: 'coupon' as const, label: '쿠폰 있는 곳 우선', hint: '제휴 쿠폰이 있는 매장만 보여드려요' }]
-    : []),
-  { id: 'instagram', label: '인스타그램 있는 곳 우선', hint: '포트폴리오를 바로 확인할 수 있어요' },
-  { id: 'balanced', label: '골고루 추천해 줘', hint: '선택한 카테고리·동네를 고루 섞어서' },
-];
+type BasisOption = { id: SelectableBasis; label: string; hint: string };
+
+/**
+ * 3단계 추천 기준 목록.
+ * '쿠폰 있는 곳 우선'은 활성 제휴 쿠폰(Supabase public.coupons 또는 코드 고정 쿠폰)이 1개 이상 있을 때만 보입니다.
+ */
+function basisOptionsFor(couponEnabled: boolean): BasisOption[] {
+  return [
+    { id: 'featured', label: '올 댓 플래너 추천 매장', hint: '카테고리별 추천 매장을 보여드려요' },
+    ...(couponEnabled
+      ? [{ id: 'coupon' as const, label: '쿠폰 있는 곳 우선', hint: '제휴 쿠폰이 있는 매장만 보여드려요' }]
+      : []),
+    { id: 'instagram', label: '인스타그램 있는 곳 우선', hint: '포트폴리오를 바로 확인할 수 있어요' },
+    { id: 'balanced', label: '골고루 추천해 줘', hint: '선택한 카테고리·동네를 고루 섞어서' },
+  ];
+}
 
 /** 3단계 기준의 기본 선택값 */
 const DEFAULT_BASIS: SelectableBasis = 'balanced';
@@ -194,10 +204,10 @@ const LEGACY_DISTANCE_BASIS_VALUES = ['distance', 'nearest'];
  * 예전 'distance'·'nearest'는 기본값('골고루 추천해 줘')으로, 그 밖의 값(쿠폰 옵션이 꺼졌을 때의 'coupon' 등)은
  * 첫 번째 선택지('올 댓 플래너 추천 매장')로 안전하게 되돌립니다.
  */
-function resolveBasis(value: unknown): SelectableBasis {
-  if (BASIS_OPTIONS.some((option) => option.id === value)) return value as SelectableBasis;
+function resolveBasis(value: unknown, options: BasisOption[]): SelectableBasis {
+  if (options.some((option) => option.id === value)) return value as SelectableBasis;
   if (typeof value === 'string' && LEGACY_DISTANCE_BASIS_VALUES.includes(value)) return DEFAULT_BASIS;
-  return BASIS_OPTIONS[0].id;
+  return options[0].id;
 }
 
 const BASIS_LABEL: Record<SelectableBasis, string> = {
@@ -460,6 +470,18 @@ export default function RecommendWizard({ categories, vendors }: RecommendWizard
   const [nearEmpty, setNearEmpty] = useState(false);
   const [toast, setToast] = useState<{ message: string; at: number } | null>(null);
   const { user, loading: authLoading, signInWithKakao } = useAuth();
+  /** 활성 제휴 쿠폰(Supabase public.coupons → 관리자 등록) — '쿠폰 있는 곳 우선' 기준과 '쿠폰 있음' 배지에 반영 */
+  const { couponVendorIds, loading: couponsLoading } = useCoupons();
+  /** 관리자 페이지에서 추가·수정·숨김한 업체 오버레이(public.vendor_changes) */
+  const {
+    changes: vendorChanges,
+    hiddenIds: hiddenVendorIds,
+    changeByVendorId: vendorChangeById,
+    additions: addedVendors,
+    loading: vendorOverlayLoading,
+  } = useVendorChanges();
+  const couponOptionEnabled = STATIC_COUPON_OPTION_ENABLED || couponVendorIds.size > 0;
+  const basisOptions = useMemo<BasisOption[]>(() => basisOptionsFor(couponOptionEnabled), [couponOptionEnabled]);
   const [favorites, setFavorites] = useState<Set<string>>(new Set());
   /** 최초 1회 복원(또는 ?fresh=1 초기화)을 마쳤는지 */
   const hydratedRef = useRef(false);
@@ -483,15 +505,65 @@ export default function RecommendWizard({ categories, vendors }: RecommendWizard
     return () => window.removeEventListener(FAVORITES_CHANGED_EVENT, refresh);
   }, [user, authLoading]);
 
+  /** 추천 기준·'쿠폰 있음' 배지가 활성 쿠폰을 반영하도록 hasCoupon 을 합친 목록 (업체 오버레이도 함께 적용) */
+  const vendorsWithCoupons = useMemo<RecVendor[]>(() => {
+    let base: RecVendor[] = vendors;
+    if (vendorChanges.length > 0) {
+      const merged: RecVendor[] = [];
+      for (const vendor of vendors) {
+        if (hiddenVendorIds.has(vendor.id)) continue;
+        const change = vendorChangeById.get(vendor.id);
+        if (change && change.action === 'update') {
+          merged.push({
+            ...vendor,
+            name: change.name === null ? vendor.name : change.name.trim() || vendor.name,
+            phone: change.phone === null ? vendor.phone : change.phone.trim(),
+            address: change.address === null ? vendor.address : change.address.trim(),
+            sido: change.sido === null ? vendor.sido : change.sido.trim() || vendor.sido,
+            sigungu: change.sigungu === null ? vendor.sigungu : change.sigungu.trim(),
+            lat: change.lat ?? vendor.lat,
+            lng: change.lng ?? vendor.lng,
+            hasInstagram: change.instagram_url === null ? vendor.hasInstagram : !!change.instagram_url.trim(),
+            hasAiSummary: change.ai_summary === null ? vendor.hasAiSummary : !!change.ai_summary.trim(),
+          });
+        } else {
+          merged.push(vendor);
+        }
+      }
+      for (const add of addedVendors) {
+        if (add.category === 'dress') continue;
+        merged.push({
+          id: add.id,
+          category: add.category,
+          name: add.name,
+          address: add.address,
+          phone: add.phone,
+          sido: add.sido,
+          sigungu: add.sigungu,
+          lat: add.lat,
+          lng: add.lng,
+          hasInstagram: !!add.instagramUrl,
+          hasAiSummary: !!add.aiSummary,
+          hasCoupon: false,
+        });
+      }
+      base = merged;
+    }
+    if (couponVendorIds.size === 0) return base;
+    return base.map((vendor) =>
+      vendor.hasCoupon || !couponVendorIds.has(vendor.id) ? vendor : { ...vendor, hasCoupon: true },
+    );
+  }, [vendors, vendorChanges, hiddenVendorIds, vendorChangeById, addedVendors, couponVendorIds]);
+
   const vendorsByCategory = useMemo(() => {
     const map = new Map<CategoryId, RecVendor[]>();
-    for (const vendor of vendors) {
+    for (const vendor of vendorsWithCoupons) {
       const list = map.get(vendor.category) ?? [];
       list.push(vendor);
       map.set(vendor.category, list);
     }
     return map;
-  }, [vendors]);
+  }, [vendorsWithCoupons]);
 
   /** 직접 지역명 검색용 시·도 전체 목록 (매장 수 내림차순) */
   const sidoOptions = useMemo(() => {
@@ -699,6 +771,8 @@ export default function RecommendWizard({ categories, vendors }: RecommendWizard
   /* 진입 시: ?fresh=1 이면 저장 상태를 비우고 1/3부터, 아니면 저장된 추천 결과 화면과 스크롤 위치를 복원합니다. */
   useEffect(() => {
     if (hydratedRef.current) return;
+    // 활성 쿠폰·업체 오버레이가 아직 안 왔으면 추천 기준·매장 목록을 정확히 복원할 수 없으므로 먼저 기다립니다.
+    if (couponsLoading || vendorOverlayLoading) return;
     hydratedRef.current = true;
     try {
       const params = new URLSearchParams(window.location.search);
@@ -734,7 +808,7 @@ export default function RecommendWizard({ categories, vendors }: RecommendWizard
         return;
       }
 
-      const vendorById = new Map(vendors.map((vendor) => [vendor.id, vendor]));
+      const vendorById = new Map(vendorsWithCoupons.map((vendor) => [vendor.id, vendor]));
       const restoredSections: SectionResult[] = [];
       for (const section of Array.isArray(stored.sections) ? stored.sections : []) {
         if (!section || !validCategoryIds.has(section.categoryId)) continue;
@@ -759,7 +833,7 @@ export default function RecommendWizard({ categories, vendors }: RecommendWizard
       }
 
       // 예전에 저장된 'distance'·'nearest'나 지금 숨김 처리된 기준은 안전한 기본값으로 폴백합니다.
-      const savedBasis: SelectableBasis = resolveBasis(stored.basis);
+      const savedBasis: SelectableBasis = resolveBasis(stored.basis, basisOptions);
       const savedPos =
         stored.userPos && typeof stored.userPos.lat === 'number' && typeof stored.userPos.lng === 'number'
           ? stored.userPos
@@ -778,7 +852,7 @@ export default function RecommendWizard({ categories, vendors }: RecommendWizard
     } catch {
       clearStoredRecommendState();
     }
-  }, [categories, vendors]);
+  }, [categories, vendorsWithCoupons, couponsLoading, vendorOverlayLoading, basisOptions]);
 
   /* 복원한 결과 화면이 그려진 뒤 저장해 둔 스크롤 위치로 되돌립니다. (레이아웃이 잡힐 때까지 몇 번 재시도) */
   useEffect(() => {
@@ -1332,7 +1406,7 @@ export default function RecommendWizard({ categories, vendors }: RecommendWizard
           </p>
 
           <div className="mt-5 space-y-2">
-            {BASIS_OPTIONS.map((option) => {
+            {basisOptions.map((option) => {
               const active = basis === option.id;
               return (
                 <button

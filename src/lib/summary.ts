@@ -172,11 +172,14 @@ function variantIndex(seed: string, count: number): number {
   return hash % count;
 }
 
-export function buildVendorSummary(vendor: Vendor): VendorSummary {
+export function buildVendorSummary(
+  vendor: Vendor,
+  /** 제휴 쿠폰 보유 여부 — 화면에서 Supabase 활성 쿠폰까지 합쳐 넘깁니다. 생략하면 코드 고정 쿠폰만 확인 */
+  hasCoupon: boolean = Boolean(getVendorCoupon(vendor.id)),
+): VendorSummary {
   const region = shortRegion(vendor);
   const hasInstagram = Boolean(trimStr(vendor.instagramUrl));
   const hasPhone = Boolean(trimStr(vendor.phone));
-  const coupon = getVendorCoupon(vendor.id);
 
   // 핵심 팩트 칩 — 해당하는 것만
   const chips: VendorSummaryChip[] = [];
@@ -186,7 +189,7 @@ export function buildVendorSummary(vendor: Vendor): VendorSummary {
   if (hasInstagram) chips.push({ key: 'instagram', label: '공식 인스타그램' });
   if (hasPhone) chips.push({ key: 'phone', label: '전화 문의 가능' });
   chips.push({ key: 'directions', label: '길찾기 지원' });
-  if (coupon) chips.push({ key: 'coupon', label: '제휴 쿠폰 운영' });
+  if (hasCoupon) chips.push({ key: 'coupon', label: '제휴 쿠폰 운영' });
 
   // 업체가 직접 보내 준 소개글이 있으면 자동 요약 대신 우선 노출
   const custom = trimStr(vendor.customDescription);

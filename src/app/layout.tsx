@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import AuthProvider from '@/components/AuthProvider';
+import CouponsProvider from '@/components/CouponsProvider';
 import NavTracker from '@/components/NavTracker';
 import PwaRegister from '@/components/PwaRegister';
+import VendorChangesProvider from '@/components/VendorChangesProvider';
 import { getSiteUrl } from '@/lib/env';
 import './globals.css';
 
@@ -99,8 +101,12 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </head>
       <body className="min-h-dvh bg-ivory font-sans text-ink antialiased">
         <AuthProvider>
-          <NavTracker />
-          {children}
+          <CouponsProvider>
+            <VendorChangesProvider>
+              <NavTracker />
+              {children}
+            </VendorChangesProvider>
+          </CouponsProvider>
         </AuthProvider>
         <PwaRegister />
       </body>

@@ -5,9 +5,11 @@ import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import { FAVORITES_CHANGED_EVENT, loadFavorites } from '@/lib/favorites';
 import { COUPONS_CHANGED_EVENT, countClaimedCoupons } from '@/lib/coupons';
+import { isAdminEmail } from '@/lib/admin';
 import { replaceUrlSilently } from '@/lib/nav';
 import { currentLoginPath, useAuth } from './AuthProvider';
-import { IconHeart, IconTicket } from './icons';
+import { useCoupons } from './CouponsProvider';
+import { IconHeart, IconShield, IconTicket } from './icons';
 
 /** 카카오 공식 말풍선 로고 */
 export function KakaoBubbleIcon({ className }: { className?: string }) {
@@ -39,6 +41,7 @@ interface AuthButtonProps {
  */
 export default function AuthButton({ siteName = 'All That Planner' }: AuthButtonProps) {
   const { user, loading, error, signInWithKakao, signOut } = useAuth();
+  const { getCouponDefinition } = useCoupons();
   const router = useRouter();
   const [loginOpen, setLoginOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -110,9 +113,9 @@ export default function AuthButton({ siteName = 'All That Planner' }: AuthButton
     };
   }, [menuOpen, user]);
 
-  // 받은 쿠폰 개수 배지: 메뉴가 열릴 때 · 쿠폰을 받거나 사용 완료할 때 · 다른 탭에서 바뀔 때 갱신
+  // 받은 쿠폰 개수 배지: 메뉴가 열릴 때 · 쿠폰을 받거나 사용 완료할 때 · 다른 탭에서 바뀔 때 · 쿠폰 정의가 바뀔 때 갱신
   useEffect(() => {
-    const refresh = () => setCouponCount(user ? countClaimedCoupons(user.id) : 0);
+    const refresh = () => setCouponCount(user ? countClaimedCoupons(user.id, getCouponDefinition) : 0);
     refresh();
     if (!menuOpen) return;
     refresh();
@@ -122,7 +125,7 @@ export default function AuthButton({ siteName = 'All That Planner' }: AuthButton
       window.removeEventListener(COUPONS_CHANGED_EVENT, refresh);
       window.removeEventListener('storage', refresh);
     };
-  }, [menuOpen, user]);
+  }, [menuOpen, user, getCouponDefinition]);
 
   const handleKakao = async () => {
     if (busy) return;
@@ -157,6 +160,13 @@ export default function AuthButton({ siteName = 'All That Planner' }: AuthButton
     setMenuOpen(false);
     router.push('/coupons');
   };
+
+  /** 쿠폰 관리 (관리자) — /admin 으로 이동. 관리자 이메일일 때만 메뉴에 보입니다 */
+  const handleOpenAdmin = () => {
+    setMenuOpen(false);
+    router.push('/admin');
+  };
+  const isAdmin = isAdminEmail(user?.email);
 
   if (loading) {
     return (
@@ -339,6 +349,18 @@ export default function AuthButton({ siteName = 'All That Planner' }: AuthButton
               {couponCount}
             </span>
           </button>
+          {isAdmin ? (
+            <button
+              type="button"
+              role="menuitem"
+              data-testid="admin-menu-item"
+              onClick={handleOpenAdmin}
+              className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-[13px] font-medium text-ink/85 transition hover:bg-ink/5 hover:text-ink"
+            >
+              <IconShield className="h-4 w-4 text-brass-ink" />
+              관리자 페이지
+            </button>
+          ) : null}
           <div className="my-1 h-px bg-line" aria-hidden="true" />
           <button
             type="button"

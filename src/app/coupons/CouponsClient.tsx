@@ -7,6 +7,7 @@ import BackButton from '@/components/BackButton';
 import Footer from '@/components/Footer';
 import SiteHeader from '@/components/SiteHeader';
 import { useAuth } from '@/components/AuthProvider';
+import { useCoupons } from '@/components/CouponsProvider';
 import { IconArrowLeft, IconCheck, IconTicket } from '@/components/icons';
 import {
   COUPONS_CHANGED_EVENT,
@@ -54,6 +55,8 @@ function formatExpiry(iso: string): string {
 
 export default function CouponsClient() {
   const { user, loading, error, signInWithKakao } = useAuth();
+  /** 쿠폰 id → 정의: Supabase 활성 쿠폰(관리자 등록) → 코드 고정 쿠폰 */
+  const { getCouponDefinition, loading: couponsLoading } = useCoupons();
   const [busy, setBusy] = useState(false);
   /** 로그인 사용자가 받은 쿠폰(쿠폰 정의와 합친 화면용 모델) */
   const [claimed, setClaimed] = useState<ClaimedCouponView[]>([]);
@@ -65,9 +68,9 @@ export default function CouponsClient() {
   const cancelButtonRef = useRef<HTMLButtonElement>(null);
 
   const refresh = useCallback(() => {
-    setClaimed(user ? getClaimedCouponViews(user.id) : []);
+    setClaimed(user ? getClaimedCouponViews(user.id, new Date(), getCouponDefinition) : []);
     setSyncedUserId(user ? user.id : null);
-  }, [user]);
+  }, [user, getCouponDefinition]);
 
   // 받은 쿠폰 불러오기 + 쿠폰 상태가 바뀌면(다른 탭 포함) 바로 갱신
   useEffect(() => {
@@ -129,7 +132,7 @@ export default function CouponsClient() {
     if (result?.usedAt) setNotice('쿠폰을 사용 완료 처리했어요.');
   };
 
-  const listReady = !loading && !(user && syncedUserId !== user.id);
+  const listReady = !loading && !couponsLoading && !(user && syncedUserId !== user.id);
   const hasCoupons = Boolean(user) && claimed.length > 0;
 
   return (
@@ -211,7 +214,7 @@ export default function CouponsClient() {
                         </p>
 
                         <dl className="mt-3.5 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 text-[12.5px] leading-relaxed">
-                          <dt className="text-ink/45">최대 할인</dt>
+                          <dt className="text-ink/45">{coupon.benefitLabel ?? '최대 할인'}</dt>
                           <dd className={`font-semibold ${inactive ? 'text-ink/50' : 'text-[#7A4E00]'}`}>{coupon.maxDiscount}</dd>
                           <dt className="text-ink/45">최소 이용 금액</dt>
                           <dd className="text-ink/80">{coupon.minPurchase}</dd>

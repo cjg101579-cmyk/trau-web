@@ -9,6 +9,7 @@ import { telHref } from '@/lib/format';
 import { shareVendor } from '@/lib/share';
 import type { Vendor } from '@/lib/types';
 import { currentLoginPath, useAuth } from './AuthProvider';
+import { useCoupons } from './CouponsProvider';
 import { IconClose, IconExternalLink, IconHeart, IconHeartFilled, IconInstagramCamera, IconNavigation, IconPhone, IconShare, IconTicket } from './icons';
 
 interface VendorActionsProps {
@@ -82,8 +83,10 @@ function detectMobilePlatform(ua: string): MobilePlatform | null {
 export default function VendorActions({ vendor, isFavorite, onToggleFavorite, onNotify }: VendorActionsProps) {
   const controlled = typeof onToggleFavorite === 'function';
   const { user, loading: authLoading, signInWithKakao } = useAuth();
+  /** Supabase 활성 쿠폰(관리자 페이지에서 등록)을 우선, 없으면 코드 고정 쿠폰 */
+  const { getCouponForVendor, loading: couponsLoading } = useCoupons();
   /** 이 매장에 지금 발급 가능한 제휴 쿠폰 (나머지 매장은 null) */
-  const vendorCoupon = getVendorCoupon(vendor.id);
+  const vendorCoupon = getCouponForVendor(vendor.id) ?? getVendorCoupon(vendor.id);
   const [internalFav, setInternalFav] = useState(false);
   /** 로그인 사용자가 이 매장의 쿠폰을 받았는지 (usedAt 이 있으면 사용 완료) */
   const [claimedCoupon, setClaimedCoupon] = useState<ClaimedCoupon | null>(null);
@@ -177,7 +180,10 @@ export default function VendorActions({ vendor, isFavorite, onToggleFavorite, on
   const kakaoHref = kakaoMapHref(vendor);
   const tmapRouteHref = tmapHref(vendor);
   const instagramUrl = vendor.instagramUrl?.trim() || null;
-  const hasDetailRow = Boolean(vendor.naverMapUrl || instagramUrl);
+  const homepageRaw = vendor.homepageUrl?.trim() || null;
+  const homepageUrl = homepageRaw ? (/^https?:\/\//i.test(homepageRaw) ? homepageRaw : `https://${homepageRaw}`) : null;
+  const hasDetailRow = Boolean(vendor.naverMapUrl || instagramUrl || homepageUrl);
+  const detailLinkCount = [vendor.naverMapUrl, instagramUrl, homepageUrl].filter(Boolean).length;
 
   const handleFavorite = () => {
     if (authLoading) return;
@@ -217,7 +223,9 @@ export default function VendorActions({ vendor, isFavorite, onToggleFavorite, on
       return;
     }
     if (!vendorCoupon) {
-      notify('현재 제휴 쿠폰이 없는 매장입니다.');
+      notify(
+        couponsLoading ? '쿠폰 정보를 불러오는 중이에요. 잠시 후 다시 눌러 주세요.' : '현재 제휴 쿠폰이 없는 매장입니다.',
+      );
       return;
     }
     const existing = getClaimedCoupon(user.id, vendorCoupon.id);
@@ -249,9 +257,9 @@ export default function VendorActions({ vendor, isFavorite, onToggleFavorite, on
           </button>
         )}
 
-        {/* 2행: 매장 자세히 보기 — 인스타그램 링크가 있는 매장은 '매장 자세히 보기 · 인스타그램' 2열로 자동 전환 */}
+        {/* 2행: 매장 자세히 보기 · 인스타그램 · 홈페이지 — 링크가 2개 이상이면 2열로 자동 전환 */}
         {hasDetailRow && (
-          <div className={vendor.naverMapUrl && instagramUrl ? 'grid grid-cols-2 gap-2' : undefined}>
+          <div className={detailLinkCount > 1 ? 'grid grid-cols-2 gap-2' : undefined}>
             {vendor.naverMapUrl && (
               <a
                 href={vendor.naverMapUrl}
@@ -276,6 +284,18 @@ export default function VendorActions({ vendor, isFavorite, onToggleFavorite, on
                 인스타그램
               </a>
             )}
+            {homepageUrl && (
+              <a
+                href={homepageUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`${naverDetailBtn} ${detailLinkCount === 3 ? 'col-span-2' : ''}`}
+                aria-label={`${vendor.name} 홈페이지 (새 창)`}
+              >
+                <IconExternalLink className="h-4 w-4" />
+                홈페이지
+              </a>
+            )}
           </div>
         )}
 
@@ -285,7 +305,7 @@ export default function VendorActions({ vendor, isFavorite, onToggleFavorite, on
             <strong className="font-semibold">{vendorCoupon.title}</strong>
             <br />
             <span className="text-[11.5px] text-ink/55">
-              {vendorCoupon.badge} · {vendorCoupon.maxDiscount} · 발급일로부터 3개월
+              {vendorCoupon.summary ?? `${vendorCoupon.badge} · ${vendorCoupon.maxDiscount}`} · 발급일로부터 3개월
             </span>
           </p>
         )}

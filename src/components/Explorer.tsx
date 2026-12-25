@@ -42,6 +42,7 @@ import NaverMap from './NaverMap';
 import SiteHeader from './SiteHeader';
 import VendorCard from './VendorCard';
 import VendorDetail from './VendorDetail';
+import { useVendorChanges } from './VendorChangesProvider';
 import { IconArrowLeft, IconHeart, IconList, IconMap, IconSearch, IconSparkle } from './icons';
 
 interface ExplorerProps {
@@ -72,9 +73,15 @@ function geoErrorMessage(error: GeolocationPositionError): string {
   return '현재 위치를 찾지 못했어요. 잠시 후 다시 시도해 주세요.';
 }
 
-export default function Explorer({ categories, vendorsByCategory, naver, initialCategory }: ExplorerProps) {
+export default function Explorer({ categories, vendorsByCategory: staticVendorsByCategory, naver, initialCategory }: ExplorerProps) {
   const router = useRouter();
   const { user, loading: authLoading, signInWithKakao } = useAuth();
+  /** 관리자 페이지에서 추가·수정·숨김한 업체 오버레이(public.vendor_changes)를 정적 목록에 덮어씁니다 */
+  const { applyToCategoryMap } = useVendorChanges();
+  const vendorsByCategory = useMemo(
+    () => applyToCategoryMap(staticVendorsByCategory),
+    [applyToCategoryMap, staticVendorsByCategory],
+  );
   const [category, setCategory] = useState<CategoryFilter>(initialCategory);
   /** 추천 마법사에서 넘어온 복수 카테고리(/?cats=suit,makeup) — 설정되면 업종 드롭다운 대신 이 카테고리들만 보여 줍니다 */
   const [multiCats, setMultiCats] = useState<CategoryId[] | null>(null);
