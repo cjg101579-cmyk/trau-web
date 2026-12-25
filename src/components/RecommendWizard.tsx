@@ -17,7 +17,6 @@ import {
   IconClose,
   IconHeart,
   IconHeartFilled,
-  IconInfo,
   IconLocate,
   IconMap,
   IconMapPin,
@@ -260,31 +259,16 @@ function allocationFor(count: number): number[] {
 }
 
 interface PoolResult {
-  /** 조건 지역(또는 가까운 곳)에서 뽑은 매장 */
+  /** 선택한 지역 조건에 속한 매장만 뽑습니다. (상위 지역으로 넓혀 채우지 않음) */
   strict: RecVendor[];
-  /** 매장이 적어 상위 지역에서 채운 매장 */
+  /** 상위 지역 확장 없음 — 항상 비어 있습니다 */
   extra: RecVendor[];
-  /** 상위 지역 이름 — 넓히지 않았으면 null */
+  /** 상위 지역 확장 없음 — 항상 null */
   widened: string | null;
 }
 
-function widenLevels(region: Region): { label: string; match: (vendor: RecVendor) => boolean }[] {
-  switch (region.kind) {
-    case 'sigungu':
-      return [
-        { label: `${shortSidoName(region.sido)} 전체`, match: (vendor) => vendor.sido === region.sido },
-        { label: '전국', match: () => true },
-      ];
-    case 'sido':
-    case 'keyword':
-    case 'near':
-      return [{ label: '전국', match: () => true }];
-    default:
-      return [];
-  }
-}
-
-function buildPool(catVendors: RecVendor[], region: Region, needed: number, userPos: UserPosition | null): PoolResult {
+/** 선택한 지역 밖의 매장은 절대 섞지 않습니다. 그 지역에 매장이 적거나 없으면 있는 만큼만 보여 줍니다. */
+function buildPool(catVendors: RecVendor[], region: Region, userPos: UserPosition | null): PoolResult {
   if (region.kind === 'near') {
     const near = userPos
       ? catVendors.filter((vendor) => {
@@ -292,26 +276,10 @@ function buildPool(catVendors: RecVendor[], region: Region, needed: number, user
           return distance !== null && distance <= NEAR_RADIUS_KM;
         })
       : [];
-    if (near.length >= needed) return { strict: near, extra: [], widened: null };
-    const nearIds = new Set(near.map((vendor) => vendor.id));
-    const rest = catVendors.filter((vendor) => !nearIds.has(vendor.id));
-    return { strict: near, extra: rest, widened: '전국' };
+    return { strict: near, extra: [], widened: null };
   }
 
   const strict = catVendors.filter((vendor) => matchesRegion(vendor, region));
-  if (strict.length >= needed) return { strict, extra: [], widened: null };
-
-  const levels = widenLevels(region);
-  if (levels.length === 0) return { strict, extra: [], widened: null };
-
-  const strictIds = new Set(strict.map((vendor) => vendor.id));
-  for (let i = 0; i < levels.length; i += 1) {
-    const level = levels[i];
-    const extra = catVendors.filter((vendor) => !strictIds.has(vendor.id) && level.match(vendor));
-    if (strict.length + extra.length >= needed || i === levels.length - 1) {
-      return { strict, extra, widened: level.label };
-    }
-  }
   return { strict, extra: [], widened: null };
 }
 
@@ -333,7 +301,7 @@ type GeoStatus = 'idle' | 'locating' | 'ready' | 'error';
 
 /** 추천 결과 화면 상태를 sessionStorage에 저장하는 키 */
 export const RECOMMEND_STATE_KEY = 'atp:recommend-state';
-const RECOMMEND_STATE_VERSION = 1;
+const RECOMMEND_STATE_VERSION = 2;
 const VALID_BASIS: Basis[] = ['featured', 'instagram', 'coupon', 'distance', 'balanced'];
 const VALID_REGION_KINDS: Region['kind'][] = ['all', 'sido', 'sigungu', 'keyword', 'near'];
 
@@ -785,7 +753,7 @@ export default function RecommendWizard({ categories, vendors }: RecommendWizard
     const cats = categories.map((category) => category.id).filter((id) => selectedCats.includes(id));
     // '올 댓 플래너 추천 매장'은 선택한 카테고리마다 3곳씩 보여 줍니다.
     const counts = basis === 'featured' ? cats.map(() => MAX_PER_CATEGORY) : allocationFor(cats.length);
-    let nearAllEmpty = false;
+    const nearAllEmpty = false;
 
     const nextSections: SectionResult[] = cats.map((categoryId, index) => {
       const allVendors = vendorsByCategory.get(categoryId) ?? [];
@@ -796,23 +764,16 @@ export default function RecommendWizard({ categories, vendors }: RecommendWizard
         return { categoryId, list: [], candidates: [], cursor: 0, widened: null };
       }
 
-      // 광고·제휴 슬롯(FEATURED_VENDOR_IDS)에 등록된 매장은 맨 위에 우선 노출합니다.
+      // 광고·제휴 슬롯(FEATURED_VENDOR_IDS)도 선택한 지역 안의 매장만 우선 노출합니다.
       const featuredInCat =
         basis === 'featured'
           ? FEATURED_VENDOR_IDS.map((id) => catVendors.find((vendor) => vendor.id === id)).filter(
-              (vendor): vendor is RecVendor => !!vendor,
+              (vendor): vendor is RecVendor => !!vendor && matchesRegion(vendor, region),
             )
           : [];
       const featuredIds = new Set(featuredInCat.map((vendor) => vendor.id));
       const poolSource = featuredIds.size > 0 ? catVendors.filter((vendor) => !featuredIds.has(vendor.id)) : catVendors;
-      const remaining = Math.max(0, needed - featuredInCat.length);
-      const pool: PoolResult =
-        remaining > 0
-          ? buildPool(poolSource, region, remaining, userPos)
-          : { strict: [], extra: [], widened: null };
-      if (region.kind === 'near' && pool.widened && pool.strict.length === 0 && featuredInCat.length === 0) {
-        nearAllEmpty = true;
-      }
+      const pool: PoolResult = buildPool(poolSource, region, userPos);
       const candidates = [
         ...featuredInCat,
         ...rankVendors(pool.strict, basis, userPos),
@@ -930,19 +891,6 @@ export default function RecommendWizard({ categories, vendors }: RecommendWizard
   const stepNumber = step === 'result' ? 3 : step;
   const progressLabel = `${stepNumber}/3`;
 
-  /** 상위 지역으로 넓혔을 때의 안내 문구 */
-  const widenedBanner = useMemo(() => {
-    if (step !== 'result' || !region) return null;
-    const widenedSome = sections.some((section) => section.widened);
-    if (!widenedSome) return null;
-    if (region.kind === 'near') {
-      return nearEmpty
-        ? '현재 위치 주변 100km 안에 매장이 없어 전국 기준으로 넓혀 추천했어요.'
-        : '현재 위치 주변 100km 안 매장이 적어 전국 기준으로 넓혀 추천했어요.';
-    }
-    return '해당 지역 매장이 적어 상위 지역 기준으로 넓혀 추천했어요.';
-  }, [nearEmpty, region, sections, step]);
-
   const basisLabel = BASIS_LABEL[basis];
 
   return (
@@ -986,7 +934,7 @@ export default function RecommendWizard({ categories, vendors }: RecommendWizard
             어디서 찾아볼까요?
           </h1>
           <p className="mt-1.5 text-[13px] leading-relaxed text-ink/55">
-            지역을 고르면 그 동네 매장부터 골라 드려요. 매장이 적은 동네는 가까운 상위 지역에서 채워요.
+            지역을 고르면 선택한 동네에 있는 매장만 골라 드려요.
           </p>
 
           <p className="mt-6 text-[12px] font-semibold text-ink/60">인기 지역</p>
@@ -1300,19 +1248,15 @@ export default function RecommendWizard({ categories, vendors }: RecommendWizard
               </span>
             </div>
 
-            {widenedBanner && (
-              <p
-                role="status"
-                className="mt-4 flex items-start gap-2 rounded-2xl bg-brass-wash/70 px-3.5 py-2.5 text-[12.5px] leading-relaxed text-brass-ink"
-              >
-                <IconInfo className="mt-0.5 h-4 w-4 shrink-0" />
-                <span>{widenedBanner}</span>
-              </p>
-            )}
-
             {sections.map((section) => {
               const category = categories.find((item) => item.id === section.categoryId);
               if (!category) return null;
+              // 선택한 지역에 이 카테고리 매장이 하나도 없는지 (빈 결과 안내 문구 구분용)
+              const regionHasCategoryVendors = (vendorsByCategory.get(section.categoryId) ?? []).some((vendor) =>
+                region.kind === 'near'
+                  ? (distanceToUser(userPos, vendor) ?? Infinity) <= NEAR_RADIUS_KM
+                  : matchesRegion(vendor, region),
+              );
               return (
                 <section key={section.categoryId} className="mt-6" aria-label={`${category.label} 추천 매장`}>
                   <div className="flex items-center justify-between gap-2 px-0.5">
@@ -1321,11 +1265,6 @@ export default function RecommendWizard({ categories, vendors }: RecommendWizard
                       <span className="truncate">{category.label}</span>
                       <span className="shrink-0 text-[11.5px] font-medium text-ink/40">{section.list.length}곳</span>
                     </h2>
-                    {section.widened && (
-                      <span className="shrink-0 rounded-full bg-white px-2 py-0.5 text-[10.5px] font-medium text-ink/50">
-                        {section.widened} 기준 포함
-                      </span>
-                    )}
                   </div>
                   <ul className="mt-2.5 space-y-2.5">
                     {section.list.map((vendor) => (
@@ -1342,10 +1281,12 @@ export default function RecommendWizard({ categories, vendors }: RecommendWizard
                     ))}
                   </ul>
                   {section.list.length === 0 && (
-                    <p className="mt-2 rounded-2xl bg-white px-3.5 py-3 text-[12px] leading-relaxed text-ink/55">
-                      {basis === 'coupon'
-                        ? '이 카테고리에는 쿠폰 있는 매장이 아직 없어요.'
-                        : '조건에 맞는 매장이 없어요.'}
+                    <p data-testid="recommend-empty" className="mt-2 rounded-2xl bg-white px-3.5 py-3 text-[12px] leading-relaxed text-ink/55">
+                      {!regionHasCategoryVendors
+                        ? '이 지역에는 등록된 매장이 아직 없어요.'
+                        : basis === 'coupon'
+                          ? '이 카테고리에는 쿠폰 있는 매장이 아직 없어요.'
+                          : '조건에 맞는 매장이 없어요.'}
                     </p>
                   )}
                 </section>
