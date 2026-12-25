@@ -237,7 +237,7 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
   }, [category, categories, multiCats, vendorsByCategory]);
 
   const activeChip = categories.find((item) => item.id === category) ?? categories[0];
-  const searchPlaceholder = activeChip?.placeholder ?? '지역·매장명 검색 (예: 강남, 종로)';
+  const searchPlaceholder = activeChip?.placeholder ?? '지역·매장 검색';
 
   const normalizedQuery = query.trim().toLowerCase();
   const queryTokens = useMemo(

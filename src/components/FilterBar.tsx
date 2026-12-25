@@ -38,7 +38,7 @@ export default function FilterBar({
   categories,
   category,
   onCategoryChange,
-  placeholder = '지역·매장명 검색 (예: 강남, 종로)',
+  placeholder = '지역·매장 검색',
   size = 'default',
 }: FilterBarProps) {
   const inputRef = useRef<HTMLInputElement | null>(null);

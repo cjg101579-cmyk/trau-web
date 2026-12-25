@@ -66,7 +66,7 @@ export const CATEGORIES: CategoryConfig[] = [
       activeBg: '#15803D',
       mark: 'dot',
     },
-    searchPlaceholder: '맞춤정장 지역·매장 검색',
+    searchPlaceholder: '지역·매장 검색',
     keywords: ['맞춤정장', '예복', '정장', '수트', '턱시도', '맞춤예복', '대여', '맞춤 정장'],
   },
   {
@@ -88,7 +88,7 @@ export const CATEGORIES: CategoryConfig[] = [
       activeBg: '#9F1239',
       mark: 'dot',
     },
-    searchPlaceholder: '한복 지역·매장 검색',
+    searchPlaceholder: '지역·매장 검색',
     keywords: ['한복', '맞춤한복', '혼주한복', '한복대여', '우리옷', '대여'],
   },
   {
@@ -110,7 +110,7 @@ export const CATEGORIES: CategoryConfig[] = [
       activeBg: '#1D4ED8',
       mark: 'dot',
     },
-    searchPlaceholder: '촬영 스튜디오 검색',
+    searchPlaceholder: '지역·매장 검색',
     keywords: ['웨딩촬영스튜디오', '웨딩스튜디오', '웨딩촬영', '스튜디오', '리허설촬영', '촬영'],
   },
   {
@@ -132,7 +132,7 @@ export const CATEGORIES: CategoryConfig[] = [
       activeBg: '#7E22CE',
       mark: 'dot',
     },
-    searchPlaceholder: '헤어, 메이크업 검색',
+    searchPlaceholder: '지역·매장 검색',
     keywords: ['헤어', '메이크업', '웨딩헤어', '웨딩메이크업', '혼주메이크업', '혼주헤어', '웨딩 헤어 메이크업', '헤어, 메이크업', '헤어메이크업', '웨딩 헤어', '웨딩 메이크업'],
   },
   {
@@ -154,7 +154,7 @@ export const CATEGORIES: CategoryConfig[] = [
       activeBg: '#7C3AED',
       mark: 'dot',
     },
-    searchPlaceholder: '지역·매장명 검색',
+    searchPlaceholder: '지역·매장 검색',
     keywords: ['드레스', '웨딩드레스', '대여'],
   },
 ];
@@ -180,5 +180,5 @@ export const ALL_CHIP_CONFIG = {
   dot: '#3D1C02',
   activeBg: '#3D1C02',
   cluster: '#3D1C02',
-  searchPlaceholder: '지역·매장명 검색 (예: 강남, 종로)',
+  searchPlaceholder: '지역·매장 검색',
 } as const;
