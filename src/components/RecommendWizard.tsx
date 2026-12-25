@@ -1,0 +1,1103 @@
+'use client';
+
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
+import { formatDistance, haversineKm } from '@/lib/geo';
+import { shortSidoName } from '@/lib/regions';
+import type { CategoryId, UserPosition } from '@/lib/types';
+import {
+  IconArrowLeft,
+  IconCheck,
+  IconClose,
+  IconInfo,
+  IconLocate,
+  IconMap,
+  IconMapPin,
+  IconPhone,
+  IconRefresh,
+  IconSparkle,
+} from './icons';
+
+export interface RecCategory {
+  id: CategoryId;
+  /** 화면에 표시하는 카테고리 이름 (예: 맞춤 정장/예복, 대여) */
+  label: string;
+  /** 카테고리 색 점 */
+  dot: string;
+}
+
+export interface RecVendor {
+  id: string;
+  category: CategoryId;
+  name: string;
+  address: string;
+  phone: string;
+  sido: string;
+  sigungu: string;
+  lat: number | null;
+  lng: number | null;
+  hasInstagram: boolean;
+  hasCoupon: boolean;
+}
+
+interface RecommendWizardProps {
+  categories: RecCategory[];
+  vendors: RecVendor[];
+}
+
+/* ───────────────────────── 지역 ───────────────────────── */
+
+type Region =
+  | { kind: 'all'; label: string; searchQuery: string }
+  | { kind: 'sido'; label: string; sido: string; searchQuery: string }
+  | { kind: 'sigungu'; label: string; sido: string; sigungu: string; districts?: string[]; searchQuery: string }
+  | { kind: 'keyword'; label: string; query: string; searchQuery: string }
+  | { kind: 'near'; label: string; searchQuery: string };
+
+const REGION_CHIPS: { id: string; label: string; region: Region }[] = [
+  { id: 'seoul', label: '서울 전체', region: { kind: 'sido', label: '서울 전체', sido: '서울특별시', searchQuery: '서울' } },
+  {
+    id: 'gangnam',
+    label: '강남',
+    region: { kind: 'sigungu', label: '강남', sido: '서울특별시', sigungu: '강남구', searchQuery: '강남' },
+  },
+  {
+    id: 'cheongdam',
+    label: '청담·신사',
+    region: {
+      kind: 'sigungu',
+      label: '청담·신사',
+      sido: '서울특별시',
+      sigungu: '강남구',
+      districts: ['청담', '신사', '압구정'],
+      searchQuery: '강남',
+    },
+  },
+  {
+    id: 'jongno',
+    label: '종로',
+    region: { kind: 'sigungu', label: '종로', sido: '서울특별시', sigungu: '종로구', searchQuery: '종로' },
+  },
+  {
+    id: 'hongdae',
+    label: '홍대·마포',
+    region: { kind: 'sigungu', label: '홍대·마포', sido: '서울특별시', sigungu: '마포구', searchQuery: '마포' },
+  },
+  { id: 'busan', label: '부산', region: { kind: 'sido', label: '부산', sido: '부산광역시', searchQuery: '부산' } },
+  { id: 'daegu', label: '대구', region: { kind: 'sido', label: '대구', sido: '대구광역시', searchQuery: '대구' } },
+  { id: 'incheon', label: '인천', region: { kind: 'sido', label: '인천', sido: '인천광역시', searchQuery: '인천' } },
+  { id: 'gyeonggi', label: '경기 전체', region: { kind: 'sido', label: '경기 전체', sido: '경기도', searchQuery: '경기' } },
+  { id: 'all', label: '전국 어디든', region: { kind: 'all', label: '전국 어디든', searchQuery: '' } },
+];
+
+function compactText(value: string): string {
+  return value.toLowerCase().replace(/\s+/g, '');
+}
+
+/** 시·군·구 이름에서 행정 접미사(시·군·구)를 떼어 검색 매칭에 함께 사용합니다. ("강남구" → "강남") */
+function shortSigunguName(sigungu: string): string {
+  const stripped = sigungu.replace(/(특별시|광역시|특별자치시|특별자치도|도|시|군|구)$/, '').trim();
+  return stripped.length >= 2 ? stripped : sigungu;
+}
+
+function matchesRegion(vendor: RecVendor, region: Region): boolean {
+  switch (region.kind) {
+    case 'all':
+    case 'near':
+      return true;
+    case 'sido':
+      return vendor.sido === region.sido;
+    case 'sigungu': {
+      if (vendor.sido !== region.sido || vendor.sigungu !== region.sigungu) return false;
+      if (region.districts && region.districts.length > 0) {
+        return region.districts.some((district) => vendor.address.includes(district));
+      }
+      return true;
+    }
+    case 'keyword': {
+      const tokens = region.query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      if (tokens.length === 0) return true;
+      const haystack = [
+        vendor.name,
+        vendor.sido,
+        shortSidoName(vendor.sido),
+        vendor.sigungu,
+        shortSigunguName(vendor.sigungu),
+        vendor.address,
+      ]
+        .join(' ')
+        .toLowerCase();
+      const compact = compactText(haystack);
+      return tokens.every((token) => haystack.includes(token) || compact.includes(compactText(token)));
+    }
+  }
+}
+
+/* ───────────────────────── 추천 로직 ───────────────────────── */
+
+type Basis = 'instagram' | 'coupon' | 'distance' | 'balanced';
+
+const BASIS_OPTIONS: { id: Basis; label: string; hint: string }[] = [
+  { id: 'instagram', label: '인스타그램 있는 곳 우선', hint: '포트폴리오를 바로 확인할 수 있어요' },
+  { id: 'coupon', label: '쿠폰 있는 곳 우선', hint: '제휴 쿠폰이 있는 매장을 먼저 보여드려요' },
+  { id: 'distance', label: '내 위치에서 가까운 곳', hint: '1단계에서 내 위치를 허용하면 거리순으로' },
+  { id: 'balanced', label: '골고루 추천해 줘', hint: '선택한 카테고리·동네를 고루 섞어서' },
+];
+
+const BASIS_LABEL: Record<Basis, string> = {
+  instagram: '인스타그램 있는 곳 우선',
+  coupon: '쿠폰 있는 곳 우선',
+  distance: '내 위치에서 가까운 곳',
+  balanced: '골고루 추천',
+};
+
+const NEAR_RADIUS_KM = 100;
+const MAX_TOTAL = 8;
+const MIN_PER_CATEGORY = 2;
+const MAX_PER_CATEGORY = 3;
+
+function distanceToUser(userPos: UserPosition | null, vendor: RecVendor): number | null {
+  if (!userPos || vendor.lat === null || vendor.lng === null) return null;
+  return haversineKm(userPos.lat, userPos.lng, vendor.lat, vendor.lng);
+}
+
+function shuffled<T>(list: T[]): T[] {
+  const next = [...list];
+  for (let i = next.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [next[i], next[j]] = [next[j], next[i]];
+  }
+  return next;
+}
+
+/** 같은 시·군·구 매장이 몰리지 않게 동네별로 번갈아 뽑습니다. */
+function roundRobinByRegion(list: RecVendor[]): RecVendor[] {
+  const groups = new Map<string, RecVendor[]>();
+  for (const vendor of list) {
+    const key = `${vendor.sido}|${vendor.sigungu}`;
+    const group = groups.get(key) ?? [];
+    group.push(vendor);
+    groups.set(key, group);
+  }
+  const queues = [...groups.values()].map((group) => shuffled(group));
+  const out: RecVendor[] = [];
+  let index = 0;
+  let added = true;
+  while (added) {
+    added = false;
+    for (const queue of queues) {
+      if (index < queue.length) {
+        out.push(queue[index]);
+        added = true;
+      }
+    }
+    index += 1;
+  }
+  return out;
+}
+
+function rankVendors(list: RecVendor[], basis: Basis, userPos: UserPosition | null): RecVendor[] {
+  if (list.length <= 1) return [...list];
+  if (basis === 'distance' && userPos) {
+    return [...list].sort((a, b) => {
+      const da = distanceToUser(userPos, a);
+      const db = distanceToUser(userPos, b);
+      if (da === null && db === null) return a.name.localeCompare(b.name, 'ko');
+      if (da === null) return 1;
+      if (db === null) return -1;
+      return da - db;
+    });
+  }
+  if (basis === 'instagram') {
+    const order = shuffled(list);
+    return [...order.filter((vendor) => vendor.hasInstagram), ...order.filter((vendor) => !vendor.hasInstagram)];
+  }
+  if (basis === 'coupon') {
+    const order = shuffled(list);
+    return [...order.filter((vendor) => vendor.hasCoupon), ...order.filter((vendor) => !vendor.hasCoupon)];
+  }
+  // 골고루: 동네를 번갈아 섞어서
+  return roundRobinByRegion(list);
+}
+
+/** 카테고리 수에 맞춰 카테고리별 추천 개수(2~3곳, 총 최대 8곳)를 정합니다. */
+function allocationFor(count: number): number[] {
+  const counts = Array<number>(count).fill(MIN_PER_CATEGORY);
+  let remaining = MAX_TOTAL - counts.reduce((sum, value) => sum + value, 0);
+  let guard = 0;
+  while (remaining > 0 && guard < 50) {
+    let changed = false;
+    for (let i = 0; i < count && remaining > 0; i += 1) {
+      if (counts[i] < MAX_PER_CATEGORY) {
+        counts[i] += 1;
+        remaining -= 1;
+        changed = true;
+      }
+    }
+    if (!changed) break;
+    guard += 1;
+  }
+  return counts;
+}
+
+interface PoolResult {
+  /** 조건 지역(또는 가까운 곳)에서 뽑은 매장 */
+  strict: RecVendor[];
+  /** 매장이 적어 상위 지역에서 채운 매장 */
+  extra: RecVendor[];
+  /** 상위 지역 이름 — 넓히지 않았으면 null */
+  widened: string | null;
+}
+
+function widenLevels(region: Region): { label: string; match: (vendor: RecVendor) => boolean }[] {
+  switch (region.kind) {
+    case 'sigungu':
+      return [
+        { label: `${shortSidoName(region.sido)} 전체`, match: (vendor) => vendor.sido === region.sido },
+        { label: '전국', match: () => true },
+      ];
+    case 'sido':
+    case 'keyword':
+    case 'near':
+      return [{ label: '전국', match: () => true }];
+    default:
+      return [];
+  }
+}
+
+function buildPool(catVendors: RecVendor[], region: Region, needed: number, userPos: UserPosition | null): PoolResult {
+  if (region.kind === 'near') {
+    const near = userPos
+      ? catVendors.filter((vendor) => {
+          const distance = distanceToUser(userPos, vendor);
+          return distance !== null && distance <= NEAR_RADIUS_KM;
+        })
+      : [];
+    if (near.length >= needed) return { strict: near, extra: [], widened: null };
+    const nearIds = new Set(near.map((vendor) => vendor.id));
+    const rest = catVendors.filter((vendor) => !nearIds.has(vendor.id));
+    return { strict: near, extra: rest, widened: '전국' };
+  }
+
+  const strict = catVendors.filter((vendor) => matchesRegion(vendor, region));
+  if (strict.length >= needed) return { strict, extra: [], widened: null };
+
+  const levels = widenLevels(region);
+  if (levels.length === 0) return { strict, extra: [], widened: null };
+
+  const strictIds = new Set(strict.map((vendor) => vendor.id));
+  for (let i = 0; i < levels.length; i += 1) {
+    const level = levels[i];
+    const extra = catVendors.filter((vendor) => !strictIds.has(vendor.id) && level.match(vendor));
+    if (strict.length + extra.length >= needed || i === levels.length - 1) {
+      return { strict, extra, widened: level.label };
+    }
+  }
+  return { strict, extra: [], widened: null };
+}
+
+interface SectionResult {
+  categoryId: CategoryId;
+  /** 지금 화면에 보여 주는 카테고리 추천 매장 (2~3곳) */
+  list: RecVendor[];
+  /** 같은 조건의 전체 후보 순서 — '다른 곳 보기' 때 다음 후보에서 꺼내 씁니다 */
+  candidates: RecVendor[];
+  cursor: number;
+  /** 상위 지역으로 넓혀 채웠다면 그 지역 이름 */
+  widened: string | null;
+}
+
+type Step = 1 | 2 | 3 | 'result';
+type GeoStatus = 'idle' | 'locating' | 'ready' | 'error';
+
+function geoErrorMessage(error: GeolocationPositionError): string {
+  if (error.code === error.PERMISSION_DENIED) {
+    return '위치 권한이 꺼져 있어요. 브라우저 주소창의 위치 권한을 허용한 뒤 다시 눌러 주세요.';
+  }
+  if (error.code === error.TIMEOUT) {
+    return '현재 위치를 찾는 데 시간이 오래 걸려요. 잠시 후 다시 시도해 주세요.';
+  }
+  return '현재 위치를 찾지 못했어요. 잠시 후 다시 시도해 주세요.';
+}
+
+/* ───────────────────────── 컴포넌트 ───────────────────────── */
+
+export default function RecommendWizard({ categories, vendors }: RecommendWizardProps) {
+  const [step, setStep] = useState<Step>(1);
+  const [region, setRegion] = useState<Region | null>(null);
+  const [selectedCats, setSelectedCats] = useState<CategoryId[]>([]);
+  const [basis, setBasis] = useState<Basis>('balanced');
+  const [userPos, setUserPos] = useState<UserPosition | null>(null);
+  const [geoStatus, setGeoStatus] = useState<GeoStatus>('idle');
+  const [geoMessage, setGeoMessage] = useState('');
+  const [regionQuery, setRegionQuery] = useState('');
+  const [suggestOpen, setSuggestOpen] = useState(false);
+  const [sections, setSections] = useState<SectionResult[]>([]);
+  const [nearEmpty, setNearEmpty] = useState(false);
+  const [toast, setToast] = useState<{ message: string; at: number } | null>(null);
+
+  const vendorsByCategory = useMemo(() => {
+    const map = new Map<CategoryId, RecVendor[]>();
+    for (const vendor of vendors) {
+      const list = map.get(vendor.category) ?? [];
+      list.push(vendor);
+      map.set(vendor.category, list);
+    }
+    return map;
+  }, [vendors]);
+
+  /** 직접 지역명 검색용 시·군·구 목록 */
+  const sigunguOptions = useMemo(() => {
+    const map = new Map<string, { key: string; sido: string; sigungu: string; count: number }>();
+    for (const vendor of vendors) {
+      if (!vendor.sido || !vendor.sigungu) continue;
+      const key = `${vendor.sido}::${vendor.sigungu}`;
+      const entry = map.get(key);
+      if (entry) entry.count += 1;
+      else map.set(key, { key, sido: vendor.sido, sigungu: vendor.sigungu, count: 1 });
+    }
+    return [...map.values()].sort((a, b) => b.count - a.count || a.sigungu.localeCompare(b.sigungu, 'ko'));
+  }, [vendors]);
+
+  const suggestions = useMemo(() => {
+    const query = compactText(regionQuery.trim());
+    if (!query) return [];
+    return sigunguOptions
+      .filter((option) => {
+        const haystack = compactText(`${shortSidoName(option.sido)} ${option.sido} ${option.sigungu} ${shortSigunguName(option.sigungu)}`);
+        return haystack.includes(query);
+      })
+      .slice(0, 8);
+  }, [regionQuery, sigunguOptions]);
+
+  const orderedCats = useMemo(
+    () => categories.map((category) => category.id).filter((id) => selectedCats.includes(id)),
+    [categories, selectedCats],
+  );
+
+  /* 토스트 자동 닫힘 */
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(null), 2400);
+    return () => clearTimeout(timer);
+  }, [toast]);
+
+  /* 단계가 바뀌면 맨 위로 */
+  useEffect(() => {
+    if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [step]);
+
+  const showToast = useCallback((message: string) => {
+    setToast({ message, at: Date.now() });
+  }, []);
+
+  /* ── 1단계 ── */
+  const pickRegion = useCallback((next: Region) => {
+    setRegion(next);
+    setRegionQuery('');
+    setSuggestOpen(false);
+    setGeoMessage('');
+  }, []);
+
+  const handleNearClick = useCallback(() => {
+    if (geoStatus === 'locating') return;
+    if (typeof navigator === 'undefined' || !('geolocation' in navigator)) {
+      setGeoStatus('error');
+      setGeoMessage('이 브라우저에서는 현재 위치 기능을 사용할 수 없어요.');
+      return;
+    }
+    setGeoStatus('locating');
+    setGeoMessage('');
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        setUserPos({
+          lat: position.coords.latitude,
+          lng: position.coords.longitude,
+          accuracy: position.coords.accuracy,
+        });
+        setGeoStatus('ready');
+        setRegion({ kind: 'near', label: '내 위치 기준', searchQuery: '' });
+        setRegionQuery('');
+        setSuggestOpen(false);
+        setBasis((prev) => (prev === 'balanced' ? 'distance' : prev));
+      },
+      (error) => {
+        setGeoStatus('error');
+        setGeoMessage(geoErrorMessage(error));
+      },
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 },
+    );
+  }, [geoStatus]);
+
+  const pickSigungu = useCallback(
+    (option: { sido: string; sigungu: string }) => {
+      pickRegion({
+        kind: 'sigungu',
+        label: `${shortSidoName(option.sido)} ${option.sigungu}`,
+        sido: option.sido,
+        sigungu: option.sigungu,
+        searchQuery: shortSigunguName(option.sigungu),
+      });
+    },
+    [pickRegion],
+  );
+
+  const pickKeyword = useCallback(
+    (raw: string) => {
+      const query = raw.trim();
+      if (!query) return;
+      // 정확히 같은 시·군·구가 하나만 있으면 그 지역으로 바로 고릅니다.
+      const exact = sigunguOptions.find(
+        (option) =>
+          option.sigungu === query ||
+          shortSigunguName(option.sigungu) === query ||
+          `${shortSidoName(option.sido)} ${option.sigungu}` === query,
+      );
+      if (exact) {
+        pickSigungu(exact);
+        return;
+      }
+      pickRegion({ kind: 'keyword', label: `‘${query}’`, query, searchQuery: query });
+    },
+    [pickRegion, pickSigungu, sigunguOptions],
+  );
+
+  /* ── 2단계 ── */
+  const toggleCat = useCallback((id: CategoryId) => {
+    setSelectedCats((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]));
+  }, []);
+  const allCatsSelected = orderedCats.length === categories.length && categories.length > 0;
+  const selectAllCats = useCallback(() => {
+    setSelectedCats(categories.map((category) => category.id));
+  }, [categories]);
+
+  /* ── 3단계 → 결과 ── */
+  const generate = useCallback(() => {
+    if (!region || selectedCats.length === 0) return;
+    const cats = categories.map((category) => category.id).filter((id) => selectedCats.includes(id));
+    const counts = allocationFor(cats.length);
+    let nearAllEmpty = false;
+
+    const nextSections: SectionResult[] = cats.map((categoryId, index) => {
+      const catVendors = vendorsByCategory.get(categoryId) ?? [];
+      const needed = counts[index];
+      const pool = buildPool(catVendors, region, needed, userPos);
+      if (region.kind === 'near' && pool.widened && pool.strict.length === 0) nearAllEmpty = true;
+      const candidates = [
+        ...rankVendors(pool.strict, basis, userPos),
+        ...rankVendors(pool.extra, basis, userPos),
+      ];
+      const list = candidates.slice(0, needed);
+      return { categoryId, list, candidates, cursor: list.length, widened: pool.widened };
+    });
+
+    setNearEmpty(nearAllEmpty);
+    setSections(nextSections);
+    setStep('result');
+  }, [basis, categories, region, selectedCats, userPos, vendorsByCategory]);
+
+  /** 카드 한 칸만 같은 조건의 다음 후보로 바꿔 끼웁니다. */
+  const replaceCard = useCallback(
+    (categoryId: CategoryId, index: number) => {
+      const section = sections.find((item) => item.categoryId === categoryId);
+      if (!section) return;
+      const total = section.candidates.length;
+      const shown = new Set(section.list.map((vendor) => vendor.id));
+      let cursor = section.cursor;
+      let next: RecVendor | null = null;
+      for (let tries = 0; tries < total; tries += 1) {
+        const candidate = section.candidates[cursor % total];
+        cursor += 1;
+        if (!shown.has(candidate.id)) {
+          next = candidate;
+          break;
+        }
+      }
+      if (!next) {
+        showToast('같은 조건에서 더 보여드릴 매장이 없어요');
+        return;
+      }
+      const chosen = next;
+      setSections((prev) =>
+        prev.map((item) => {
+          if (item.categoryId !== categoryId) return item;
+          const list = [...item.list];
+          list[index] = chosen;
+          return { ...item, list, cursor };
+        }),
+      );
+    },
+    [sections, showToast],
+  );
+
+  const resetAll = useCallback(() => {
+    setStep(1);
+    setRegion(null);
+    setSelectedCats([]);
+    setBasis('balanced');
+    setRegionQuery('');
+    setSuggestOpen(false);
+    setSections([]);
+    setGeoMessage('');
+  }, []);
+
+  const goBack = useCallback(() => {
+    if (step === 2) setStep(1);
+    else if (step === 3) setStep(2);
+    else if (step === 'result') setStep(3);
+  }, [step]);
+
+  /* 지도에서 전체 보기 링크 */
+  const mapHref = useMemo(() => {
+    if (!region) return '/';
+    const params = new URLSearchParams();
+    if (region.searchQuery) params.set('q', region.searchQuery);
+    if (orderedCats.length === 1) params.set('cat', orderedCats[0]);
+    else if (orderedCats.length > 1) params.set('cats', orderedCats.join(','));
+    params.set('view', 'map');
+    const query = params.toString();
+    return query ? `/?${query}` : '/';
+  }, [orderedCats, region]);
+
+  const stepNumber = step === 'result' ? 3 : step;
+  const progressLabel = `${stepNumber}/3`;
+
+  /** 상위 지역으로 넓혔을 때의 안내 문구 */
+  const widenedBanner = useMemo(() => {
+    if (step !== 'result' || !region) return null;
+    const widenedSome = sections.some((section) => section.widened);
+    if (!widenedSome) return null;
+    if (region.kind === 'near') {
+      return nearEmpty
+        ? '현재 위치 주변 100km 안에 매장이 없어 전국 기준으로 넓혀 추천했어요.'
+        : '현재 위치 주변 100km 안 매장이 적어 전국 기준으로 넓혀 추천했어요.';
+    }
+    return '해당 지역 매장이 적어 상위 지역 기준으로 넓혀 추천했어요.';
+  }, [nearEmpty, region, sections, step]);
+
+  const basisLabel = BASIS_LABEL[basis];
+
+  return (
+    <div className="animate-fade-in">
+      {/* 진행 바 + 이전 / 처음으로 */}
+      <div className="flex items-center justify-between gap-2">
+        <button
+          type="button"
+          onClick={goBack}
+          disabled={step === 1}
+          className={`inline-flex h-9 items-center gap-1 rounded-full border px-3 text-[12.5px] font-medium transition ${
+            step === 1
+              ? 'invisible border-transparent'
+              : 'border-line bg-white/80 text-ink/75 hover:border-brass/50 hover:text-brass-ink'
+          }`}
+        >
+          <IconArrowLeft className="h-4 w-4" />
+          이전
+        </button>
+        <p className="text-[12.5px] font-semibold tabular-nums text-ink/70" aria-label={`${stepNumber}단계 중 ${stepNumber}단계`}>
+          {progressLabel}
+        </p>
+        <button
+          type="button"
+          onClick={resetAll}
+          className="inline-flex h-9 items-center rounded-full border border-line bg-white/80 px-3 text-[12.5px] font-medium text-ink/75 transition hover:border-brass/50 hover:text-brass-ink"
+        >
+          처음으로
+        </button>
+      </div>
+      <div className="mt-2.5 flex gap-1.5" aria-hidden="true">
+        {[1, 2, 3].map((n) => (
+          <span
+            key={n}
+            className={`h-1.5 flex-1 rounded-full transition-colors ${n <= stepNumber ? 'bg-ink' : 'bg-ink/10'}`}
+          />
+        ))}
+      </div>
+
+      {/* ───────── 1단계: 지역 ───────── */}
+      {step === 1 && (
+        <section className="mt-5 rounded-[28px] border border-line bg-paper p-5 shadow-card sm:p-7" aria-label="1단계 지역 고르기">
+          <p className="text-[12px] font-semibold tracking-wide text-brass-ink">1단계 · 지역</p>
+          <h1 className="mt-1.5 text-[22px] font-semibold leading-snug tracking-tight text-ink sm:text-[26px]">
+            어디서 찾아볼까요?
+          </h1>
+          <p className="mt-1.5 text-[13px] leading-relaxed text-ink/55">
+            지역을 고르면 그 동네 매장부터 골라 드려요. 매장이 적은 동네는 가까운 상위 지역에서 채워요.
+          </p>
+
+          <p className="mt-6 text-[12px] font-semibold text-ink/60">인기 지역</p>
+          <div className="mt-2.5 flex flex-wrap gap-2">
+            {REGION_CHIPS.map((chip) => {
+              const active = region !== null && region.kind === chip.region.kind && region.label === chip.region.label;
+              return (
+                <button
+                  key={chip.id}
+                  type="button"
+                  onClick={() => pickRegion(chip.region)}
+                  aria-pressed={active}
+                  className={`inline-flex h-10 items-center rounded-full border px-3.5 text-[13px] font-medium transition active:scale-[0.98] ${
+                    active
+                      ? 'border-ink bg-ink text-ivory'
+                      : 'border-line-strong bg-white text-ink/80 hover:border-brass/50 hover:text-ink'
+                  }`}
+                >
+                  {chip.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            onClick={handleNearClick}
+            aria-pressed={region?.kind === 'near'}
+            className={`mt-3 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full border px-4 text-[13.5px] font-semibold shadow-card transition active:scale-[0.98] sm:w-auto ${
+              region?.kind === 'near'
+                ? 'border-brass-ink bg-brass-ink text-ivory'
+                : 'border-line-strong bg-white text-ink/80 hover:border-brass/50 hover:text-ink'
+            }`}
+          >
+            <IconLocate className={`h-4 w-4 ${geoStatus === 'locating' ? 'animate-pulse' : ''}`} />
+            {geoStatus === 'locating'
+              ? '위치 확인 중…'
+              : region?.kind === 'near'
+                ? '내 위치 기준으로 설정됨'
+                : '내 위치 기준'}
+          </button>
+
+          {geoStatus === 'error' && geoMessage && (
+            <p role="status" className="mt-2.5 rounded-2xl bg-brass-wash/70 px-3.5 py-2 text-[12.5px] leading-relaxed text-brass-ink">
+              {geoMessage}
+            </p>
+          )}
+
+          <div className="mt-5">
+            <label htmlFor="rec-region-query" className="text-[12px] font-semibold text-ink/60">
+              지역명으로 직접 찾기
+            </label>
+            <div className="relative mt-2">
+              <input
+                id="rec-region-query"
+                value={regionQuery}
+                onChange={(event) => {
+                  setRegionQuery(event.target.value);
+                  setSuggestOpen(true);
+                }}
+                onFocus={() => setSuggestOpen(true)}
+                onBlur={() => setTimeout(() => setSuggestOpen(false), 140)}
+                onKeyDown={(event) => {
+                  if (event.key !== 'Enter') return;
+                  event.preventDefault();
+                  if (suggestions.length > 0) pickSigungu(suggestions[0]);
+                  else if (regionQuery.trim()) pickKeyword(regionQuery);
+                }}
+                type="search"
+                enterKeyHint="search"
+                autoComplete="off"
+                placeholder="예: 수원, 대전, 성수"
+                className={`h-12 w-full rounded-full border border-line bg-white pl-4 text-[16px] text-ink outline-none transition placeholder:text-ink/35 focus:border-brass/60 focus:ring-2 focus:ring-brass/15 sm:text-[14px] ${
+                  regionQuery ? 'pr-11' : 'pr-4'
+                } [&::-webkit-search-cancel-button]:hidden`}
+              />
+              {regionQuery && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRegionQuery('');
+                    setSuggestOpen(true);
+                  }}
+                  aria-label="지역 검색어 지우기"
+                  className="absolute right-1.5 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full text-ink/40 transition hover:bg-ink/5 hover:text-ink"
+                >
+                  <IconClose className="h-[18px] w-[18px]" />
+                </button>
+              )}
+            </div>
+
+            {suggestOpen && regionQuery.trim() && suggestions.length > 0 && (
+              <ul className="mt-2 overflow-hidden rounded-2xl border border-line bg-white shadow-lift" role="listbox" aria-label="지역 검색 결과">
+                {suggestions.map((option) => (
+                  <li key={option.key}>
+                    <button
+                      type="button"
+                      role="option"
+                      aria-selected={false}
+                      onMouseDown={(event) => event.preventDefault()}
+                      onClick={() => pickSigungu(option)}
+                      className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-[13.5px] font-medium text-ink/80 transition hover:bg-ivory/60"
+                    >
+                      <span className="inline-flex min-w-0 items-center gap-1.5">
+                        <IconMapPin className="h-3.5 w-3.5 shrink-0 text-brass/80" />
+                        <span className="truncate">
+                          {shortSidoName(option.sido)} {option.sigungu}
+                        </span>
+                      </span>
+                      <span className="shrink-0 text-[11.5px] text-ink/40">{option.count}곳</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            {regionQuery.trim() && (
+              <button
+                type="button"
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => pickKeyword(regionQuery)}
+                className="mt-2 text-[12.5px] font-medium text-brass-ink underline-offset-2 hover:underline"
+              >
+                ‘{regionQuery.trim()}’ 검색 결과 전체에서 찾기
+              </button>
+            )}
+          </div>
+
+          <div className="mt-7 flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <p className="min-h-[18px] text-[12px] text-ink/45">
+              {region ? `선택한 지역 · ${region.label}` : '지역을 하나 골라 주세요.'}
+            </p>
+            <button
+              type="button"
+              onClick={() => setStep(2)}
+              disabled={!region}
+              className="inline-flex h-12 items-center justify-center rounded-full bg-ink px-7 text-[14px] font-semibold text-ivory transition hover:bg-ink-soft disabled:cursor-not-allowed disabled:bg-ink/15 disabled:text-ink/40"
+            >
+              다음
+            </button>
+          </div>
+        </section>
+      )}
+
+      {/* ───────── 2단계: 카테고리 ───────── */}
+      {step === 2 && (
+        <section className="mt-5 rounded-[28px] border border-line bg-paper p-5 shadow-card sm:p-7" aria-label="2단계 카테고리 고르기">
+          <p className="text-[12px] font-semibold tracking-wide text-brass-ink">2단계 · 카테고리</p>
+          <h1 className="mt-1.5 text-[22px] font-semibold leading-snug tracking-tight text-ink sm:text-[26px]">
+            어떤 매장이 보고 싶어요?
+          </h1>
+          <p className="mt-1.5 text-[13px] leading-relaxed text-ink/55">
+            여러 개 골라도 좋아요. 고른 카테고리마다 2~3곳씩 추천해 드려요.
+          </p>
+
+          <div className="mt-5 space-y-2">
+            {categories.map((category) => {
+              const active = selectedCats.includes(category.id);
+              return (
+                <button
+                  key={category.id}
+                  type="button"
+                  onClick={() => toggleCat(category.id)}
+                  aria-pressed={active}
+                  className={`flex w-full items-center gap-3 rounded-2xl border px-4 py-3.5 text-left transition ${
+                    active
+                      ? 'border-ink bg-white shadow-card'
+                      : 'border-line bg-white/60 hover:border-brass/45 hover:bg-white'
+                  }`}
+                >
+                  <span
+                    aria-hidden="true"
+                    className="h-2.5 w-2.5 shrink-0 rounded-full"
+                    style={{ backgroundColor: category.dot }}
+                  />
+                  <span className="min-w-0 flex-1 text-[14.5px] font-semibold leading-snug text-ink">
+                    {category.label}
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className={`grid h-5 w-5 shrink-0 place-items-center rounded-full border transition ${
+                      active ? 'border-ink bg-ink text-ivory' : 'border-line-strong bg-white text-transparent'
+                    }`}
+                  >
+                    <IconCheck className="h-3 w-3" />
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            onClick={selectAllCats}
+            aria-pressed={allCatsSelected}
+            className="mt-3 inline-flex h-10 items-center gap-1.5 rounded-full border border-line-strong bg-white px-4 text-[12.5px] font-semibold text-ink/80 transition hover:border-brass/50 hover:text-brass-ink"
+          >
+            <IconCheck className="h-3.5 w-3.5" />
+            전부 다 볼래요
+          </button>
+
+          <div className="mt-7 flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <p className="min-h-[18px] text-[12px] text-ink/45">
+              {orderedCats.length > 0
+                ? `${orderedCats.length}개 선택됨`
+                : '카테고리를 하나 이상 골라 주세요.'}
+            </p>
+            <button
+              type="button"
+              onClick={() => setStep(3)}
+              disabled={orderedCats.length === 0}
+              className="inline-flex h-12 items-center justify-center rounded-full bg-ink px-7 text-[14px] font-semibold text-ivory transition hover:bg-ink-soft disabled:cursor-not-allowed disabled:bg-ink/15 disabled:text-ink/40"
+            >
+              다음
+            </button>
+          </div>
+        </section>
+      )}
+
+      {/* ───────── 3단계: 기준 ───────── */}
+      {step === 3 && (
+        <section className="mt-5 rounded-[28px] border border-line bg-paper p-5 shadow-card sm:p-7" aria-label="3단계 추천 기준 고르기">
+          <p className="text-[12px] font-semibold tracking-wide text-brass-ink">3단계 · 추천 기준</p>
+          <h1 className="mt-1.5 text-[22px] font-semibold leading-snug tracking-tight text-ink sm:text-[26px]">
+            어떤 기준으로 추천할까요?
+          </h1>
+          <p className="mt-1.5 text-[13px] leading-relaxed text-ink/55">
+            하나만 골라 주세요. 언제든 이전 버튼으로 돌아가 바꿀 수 있어요.
+          </p>
+
+          <div className="mt-5 space-y-2">
+            {BASIS_OPTIONS.map((option) => {
+              const disabled = option.id === 'distance' && !userPos;
+              const active = basis === option.id;
+              return (
+                <button
+                  key={option.id}
+                  type="button"
+                  onClick={() => {
+                    if (disabled) return;
+                    setBasis(option.id);
+                  }}
+                  disabled={disabled}
+                  aria-pressed={active}
+                  className={`flex w-full items-start gap-3 rounded-2xl border px-4 py-3.5 text-left transition ${
+                    disabled
+                      ? 'cursor-not-allowed border-line bg-white/40 opacity-55'
+                      : active
+                        ? 'border-ink bg-white shadow-card'
+                        : 'border-line bg-white/60 hover:border-brass/45 hover:bg-white'
+                  }`}
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`mt-0.5 grid h-[18px] w-[18px] shrink-0 place-items-center rounded-full border transition ${
+                      active ? 'border-ink bg-ink' : 'border-line-strong bg-white'
+                    }`}
+                  >
+                    {active && <span className="h-2 w-2 rounded-full bg-ivory" />}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[14.5px] font-semibold leading-snug text-ink">{option.label}</span>
+                    <span className="mt-0.5 block text-[12px] leading-relaxed text-ink/50">
+                      {disabled ? '1단계에서 ‘내 위치 기준’을 누르면 쓸 수 있어요' : option.hint}
+                    </span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="mt-7 flex items-center justify-end">
+            <button
+              type="button"
+              onClick={generate}
+              className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-ink px-7 text-[14px] font-semibold text-ivory shadow-card transition hover:bg-ink-soft sm:w-auto"
+            >
+              <IconSparkle className="h-4 w-4" />
+              추천 받기
+            </button>
+          </div>
+        </section>
+      )}
+
+      {/* ───────── 결과 ───────── */}
+      {step === 'result' && region && (
+        <div className="mt-5">
+          <div className="rounded-[28px] border border-line bg-paper p-5 shadow-card sm:p-7">
+            <p className="text-[12px] font-semibold tracking-wide text-brass-ink">추천 결과</p>
+            <h1 className="mt-1.5 text-[21px] font-semibold leading-snug tracking-tight text-ink sm:text-[25px]">
+              {region.kind === 'near' ? '내 주변에서 골라 드리는 매장' : `${region.label}에서 골라 드리는 매장`}
+            </h1>
+            <div className="mt-3 flex flex-wrap items-center gap-1.5 text-[11.5px] font-medium text-ink/65">
+              <span className="inline-flex items-center gap-1 rounded-full border border-line bg-white px-2.5 py-1">
+                <IconMapPin className="h-3 w-3 text-brass/80" />
+                {region.label}
+              </span>
+              {orderedCats.map((id) => {
+                const category = categories.find((item) => item.id === id);
+                if (!category) return null;
+                return (
+                  <span key={id} className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-2.5 py-1">
+                    <span aria-hidden="true" className="h-2 w-2 rounded-full" style={{ backgroundColor: category.dot }} />
+                    {category.label}
+                  </span>
+                );
+              })}
+              <span className="inline-flex items-center gap-1 rounded-full border border-line bg-white px-2.5 py-1">
+                <IconSparkle className="h-3 w-3 text-brass" />
+                {basisLabel}
+              </span>
+            </div>
+
+            {widenedBanner && (
+              <p
+                role="status"
+                className="mt-4 flex items-start gap-2 rounded-2xl bg-brass-wash/70 px-3.5 py-2.5 text-[12.5px] leading-relaxed text-brass-ink"
+              >
+                <IconInfo className="mt-0.5 h-4 w-4 shrink-0" />
+                <span>{widenedBanner}</span>
+              </p>
+            )}
+
+            {sections.map((section) => {
+              const category = categories.find((item) => item.id === section.categoryId);
+              if (!category) return null;
+              const noCouponInList = basis === 'coupon' && !section.list.some((vendor) => vendor.hasCoupon);
+              return (
+                <section key={section.categoryId} className="mt-6" aria-label={`${category.label} 추천 매장`}>
+                  <div className="flex items-center justify-between gap-2 px-0.5">
+                    <h2 className="inline-flex min-w-0 items-center gap-2 text-[14.5px] font-semibold text-ink">
+                      <span aria-hidden="true" className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: category.dot }} />
+                      <span className="truncate">{category.label}</span>
+                      <span className="shrink-0 text-[11.5px] font-medium text-ink/40">{section.list.length}곳</span>
+                    </h2>
+                    {section.widened && (
+                      <span className="shrink-0 rounded-full bg-white px-2 py-0.5 text-[10.5px] font-medium text-ink/50">
+                        {section.widened} 기준 포함
+                      </span>
+                    )}
+                  </div>
+                  <ul className="mt-2.5 space-y-2.5">
+                    {section.list.map((vendor, index) => (
+                      <li key={vendor.id}>
+                        <ResultCard
+                          vendor={vendor}
+                          dot={category.dot}
+                          distanceKm={distanceToUser(userPos, vendor)}
+                          onRedraw={() => replaceCard(section.categoryId, index)}
+                        />
+                      </li>
+                    ))}
+                  </ul>
+                  {noCouponInList && (
+                    <p className="mt-2 px-1 text-[11.5px] leading-relaxed text-ink/45">
+                      이 지역에는 쿠폰 있는 매장이 없어 일반 순서로 보여드려요.
+                    </p>
+                  )}
+                </section>
+              );
+            })}
+
+            <div className="mt-7 space-y-2.5">
+              <Link
+                href={mapHref}
+                className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-ink px-5 text-[14px] font-semibold text-ivory shadow-card transition hover:bg-ink-soft"
+              >
+                <IconMap className="h-4 w-4" />
+                추천 조건으로 지도에서 전체 보기
+              </Link>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setStep(1)}
+                  className="inline-flex h-11 items-center justify-center rounded-full border border-line-strong bg-white px-3 text-[12.5px] font-semibold text-ink/80 transition hover:border-brass/50 hover:text-brass-ink"
+                >
+                  조건 바꾸기
+                </button>
+                <button
+                  type="button"
+                  onClick={generate}
+                  className="inline-flex h-11 items-center justify-center gap-1.5 rounded-full border border-line-strong bg-white px-3 text-[12.5px] font-semibold text-ink/80 transition hover:border-brass/50 hover:text-brass-ink"
+                >
+                  <IconRefresh className="h-3.5 w-3.5" />
+                  전체 다른 곳 보기
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 토스트 */}
+      <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-6 z-[70] flex justify-center px-4">
+        {toast && (
+          <p className="animate-fade-in rounded-full bg-ink px-4 py-2.5 text-[12.5px] font-medium text-ivory shadow-lift">
+            {toast.message}
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ───────────────────────── 추천 카드 ───────────────────────── */
+
+function ResultCard({
+  vendor,
+  dot,
+  distanceKm,
+  onRedraw,
+}: {
+  vendor: RecVendor;
+  dot: string;
+  distanceKm: number | null;
+  onRedraw: () => void;
+}) {
+  const hasBadges = vendor.hasInstagram || vendor.hasCoupon || distanceKm !== null;
+  return (
+    <article className="rounded-[20px] border border-line bg-white px-4 py-3.5 transition hover:border-brass/40">
+      <div className="flex items-start gap-2">
+        <span
+          aria-hidden="true"
+          className="mt-[7px] h-2 w-2 shrink-0 rounded-full"
+          style={{ backgroundColor: dot }}
+        />
+        <h3 className="min-w-0 flex-1 break-words text-[15.5px] font-semibold leading-snug text-ink">
+          {vendor.name}
+        </h3>
+      </div>
+      <p className="mt-1.5 flex items-start gap-1.5 pl-4 text-[12.5px] leading-relaxed text-ink/60">
+        <IconMapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brass/80" />
+        <span className="min-w-0 break-words">{vendor.address}</span>
+      </p>
+      {vendor.phone && (
+        <p className="mt-1 flex items-center gap-1.5 pl-4 text-[12px] text-ink/55">
+          <IconPhone className="h-3.5 w-3.5 shrink-0 text-ink/35" />
+          <span className="tabular-nums">{vendor.phone}</span>
+        </p>
+      )}
+      {hasBadges && (
+        <div className="mt-2.5 flex flex-wrap gap-1.5 pl-4">
+          {vendor.hasInstagram && (
+            <span className="rounded-full border border-line-strong bg-white px-2 py-0.5 text-[10.5px] font-semibold text-ink/70">
+              인스타 있음
+            </span>
+          )}
+          {vendor.hasCoupon && (
+            <span className="rounded-full bg-brass-wash px-2 py-0.5 text-[10.5px] font-semibold text-brass-ink">
+              쿠폰 있음
+            </span>
+          )}
+          {distanceKm !== null && (
+            <span className="rounded-full bg-ivory px-2 py-0.5 text-[10.5px] font-semibold tabular-nums text-ink/65">
+              {formatDistance(distanceKm)}
+            </span>
+          )}
+        </div>
+      )}
+      <div className="mt-3 flex gap-2 pl-4">
+        <Link
+          href={`/vendor/${encodeURIComponent(vendor.id)}`}
+          className="inline-flex h-9 flex-1 items-center justify-center rounded-full bg-ink px-3 text-[12.5px] font-semibold text-ivory transition hover:bg-ink-soft"
+        >
+          상세 보기
+        </Link>
+        <button
+          type="button"
+          onClick={onRedraw}
+          className="inline-flex h-9 flex-1 items-center justify-center gap-1 rounded-full border border-line-strong bg-white px-3 text-[12.5px] font-semibold text-ink transition hover:border-brass/50 hover:text-brass-ink"
+        >
+          <IconRefresh className="h-3.5 w-3.5" />
+          다른 곳 보기
+        </button>
+      </div>
+    </article>
+  );
+}

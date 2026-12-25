@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { shortSidoName } from '@/lib/regions';
 import { distanceToVendor } from '@/lib/geo';
@@ -11,6 +12,7 @@ import { CATEGORY_BY_ID } from '@/config/categories';
 import type {
   CategoryChipMeta,
   CategoryFilter,
+  CategoryId,
   MapBounds,
   NaverMapRuntimeConfig,
   UserPosition,
@@ -23,7 +25,7 @@ import NaverMap from './NaverMap';
 import SiteHeader from './SiteHeader';
 import VendorCard from './VendorCard';
 import VendorDetail from './VendorDetail';
-import { IconArrowLeft, IconList, IconMap, IconSearch } from './icons';
+import { IconArrowLeft, IconList, IconMap, IconSearch, IconSparkle } from './icons';
 
 interface ExplorerProps {
   categories: CategoryChipMeta[];
@@ -59,6 +61,8 @@ function shortSigunguName(sigungu: string): string {
 export default function Explorer({ categories, vendorsByCategory, naver, initialCategory }: ExplorerProps) {
   const router = useRouter();
   const [category, setCategory] = useState<CategoryFilter>(initialCategory);
+  /** 추천 마법사에서 넘어온 복수 카테고리(/?cats=suit,makeup) — 설정되면 드롭다운 대신 이 카테고리들만 보여 줍니다 */
+  const [multiCats, setMultiCats] = useState<CategoryId[] | null>(null);
   const [query, setQuery] = useState('');
   const [favorites, setFavorites] = useState<Set<string>>(new Set());
   const [favOnly, setFavOnly] = useState(false);
@@ -84,9 +88,36 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
     const sharedId = params.get('v');
     const wantMap = params.get('view') === 'map';
     const wantFav = params.get('fav') === '1';
+    // 추천 마법사 CTA(/?q=강남&cat=suit ...)에서 넘어온 검색어
+    const qParam = params.get('q');
+    if (qParam && qParam.trim()) setQuery(qParam.trim());
+
     const catParam = params.get('cat');
     let nextCategory: CategoryFilter | null = null;
     let dirty = false;
+
+    // 추천 마법사 CTA 의 복수 카테고리(/?cats=suit,makeup) — 2개 이상일 때만 복수 모드
+    const catsParam = params.get('cats');
+    if (catsParam) {
+      const validCats = catsParam
+        .split(',')
+        .map((item) => item.trim())
+        .filter((item): item is CategoryId =>
+          categories.some((option) => option.id === item && option.id !== 'all'),
+        );
+      if (validCats.length > 1) {
+        setMultiCats(validCats);
+        setCategory('all');
+        dirty = true;
+      } else if (validCats.length === 1) {
+        nextCategory = validCats[0];
+        setCategory(nextCategory);
+        dirty = true;
+      } else {
+        params.delete('cats');
+        dirty = true;
+      }
+    }
 
     if (catParam && categories.some((item) => item.id === catParam)) {
       nextCategory = catParam as CategoryFilter;
@@ -194,13 +225,16 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
   }, []);
 
   const categoryVendors = useMemo(() => {
+    if (multiCats) {
+      return multiCats.flatMap((id) => vendorsByCategory[id] ?? EMPTY_VENDORS);
+    }
     if (category === 'all') {
       return categories
         .filter((item) => item.id !== 'all')
         .flatMap((item) => vendorsByCategory[item.id] ?? EMPTY_VENDORS);
     }
     return vendorsByCategory[category] ?? EMPTY_VENDORS;
-  }, [category, categories, vendorsByCategory]);
+  }, [category, categories, multiCats, vendorsByCategory]);
 
   const activeChip = categories.find((item) => item.id === category) ?? categories[0];
   const searchPlaceholder = activeChip?.placeholder ?? '지역·매장명 검색 (예: 강남, 종로)';
@@ -282,7 +316,13 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
    * 검색어 입력·내 위치 기준·찜한 매장·공유 링크(?v=)·현 지도 검색 중 하나라도 걸리면 결과 화면(목록 + 지도)으로 전환합니다.
    */
   const isLanding =
-    normalizedQuery === '' && !favOnly && !nearby && selectedId === null && !mapBrowse && boundsFilter === null;
+    normalizedQuery === '' &&
+    multiCats === null &&
+    !favOnly &&
+    !nearby &&
+    selectedId === null &&
+    !mapBrowse &&
+    boundsFilter === null;
 
   /* 결과 화면을 한 번이라도 연 뒤에는 랜딩으로 돌아가도 언마운트하지 않아 지도 타일·인스턴스를 재사용합니다. */
   useEffect(() => {
@@ -291,15 +331,24 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
 
   const resetFilters = useCallback(() => {
     setQuery('');
+    setMultiCats(null);
     setFavOnly(false);
     setNearby(false);
     setSelectedId(null);
     setBoundsFilter(null);
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      if (url.searchParams.has('cats')) {
+        url.searchParams.delete('cats');
+        window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
+      }
+    }
   }, []);
 
   /** 로고 클릭 → 깔끔한 첫 화면으로 */
   const goHome = useCallback(() => {
     setQuery('');
+    setMultiCats(null);
     setFavOnly(false);
     setNearby(false);
     setSelectedId(null);
@@ -312,6 +361,7 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
     if (typeof window !== 'undefined') {
       const url = new URL(window.location.href);
       url.searchParams.delete('cat');
+      url.searchParams.delete('cats');
       window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
     }
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -415,9 +465,12 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
   const handleCategoryChange = useCallback(
     (next: CategoryFilter) => {
       setCategory(next);
+      // 드롭다운에서 직접 고르면 추천 마법사의 복수 카테고리 필터는 해제합니다.
+      setMultiCats(null);
       // 공유 링크용 ?cat=suit|hanbok 을 주소창에 반영합니다. ('전체'는 기본값이라 파라미터를 뺍니다)
       if (typeof window !== 'undefined') {
         const url = new URL(window.location.href);
+        url.searchParams.delete('cats');
         if (next === 'all') url.searchParams.delete('cat');
         else url.searchParams.set('cat', next);
         window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
@@ -535,6 +588,18 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
             placeholder={searchPlaceholder}
             size={isLanding ? 'hero' : 'default'}
           />
+          {/* 첫 화면: 검색이 막막할 때 3단계 버튼형 추천 마법사로 이어지는 보조 알약 */}
+          {isLanding && (
+            <div className="mt-4 flex justify-center sm:mt-5">
+              <Link
+                href="/recommend"
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-ink/70 bg-white/85 px-5 text-[13px] font-semibold text-ink shadow-card transition hover:border-ink hover:bg-white active:scale-[0.98] sm:text-[13.5px]"
+              >
+                <IconSparkle className="h-4 w-4 shrink-0 text-brass" />
+                <span className="whitespace-nowrap">어디부터 볼지 모르겠어요 · 추천받기</span>
+              </Link>
+            </div>
+          )}
         </div>
 
         {/* 결과 화면(탭·목록/상세·지도) — 첫 화면 전에는 렌더하지 않고, 한 번 열린 뒤에는 마운트를 유지해 지도 타일을 다시 받지 않습니다 */}
@@ -612,6 +677,23 @@ export default function Explorer({ categories, vendorsByCategory, naver, initial
 
             {/* 목록: 모바일 목록 탭에서는 항상 표시, 데스크톱에서는 선택한 매장이 없을 때만 표시 */}
             <div className={selectedVendor ? 'lg:hidden' : undefined}>
+                {multiCats && (
+                  <div className="mb-2.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 rounded-2xl border border-line bg-white/80 px-3 py-2">
+                    <p className="text-[12px] leading-snug text-ink/65">
+                      추천 카테고리: 
+                      <strong className="font-semibold text-ink">
+                        {multiCats.map((id) => CATEGORY_BY_ID[id]?.chipLabel ?? id).join(' · ')}
+                      </strong>
+                    </p>
+                    <button
+                      type="button"
+                      onClick={resetFilters}
+                      className="shrink-0 text-[11.5px] font-medium text-brass-ink underline-offset-2 hover:underline"
+                    >
+                      전체 카테고리 보기
+                    </button>
+                  </div>
+                )}
                 <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 px-1">
                   <p className="text-[12.5px] text-ink/55">
                     <strong className="font-semibold text-ink">{filtered.length}</strong>곳

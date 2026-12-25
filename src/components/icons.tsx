@@ -220,6 +220,17 @@ export function IconInstagramCamera(props: IconProps) {
   );
 }
 
+/** 추천받기 — 반짝이(sparkle) 아이콘 */
+export function IconSparkle(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M12 3.5 13.9 9.1 19.5 11 13.9 12.9 12 18.5 10.1 12.9 4.5 11 10.1 9.1Z" />
+      <path d="M18.5 3.5v3" />
+      <path d="M17 5h3" />
+    </Svg>
+  );
+}
+
 /** 쿠폰·티켓 아이콘 */
 export function IconTicket(props: IconProps) {
   return (
