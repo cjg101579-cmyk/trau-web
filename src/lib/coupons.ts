@@ -173,12 +173,12 @@ export function redeemCoupon(userId: string, couponId: string): ClaimedCoupon | 
   return redeemed;
 }
 
-/** 받은 쿠폰 수 (프로필 배지 · /coupons 제목 옆 숫자) */
+/** 받은 쿠폰 수 (프로필 배지 · /coupons 제목 옆 숫자) — 정의가 사라진 쿠폰은 제외 */
 export function countClaimedCoupons(userId: string): number {
-  return readRaw(userId).length;
+  return readRaw(userId).filter((item) => getCouponById(item.couponId)).length;
 }
 
-/** 아직 사용하지 않은 쿠폰 수 */
+/** 아직 사용하지 않은 쿠폰 수 — 정의가 사라진 쿠폰은 제외 */
 export function countUnusedCoupons(userId: string): number {
-  return readRaw(userId).filter((item) => !item.usedAt).length;
+  return readRaw(userId).filter((item) => !item.usedAt && getCouponById(item.couponId)).length;
 }

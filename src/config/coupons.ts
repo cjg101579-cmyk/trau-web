@@ -1,7 +1,7 @@
 /**
  * 매장별 제휴 쿠폰 정의.
- * - 지금은 샘플 1건(제이케이 옴므 · 플레이스ID 20579016)만 등록되어 있고,
- *   나머지 매장은 제휴 쿠폰이 없습니다.
+ * - 지금은 등록된 제휴 쿠폰이 없습니다(샘플 쿠폰 제거 후 빈 목록).
+ *   실제 제휴 업체 쿠폰이 들어오면 이 배열에 추가하면 됩니다.
  * - 사용자별 발급·사용 완료 상태는 src/lib/coupons.ts(localStorage)에서 관리합니다.
  * - 쿠폰 유효기간은 고정 날짜가 아니라 발급일(claimedAt)로부터 3개월로 계산합니다.
  */
@@ -16,18 +16,7 @@ export interface VendorCoupon {
   condition: string;
 }
 
-export const VENDOR_COUPONS: readonly VendorCoupon[] = [
-  {
-    id: 'jk-homme-sample-10',
-    vendorId: '20579016',
-    vendorName: '제이케이 옴므',
-    title: '[샘플] 맞춤정장 계약 시 10% 할인',
-    badge: '10% 할인',
-    maxDiscount: '최대 100,000원',
-    minPurchase: '제한 없음',
-    condition: '사전 예약 필수 · 타 할인 중복 불가',
-  },
-];
+export const VENDOR_COUPONS: readonly VendorCoupon[] = [];
 
 /** 매장에 지금 발급 가능한 제휴 쿠폰 1건 — 없으면 null */
 export function getVendorCoupon(vendorId: string): VendorCoupon | null {
