@@ -728,22 +728,6 @@
     "instagramUrl": "https://www.instagram.com/studio_donghaeng/"
   },
   {
-    "id": "36939475",
-    "category": "studio",
-    "sido": "서울특별시",
-    "sigungu": "강서구",
-    "name": "션포토그라피",
-    "address": "서울특별시 강서구 마곡중앙로 161-8",
-    "phone": "0507-1409-8311",
-    "naver_map_url": "https://map.naver.com/p/entry/place/36939475",
-    "naver_place_id": "36939475",
-    "lat": 37.5686273,
-    "lng": 126.8272899,
-    "sub_category": "사진,스튜디오",
-    "group": "서울",
-    "order": 44
-  },
-  {
     "id": "31076871",
     "category": "studio",
     "sido": "서울특별시",
@@ -1595,22 +1579,6 @@
     "instagramUrl": "https://www.instagram.com/heezn.studio/"
   },
   {
-    "id": "21125054",
-    "category": "studio",
-    "sido": "서울특별시",
-    "sigungu": "서대문구",
-    "name": "메리엠스냅",
-    "address": "서울특별시 서대문구 북아현로 100",
-    "phone": "02-6339-1532",
-    "naver_map_url": "https://map.naver.com/p/entry/place/21125054",
-    "naver_place_id": "21125054",
-    "lat": 37.5652271,
-    "lng": 126.9522893,
-    "sub_category": "사진,스튜디오",
-    "group": "서울",
-    "order": 96
-  },
-  {
     "id": "1512346574",
     "category": "studio",
     "sido": "서울특별시",
@@ -1626,22 +1594,6 @@
     "group": "서울",
     "order": 97,
     "instagramUrl": "https://www.instagram.com/demare_studio/"
-  },
-  {
-    "id": "38508490",
-    "category": "studio",
-    "sido": "서울특별시",
-    "sigungu": "서대문구",
-    "name": "브라이언빈",
-    "address": "서울특별시 서대문구 연희로26길 31",
-    "phone": "0507-1409-3444",
-    "naver_map_url": "https://map.naver.com/p/entry/place/38508490",
-    "naver_place_id": "38508490",
-    "lat": 37.5728537,
-    "lng": 126.9375125,
-    "sub_category": "사진,스튜디오",
-    "group": "서울",
-    "order": 98
   },
   {
     "id": "11863973",
@@ -1962,22 +1914,6 @@
     "instagramUrl": "https://www.instagram.com/kuho_studio/"
   },
   {
-    "id": "1553821666",
-    "category": "studio",
-    "sido": "서울특별시",
-    "sigungu": "성동구",
-    "name": "셀렉오피스 성수점",
-    "address": "서울특별시 성동구 서울숲2길 32-14 비328-2",
-    "phone": "0507-1318-5468",
-    "naver_map_url": "https://map.naver.com/p/entry/place/1553821666",
-    "naver_place_id": "1553821666",
-    "lat": 37.5455475,
-    "lng": 127.042396,
-    "sub_category": "사진,스튜디오",
-    "group": "서울",
-    "order": 118
-  },
-  {
     "id": "1868385208",
     "category": "studio",
     "sido": "서울특별시",
@@ -2277,22 +2213,6 @@
     "sub_category": "사진,스튜디오",
     "group": "서울",
     "order": 136
-  },
-  {
-    "id": "13352379",
-    "category": "studio",
-    "sido": "서울특별시",
-    "sigungu": "송파구",
-    "name": "스냅샷",
-    "address": "서울특별시 송파구 오금로 153 남강빌딩 201호",
-    "phone": "0505-349-7979",
-    "naver_map_url": "https://map.naver.com/p/entry/place/13352379",
-    "naver_place_id": "13352379",
-    "lat": 37.5107451,
-    "lng": 127.112069,
-    "sub_category": "사진,스튜디오",
-    "group": "서울",
-    "order": 137
   },
   {
     "id": "1890718960",
@@ -2813,22 +2733,6 @@
     "instagramUrl": "https://www.instagram.com/lovestory_kr3706/"
   },
   {
-    "id": "1134179115",
-    "category": "studio",
-    "sido": "서울특별시",
-    "sigungu": "중랑구",
-    "name": "웨딩브라이트 STUDIO",
-    "address": "서울특별시 중랑구 용마산로129나길 61 B1F 웨딩브라이트 스튜디오",
-    "phone": "0507-1362-4177",
-    "naver_map_url": "https://map.naver.com/p/entry/place/1134179115",
-    "naver_place_id": "1134179115",
-    "lat": 37.6048181,
-    "lng": 127.0990253,
-    "sub_category": "사진,스튜디오",
-    "group": "서울",
-    "order": 169
-  },
-  {
     "id": "1248012563",
     "category": "studio",
     "sido": "서울특별시",
@@ -3216,22 +3120,6 @@
     "group": "광역시",
     "order": 192,
     "instagramUrl": "https://www.instagram.com/studio_seomak/"
-  },
-  {
-    "id": "12773406",
-    "category": "studio",
-    "sido": "부산광역시",
-    "sigungu": "부산진구",
-    "name": "인클라라 웨딩스튜디오",
-    "address": "부산광역시 부산진구 범일로 175",
-    "phone": "051-643-7774",
-    "naver_map_url": "https://map.naver.com/p/entry/place/12773406",
-    "naver_place_id": "12773406",
-    "lat": 35.1456224,
-    "lng": 129.0587594,
-    "sub_category": "사진,스튜디오",
-    "group": "광역시",
-    "order": 193
   },
   {
     "id": "1950982248",
@@ -4265,22 +4153,6 @@
     "instagramUrl": "https://www.instagram.com/loen_photographer/"
   },
   {
-    "id": "1285502645",
-    "category": "studio",
-    "sido": "대구광역시",
-    "sigungu": "수성구",
-    "name": "스튜디오순수",
-    "address": "대구광역시 수성구 수성로32길 65-3",
-    "phone": "0507-1430-0809",
-    "naver_map_url": "https://map.naver.com/p/entry/place/1285502645",
-    "naver_place_id": "1285502645",
-    "lat": 35.8386262,
-    "lng": 128.6138473,
-    "sub_category": "사진,스튜디오",
-    "group": "광역시",
-    "order": 255
-  },
-  {
     "id": "37904224",
     "category": "studio",
     "sido": "대구광역시",
@@ -4551,22 +4423,6 @@
     "instagramUrl": "https://www.instagram.com/_bemy_studio_dg/"
   },
   {
-    "id": "1154777705",
-    "category": "studio",
-    "sido": "대구광역시",
-    "sigungu": "중구",
-    "name": "제이랑스튜디오",
-    "address": "대구광역시 중구 대봉로 239 3층",
-    "phone": "0507-1318-7188",
-    "naver_map_url": "https://map.naver.com/p/entry/place/1154777705",
-    "naver_place_id": "1154777705",
-    "lat": 35.8599496,
-    "lng": 128.6007228,
-    "sub_category": "사진,스튜디오",
-    "group": "광역시",
-    "order": 272
-  },
-  {
     "id": "1463977786",
     "category": "studio",
     "sido": "대구광역시",
@@ -4819,38 +4675,6 @@
     "group": "광역시",
     "order": 287,
     "instagramUrl": "https://www.instagram.com/wendy_studio_in/"
-  },
-  {
-    "id": "1274746948",
-    "category": "studio",
-    "sido": "인천광역시",
-    "sigungu": "미추홀구",
-    "name": "웨딩촬영스넵돌잔치사진",
-    "address": "인천광역시 미추홀구 경원대로 753",
-    "phone": "0507-791-2899",
-    "naver_map_url": "https://map.naver.com/p/entry/place/1274746948",
-    "naver_place_id": "1274746948",
-    "lat": 37.4499775,
-    "lng": 126.6895888,
-    "sub_category": "사진,스튜디오",
-    "group": "광역시",
-    "order": 288
-  },
-  {
-    "id": "2045589221",
-    "category": "studio",
-    "sido": "인천광역시",
-    "sigungu": "부평구",
-    "name": "메이에르",
-    "address": "인천광역시 부평구 평천로 392 302호",
-    "phone": "0507-1356-1865",
-    "naver_map_url": "https://map.naver.com/p/entry/place/2045589221",
-    "naver_place_id": "2045589221",
-    "lat": 37.5172593,
-    "lng": 126.7337309,
-    "sub_category": "사진,스튜디오",
-    "group": "광역시",
-    "order": 289
   },
   {
     "id": "1747371388",
@@ -5371,23 +5195,6 @@
     "group": "광역시",
     "order": 320,
     "instagramUrl": "https://www.instagram.com/he_love_moment_gwangju/"
-  },
-  {
-    "id": "1332921994",
-    "category": "studio",
-    "sido": "광주광역시",
-    "sigungu": "동구",
-    "name": "포에버마인스튜디오 광주점",
-    "address": "전남광주통합특별시 동구 동명로 56",
-    "phone": "062-222-4743",
-    "naver_map_url": "https://map.naver.com/p/entry/place/1332921994",
-    "naver_place_id": "1332921994",
-    "lat": 35.1512077,
-    "lng": 126.9265053,
-    "sub_category": "사진,스튜디오",
-    "group": "광역시",
-    "order": 321,
-    "instagramUrl": "https://www.instagram.com/forevermine_gwangju/"
   },
   {
     "id": "2072883212",
@@ -6130,22 +5937,6 @@
     "instagramUrl": "https://www.instagram.com/bomifoto/"
   },
   {
-    "id": "36793223",
-    "category": "studio",
-    "sido": "울산광역시",
-    "sigungu": "북구",
-    "name": "jammy",
-    "address": "울산광역시 북구 신명동 117",
-    "phone": "070-7762-0613",
-    "naver_map_url": "https://map.naver.com/p/entry/place/36793223",
-    "naver_place_id": "36793223",
-    "lat": 35.6512304,
-    "lng": 129.4403715,
-    "sub_category": "사진,스튜디오",
-    "group": "광역시",
-    "order": 366
-  },
-  {
     "id": "1416353408",
     "category": "studio",
     "sido": "울산광역시",
@@ -6297,23 +6088,6 @@
     "group": "중소도시",
     "order": 375,
     "instagramUrl": "https://www.instagram.com/hansol.dong/"
-  },
-  {
-    "id": "1278331890",
-    "category": "studio",
-    "sido": "세종특별자치시",
-    "sigungu": "세종특별자치시",
-    "name": "랄프스냅",
-    "address": "세종특별자치시 대평로 56",
-    "phone": "0507-1374-7222",
-    "naver_map_url": "https://map.naver.com/p/entry/place/1278331890",
-    "naver_place_id": "1278331890",
-    "lat": 36.4745725,
-    "lng": 127.2808802,
-    "sub_category": "사진,스튜디오",
-    "group": "중소도시",
-    "order": 376,
-    "instagramUrl": "https://www.instagram.com/ralph_snap_/"
   },
   {
     "id": "1668818102",

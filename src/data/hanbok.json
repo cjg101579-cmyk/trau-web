@@ -201,22 +201,6 @@
   "order": 12
  },
  {
-  "id": "37797726",
-  "category": "hanbok",
-  "sido": "서울특별시",
-  "sigungu": "관악구",
-  "name": "말자한복",
-  "address": "서울특별시 관악구 신림로 340",
-  "phone": "02-872-7788",
-  "naver_map_url": "https://map.naver.com/p/entry/place/37797726",
-  "naver_place_id": "37797726",
-  "lat": 37.4847791,
-  "lng": 126.9300949,
-  "sub_category": "한복",
-  "group": "서울",
-  "order": 13
- },
- {
   "id": "1013418188",
   "category": "hanbok",
   "sido": "서울특별시",
@@ -429,22 +413,6 @@
   "group": "서울",
   "order": 26,
   "instagramUrl": "https://www.instagram.com/tchaikim_official/"
- },
- {
-  "id": "1300058131",
-  "category": "hanbok",
-  "sido": "서울특별시",
-  "sigungu": "은평구",
-  "name": "신복",
-  "address": "서울특별시 은평구 연서로 520 3층",
-  "phone": "0507-1345-8740",
-  "naver_map_url": "https://map.naver.com/p/entry/place/1300058131",
-  "naver_place_id": "1300058131",
-  "lat": 37.6403229,
-  "lng": 126.9372019,
-  "sub_category": "한복",
-  "group": "서울",
-  "order": 27
  },
  {
   "id": "1631022425",
@@ -694,22 +662,6 @@
   "instagramUrl": "https://www.instagram.com/juheehanbok/"
  },
  {
-  "id": "52082354",
-  "category": "hanbok",
-  "sido": "부산광역시",
-  "sigungu": "동구",
-  "name": "더빔한복",
-  "address": "부산광역시 동구 범일로 89",
-  "phone": "051-632-1116",
-  "naver_map_url": "https://map.naver.com/p/entry/place/52082354",
-  "naver_place_id": "52082354",
-  "lat": 35.1380034,
-  "lng": 129.0591535,
-  "sub_category": "한복",
-  "group": "광역시",
-  "order": 43
- },
- {
   "id": "1064916042",
   "category": "hanbok",
   "sido": "부산광역시",
@@ -842,22 +794,6 @@
   "instagramUrl": "https://www.instagram.com/yeoeun6185/"
  },
  {
-  "id": "1140811521",
-  "category": "hanbok",
-  "sido": "부산광역시",
-  "sigungu": "중구",
-  "name": "란우리옷",
-  "address": "부산광역시 중구 중구로29번길 13-1",
-  "phone": "0507-1360-4171",
-  "naver_map_url": "https://map.naver.com/p/entry/place/1140811521",
-  "naver_place_id": "1140811521",
-  "lat": 35.1002411,
-  "lng": 129.0270712,
-  "sub_category": "한복",
-  "group": "광역시",
-  "order": 52
- },
- {
   "id": "1759903492",
   "category": "hanbok",
   "sido": "부산광역시",
@@ -890,22 +826,6 @@
   "group": "광역시",
   "order": 54,
   "instagramUrl": "https://www.instagram.com/lilahanbok/"
- },
- {
-  "id": "37160729",
-  "category": "hanbok",
-  "sido": "대구광역시",
-  "sigungu": "달성군",
-  "name": "가나한복",
-  "address": "대구광역시 달성군 유가읍 유가북1길 51-7",
-  "phone": "053-652-3131",
-  "naver_map_url": "https://map.naver.com/p/entry/place/37160729",
-  "naver_place_id": "37160729",
-  "lat": 35.7030163,
-  "lng": 128.4672799,
-  "sub_category": "한복",
-  "group": "광역시",
-  "order": 55
  },
  {
   "id": "2068279649",
@@ -958,22 +878,6 @@
   "instagramUrl": "https://www.instagram.com/daeguhanbok_myung/"
  },
  {
-  "id": "1476912211",
-  "category": "hanbok",
-  "sido": "대구광역시",
-  "sigungu": "중구",
-  "name": "꽃땀우리옷",
-  "address": "대구광역시 중구 남산로1길 48 1층",
-  "phone": "0507-1396-6588",
-  "naver_map_url": "https://map.naver.com/p/entry/place/1476912211",
-  "naver_place_id": "1476912211",
-  "lat": 35.858251,
-  "lng": 128.5802705,
-  "sub_category": "한복",
-  "group": "광역시",
-  "order": 59
- },
- {
   "id": "39794545",
   "category": "hanbok",
   "sido": "대구광역시",
@@ -1021,22 +925,6 @@
   "sub_category": "한복",
   "group": "광역시",
   "order": 62
- },
- {
-  "id": "1338166984",
-  "category": "hanbok",
-  "sido": "인천광역시",
-  "sigungu": "서해구",
-  "name": "청라 홍현승한복",
-  "address": "인천광역시 서해구 청라커낼로260번길 15 청라스파렉스 1층 113호",
-  "phone": "032-524-3394",
-  "naver_map_url": "https://map.naver.com/p/entry/place/1338166984",
-  "naver_place_id": "1338166984",
-  "lat": 37.5320695,
-  "lng": 126.6465731,
-  "sub_category": "한복",
-  "group": "광역시",
-  "order": 63
  },
  {
   "id": "12956304",
@@ -1104,22 +992,6 @@
   "order": 67
  },
  {
-  "id": "1252749619",
-  "category": "hanbok",
-  "sido": "대전광역시",
-  "sigungu": "동구",
-  "name": "연한복",
-  "address": "대전광역시 동구 산내로1287번길 1",
-  "phone": "0507-1498-0508",
-  "naver_map_url": "https://map.naver.com/p/entry/place/1252749619",
-  "naver_place_id": "1252749619",
-  "lat": 36.2784081,
-  "lng": 127.4689588,
-  "sub_category": "한복제작",
-  "group": "광역시",
-  "order": 68
- },
- {
   "id": "12036447",
   "category": "hanbok",
   "sido": "대전광역시",
@@ -1169,38 +1041,6 @@
   "group": "광역시",
   "order": 71,
   "instagramUrl": "https://www.instagram.com/leenakyung_hanbok/"
- },
- {
-  "id": "1729698028",
-  "category": "hanbok",
-  "sido": "울산광역시",
-  "sigungu": "중구",
-  "name": "고운빛한복",
-  "address": "울산광역시 중구 중앙3길 6 성남프라자 2층",
-  "phone": "052-243-2234",
-  "naver_map_url": "https://map.naver.com/p/entry/place/1729698028",
-  "naver_place_id": "1729698028",
-  "lat": 35.5545221,
-  "lng": 129.3175326,
-  "sub_category": "한복",
-  "group": "광역시",
-  "order": 72
- },
- {
-  "id": "2030560825",
-  "category": "hanbok",
-  "sido": "세종특별자치시",
-  "sigungu": "세종특별자치시",
-  "name": "한복명가고운채",
-  "address": "세종특별자치시 조치원읍 조치원로 31-1 1층",
-  "phone": "0507-1379-2943",
-  "naver_map_url": "https://map.naver.com/p/entry/place/2030560825",
-  "naver_place_id": "2030560825",
-  "lat": 36.6016699,
-  "lng": 127.3002043,
-  "sub_category": "한복",
-  "group": "중소도시",
-  "order": 73
  },
  {
   "id": "1781849981",
