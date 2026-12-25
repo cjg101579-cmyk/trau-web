@@ -629,7 +629,7 @@ export default function ContactForm({ contactEmail, web3formsKey = '' }: Contact
                         data-testid="contact-instagram"
                         value={join.instagram}
                         onChange={(e) => updateJoin('instagram', e.target.value)}
-                        placeholder="예: https://instagram.com/..."
+                        placeholder="예: https://www.instagram.com/..."
                         autoComplete="url"
                         className={inputCls}
                       />
@@ -643,7 +643,7 @@ export default function ContactForm({ contactEmail, web3formsKey = '' }: Contact
                         data-testid="contact-homepage"
                         value={join.homepage}
                         onChange={(e) => updateJoin('homepage', e.target.value)}
-                        placeholder="예: https://..."
+                        placeholder="예: https://www...."
                         autoComplete="url"
                         className={inputCls}
                       />
