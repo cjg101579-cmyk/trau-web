@@ -1,8 +1,8 @@
 import Link from 'next/link';
 
 const FOOTER_LINKS = [
-  { href: '/contact', label: '입점·제휴 문의' },
-  { href: '/contact?type=edit', label: '정보 수정·삭제 요청' },
+  { href: '/contact?tab=partner', label: '입점·제휴 문의' },
+  { href: '/contact?tab=general', label: '일반 문의' },
 ] as const;
 
 /**

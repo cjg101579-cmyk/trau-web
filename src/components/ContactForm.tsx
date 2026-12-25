@@ -4,9 +4,20 @@ import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { copyToClipboard } from '@/lib/clipboard';
 import { replaceUrlSilently } from '@/lib/nav';
+import { getSupabase } from '@/lib/supabase';
 import { IconArrowUpRight, IconCheck, IconExternalLink, IconInfo } from './icons';
 
-export type ContactRequestType = 'join' | 'edit';
+export type ContactRequestType = 'join' | 'edit' | 'general';
+
+/** 일반 문의 분류 — 제목 아래 나란히 놓이는 문의/불만 */
+export type GeneralCategory = '문의' | '불만';
+
+/** 일반 문의 사진 — Supabase Storage `inquiry-images` 버킷에 저장 */
+const INQUIRY_IMAGE_BUCKET = 'inquiry-images';
+const MAX_PHOTOS = 3;
+const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
+const PHOTO_UPLOAD_ERROR_MESSAGE =
+  '사진 업로드에 실패했어요. 사진 없이 텍스트만 보내거나 잠시 후 다시 시도해 주세요.';
 
 interface ContactFormProps {
   /** 문의 수신 이메일 (server: getContactEmail()) — 미설정 시 빈 문자열 */
@@ -26,9 +37,33 @@ function buildWeb3Payload(
   kind: ContactRequestType,
   join: JoinFields,
   edit: EditFields,
+  general: GeneralFields,
+  photoUrls: string[],
+  photosSkipped: boolean,
   subject: string,
   accessKey: string,
 ): Record<string, string> {
+  if (kind === 'general') {
+    const contact = general.contact.trim();
+    return {
+      access_key: accessKey,
+      subject,
+      from_name: '올댓플래너 일반 문의',
+      botcheck: '',
+      ...(looksLikeEmail(contact) ? { replyto: contact } : {}),
+      문의유형: '일반 문의',
+      분류: general.category,
+      제목: general.title.trim(),
+      사항: general.topic.trim() || '해당 없음',
+      '회신 연락처': contact || '미입력',
+      '문의 내용': general.message.trim(),
+      ...(photoUrls.length
+        ? { '첨부 사진': photoUrls.join('\n') }
+        : photosSkipped
+          ? { '첨부 사진': '사진 없이 전송됨 (업로드 실패)' }
+          : {}),
+    };
+  }
   if (kind === 'join') {
     const contact = join.contact.trim();
     return {
@@ -74,6 +109,8 @@ function buildWeb3Payload(
 
 const JOIN_CATEGORIES = ['맞춤 정장/예복, 대여', '한복 맞춤, 대여', '촬영 스튜디오', '헤어, 메이크업', '기타'];
 const EDIT_TYPES = ['정보 수정', '폐업·삭제 요청', '기타'];
+const GENERAL_CATEGORIES: GeneralCategory[] = ['문의', '불만'];
+const GENERAL_TOPICS = ['매장 정보', '추천 결과', '이용 불편', '계정/쿠폰', '기타'];
 
 const inputBaseCls =
   'w-full rounded-2xl border border-line-strong bg-white px-4 py-3 text-[16px] leading-relaxed text-ink placeholder:text-ink/35 transition focus:border-brass focus:outline-none focus:ring-2 focus:ring-brass/25 sm:text-[14.5px]';
@@ -126,6 +163,20 @@ interface EditFields {
   refLink: string;
 }
 
+interface GeneralFields {
+  title: string;
+  category: GeneralCategory;
+  topic: string;
+  message: string;
+  contact: string;
+}
+
+interface PhotoAttachment {
+  id: string;
+  file: File;
+  preview: string;
+}
+
 const EMPTY_JOIN: JoinFields = {
   name: '',
   category: '',
@@ -151,6 +202,60 @@ const EMPTY_EDIT: EditFields = {
   detail: '',
   refLink: '',
 };
+
+const EMPTY_GENERAL: GeneralFields = {
+  title: '',
+  category: GENERAL_CATEGORIES[0],
+  topic: '',
+  message: '',
+  contact: '',
+};
+
+/** 업로드 파일 이름에 쓸 확장자 — 파일명이 없거나 이상하면 MIME 타입에서 추정 */
+function photoExtension(file: File): string {
+  const fromName = file.name.split('.').pop()?.toLowerCase() ?? '';
+  if (/^[a-z0-9]{2,5}$/.test(fromName)) return fromName === 'jpeg' ? 'jpg' : fromName;
+  if (file.type === 'image/png') return 'png';
+  if (file.type === 'image/webp') return 'webp';
+  if (file.type === 'image/gif') return 'gif';
+  if (file.type === 'image/heic' || file.type === 'image/heif') return 'heic';
+  return 'jpg';
+}
+
+/**
+ * 첨부 사진을 Supabase Storage `inquiry-images` 버킷에 올리고 공개 URL 목록을 돌려줍니다.
+ * 버킷이 없거나 권한 정책이 없으면 error 를 던집니다 — 호출한 쪽에서 안내 후 '사진 없이 보내기'를 제공합니다.
+ */
+async function uploadInquiryPhotos(files: File[]): Promise<string[]> {
+  const supabase = getSupabase();
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const urls: string[] = [];
+  for (const file of files) {
+    const id =
+      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID()
+        : `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+    const path = `${year}/${month}/${id}.${photoExtension(file)}`;
+    const { error } = await supabase.storage.from(INQUIRY_IMAGE_BUCKET).upload(path, file, {
+      cacheControl: '3600',
+      upsert: false,
+      contentType: file.type || 'image/jpeg',
+    });
+    if (error) throw error;
+    const { data } = supabase.storage.from(INQUIRY_IMAGE_BUCKET).getPublicUrl(path);
+    if (!data?.publicUrl) throw new Error('public URL missing');
+    urls.push(data.publicUrl);
+  }
+  return urls;
+}
+
+function newPhotoId(): string {
+  return typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+    ? crypto.randomUUID()
+    : `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+}
 
 function line(label: string, value: string): string {
   return `· ${label}: ${value.trim()}`;
@@ -189,7 +294,30 @@ function couponMaxDiscountText(join: Pick<JoinFields, 'couponDiscountType' | 'co
   return amount ? `${amount}원` : '';
 }
 
-function buildSummary(tab: ContactRequestType, join: JoinFields, edit: EditFields): string {
+function buildSummary(
+  tab: ContactRequestType,
+  join: JoinFields,
+  edit: EditFields,
+  general: GeneralFields,
+  photoUrls: string[],
+): string {
+  if (tab === 'general') {
+    const rows = [
+      line('분류', general.category),
+      line('제목', general.title),
+      general.topic.trim() ? line('사항', general.topic) : '',
+      general.contact.trim() ? line('회신 연락처', general.contact) : '',
+      '',
+      '· 문의 내용:',
+      general.message.trim(),
+      ...(photoUrls.length ? ['', ...photoUrls.map((url) => line('첨부 사진', url))] : []),
+    ].filter((row) => row !== '');
+    return [
+      `[올댓플래너] 일반 문의(${general.category}) — ${general.title.trim() || '제목 없음'}`,
+      '',
+      ...rows,
+    ].join('\n');
+  }
   if (tab === 'join') {
     const rows = [
       line('매장명', join.name),
@@ -231,6 +359,10 @@ export default function ContactForm({ contactEmail, web3formsKey = '' }: Contact
   const [stage, setStage] = useState<'form' | 'summary' | 'done'>('form');
   const [join, setJoin] = useState<JoinFields>(EMPTY_JOIN);
   const [edit, setEdit] = useState<EditFields>(EMPTY_EDIT);
+  const [general, setGeneral] = useState<GeneralFields>(EMPTY_GENERAL);
+  const [photos, setPhotos] = useState<PhotoAttachment[]>([]);
+  const [photoInputError, setPhotoInputError] = useState('');
+  const [photoUploadError, setPhotoUploadError] = useState('');
   const [error, setError] = useState('');
   const [summary, setSummary] = useState('');
   const [submittedTab, setSubmittedTab] = useState<ContactRequestType>('join');
@@ -239,12 +371,25 @@ export default function ContactForm({ contactEmail, web3formsKey = '' }: Contact
   const [submitError, setSubmitError] = useState('');
   const [toast, setToast] = useState<{ message: string; at: number } | null>(null);
   const resultRef = useRef<HTMLDivElement | null>(null);
+  const photoInputRef = useRef<HTMLInputElement | null>(null);
+  const photosRef = useRef<PhotoAttachment[]>([]);
+  photosRef.current = photos;
   const directSubmitAvailable = web3formsKey !== '';
 
-  /* URL 의 ?type=edit 로 '정보 수정·삭제 요청' 탭을 바로 열 수 있습니다 */
+  /* URL 의 ?tab=general / ?tab=partner / ?tab=edit(또는 기존 ?type=edit)로 탭을 바로 열 수 있습니다 */
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    if (params.get('type') === 'edit') setTab('edit');
+    const tabParam = params.get('tab');
+    if (tabParam === 'general') setTab('general');
+    else if (tabParam === 'partner' || tabParam === 'join') setTab('join');
+    else if (tabParam === 'edit' || params.get('type') === 'edit') setTab('edit');
+  }, []);
+
+  /* 미리보기용 object URL 은 사진이 빠지거나 화면을 떠날 때 해제합니다 */
+  useEffect(() => {
+    return () => {
+      photosRef.current.forEach((photo) => URL.revokeObjectURL(photo.preview));
+    };
   }, []);
 
   useEffect(() => {
@@ -260,10 +405,13 @@ export default function ContactForm({ contactEmail, web3formsKey = '' }: Contact
     setStage('form');
     setError('');
     setFeedback('');
+    setPhotoUploadError('');
     if (typeof window !== 'undefined') {
       const url = new URL(window.location.href);
-      if (next === 'edit') url.searchParams.set('type', 'edit');
-      else url.searchParams.delete('type');
+      url.searchParams.delete('type');
+      if (next === 'general') url.searchParams.set('tab', 'general');
+      else if (next === 'join') url.searchParams.set('tab', 'partner');
+      else url.searchParams.set('tab', 'edit');
       replaceUrlSilently(`${url.pathname}${url.search}`);
     }
   };
@@ -276,26 +424,90 @@ export default function ContactForm({ contactEmail, web3formsKey = '' }: Contact
     setEdit((prev) => ({ ...prev, [key]: value }));
     if (error) setError('');
   };
+  const updateGeneral = <K extends keyof GeneralFields>(key: K, value: GeneralFields[K]) => {
+    setGeneral((prev) => ({ ...prev, [key]: value }));
+    if (error) setError('');
+  };
+
+  const handlePhotoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const selected = Array.from(event.currentTarget.files ?? []);
+    event.currentTarget.value = '';
+    if (selected.length === 0) return;
+    const problems: string[] = [];
+    const next = [...photos];
+    for (const file of selected) {
+      if (!file.type.startsWith('image/')) {
+        problems.push(`사진 파일(이미지)만 첨부할 수 있어요. (${file.name})`);
+        continue;
+      }
+      if (file.size > MAX_PHOTO_BYTES) {
+        problems.push(`사진 한 장은 10MB 이하만 첨부할 수 있어요. (${file.name})`);
+        continue;
+      }
+      if (next.length >= MAX_PHOTOS) {
+        if (!problems.includes(`사진은 최대 ${MAX_PHOTOS}장까지 첨부할 수 있어요.`)) {
+          problems.push(`사진은 최대 ${MAX_PHOTOS}장까지 첨부할 수 있어요.`);
+        }
+        break;
+      }
+      next.push({ id: newPhotoId(), file, preview: URL.createObjectURL(file) });
+    }
+    setPhotos(next);
+    setPhotoInputError(problems.join(' '));
+    setPhotoUploadError('');
+  };
+
+  const removePhoto = (id: string) => {
+    setPhotos((prev) => {
+      const target = prev.find((photo) => photo.id === id);
+      if (target) URL.revokeObjectURL(target.preview);
+      return prev.filter((photo) => photo.id !== id);
+    });
+    setPhotoInputError('');
+    setPhotoUploadError('');
+    if (photoInputRef.current) photoInputRef.current.value = '';
+  };
 
   /**
    * 접수 처리:
+   * - 일반 문의에 사진이 있으면 먼저 Supabase Storage 에 올리고 공개 URL 을 확보합니다.
+   *   업로드가 실패하면 안내를 띄우고 멈춥니다 — '사진 없이 보내기'로 이어갈 수 있습니다.
    * - Web3Forms 키가 있으면 사이트에서 바로 전송하고, 성공 시 완료 화면을 보여 줍니다.
    * - 키가 없거나 전송에 실패하면 요약 정리 화면으로 넘겨 이메일 보내기·내용 복사하기로 폴백합니다.
    */
-  const submitRequest = async (kind: ContactRequestType) => {
-    const text = buildSummary(kind, join, edit);
-    const subject =
-      kind === 'join'
-        ? `[올댓플래너] 입점·제휴 문의 — ${join.name.trim() || '매장'}`
-        : `[올댓플래너] 정보 수정·삭제 요청 — ${edit.name.trim() || '매장'}`;
-
-    setSummary(text);
-    setSubmittedTab(kind);
+  const submitRequest = async (kind: ContactRequestType, options: { skipPhotos?: boolean } = {}) => {
     setError('');
     setFeedback('');
     setSubmitError('');
+    setPhotoUploadError('');
+
+    const shouldUploadPhotos = kind === 'general' && photos.length > 0 && !options.skipPhotos;
+    let photoUrls: string[] = [];
+    if (shouldUploadPhotos) {
+      setSubmitting(true);
+      try {
+        photoUrls = await uploadInquiryPhotos(photos.map((photo) => photo.file));
+      } catch {
+        setSubmitting(false);
+        setPhotoUploadError(PHOTO_UPLOAD_ERROR_MESSAGE);
+        return;
+      }
+    }
+    const photosSkipped = kind === 'general' && photos.length > 0 && photoUrls.length === 0;
+
+    const text = buildSummary(kind, join, edit, general, photoUrls);
+    const subject =
+      kind === 'join'
+        ? `[올댓플래너] 입점·제휴 문의 — ${join.name.trim() || '매장'}`
+        : kind === 'edit'
+          ? `[올댓플래너] 정보 수정·삭제 요청 — ${edit.name.trim() || '매장'}`
+          : `[올댓플래너] 일반 문의(${general.category}) — ${general.title.trim() || '제목 없음'}`;
+
+    setSummary(text);
+    setSubmittedTab(kind);
 
     if (!web3formsKey) {
+      setSubmitting(false);
       setStage('summary');
       requestAnimationFrame(() => resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
       return;
@@ -306,7 +518,9 @@ export default function ContactForm({ contactEmail, web3formsKey = '' }: Contact
       const response = await fetch(WEB3FORMS_ENDPOINT, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify(buildWeb3Payload(kind, join, edit, subject, web3formsKey)),
+        body: JSON.stringify(
+          buildWeb3Payload(kind, join, edit, general, photoUrls, photosSkipped, subject, web3formsKey),
+        ),
       });
       const data = (await response.json().catch(() => null)) as { success?: boolean } | null;
       if (response.ok && data && data.success === true) {
@@ -375,10 +589,21 @@ export default function ContactForm({ contactEmail, web3formsKey = '' }: Contact
     void submitRequest('edit');
   };
 
+  const handleGeneralSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (submitting) return;
+    if (!general.title.trim() || !general.message.trim()) {
+      setError('제목과 내용을 꼭 적어 주세요.');
+      return;
+    }
+    void submitRequest('general');
+  };
+
   const mailSubject = useMemo(() => {
     if (submittedTab === 'join') return `[올댓플래너] 입점·제휴 문의 — ${join.name.trim() || '매장'}`;
-    return `[올댓플래너] 정보 수정·삭제 요청 — ${edit.name.trim() || '매장'}`;
-  }, [submittedTab, join.name, edit.name]);
+    if (submittedTab === 'edit') return `[올댓플래너] 정보 수정·삭제 요청 — ${edit.name.trim() || '매장'}`;
+    return `[올댓플래너] 일반 문의(${general.category}) — ${general.title.trim() || '제목 없음'}`;
+  }, [submittedTab, join.name, edit.name, general.category, general.title]);
 
   const mailto = useMemo(() => {
     if (!contactEmail) return null;
@@ -404,7 +629,7 @@ export default function ContactForm({ contactEmail, web3formsKey = '' }: Contact
   return (
     <div>
       {/* 문의 유형 탭 */}
-      <div role="tablist" aria-label="문의 유형" className="grid grid-cols-2 gap-1 rounded-full border border-line bg-white p-1">
+      <div role="tablist" aria-label="문의 유형" className="grid grid-cols-3 gap-1 rounded-[24px] border border-line bg-white p-1 sm:rounded-full">
         <button
           type="button"
           role="tab"
@@ -412,7 +637,7 @@ export default function ContactForm({ contactEmail, web3formsKey = '' }: Contact
           aria-selected={tab === 'join'}
           aria-controls="contact-panel"
           onClick={() => selectTab('join')}
-          className={`inline-flex h-11 items-center justify-center rounded-full px-2 text-[13.5px] font-semibold transition ${
+          className={`inline-flex h-11 items-center justify-center whitespace-nowrap rounded-full px-1 text-[12px] font-semibold tracking-[-0.02em] transition sm:px-2 sm:text-[13.5px] sm:tracking-normal ${
             tab === 'join' ? 'bg-ink text-ivory' : 'text-ink/60 hover:text-ink'
           }`}
         >
@@ -425,18 +650,33 @@ export default function ContactForm({ contactEmail, web3formsKey = '' }: Contact
           aria-selected={tab === 'edit'}
           aria-controls="contact-panel"
           onClick={() => selectTab('edit')}
-          className={`inline-flex h-11 items-center justify-center rounded-full px-2 text-[13.5px] font-semibold transition ${
+          className={`inline-flex h-11 items-center justify-center whitespace-nowrap rounded-full px-1 text-[12px] font-semibold tracking-[-0.02em] transition sm:px-2 sm:text-[13.5px] sm:tracking-normal ${
             tab === 'edit' ? 'bg-ink text-ivory' : 'text-ink/60 hover:text-ink'
           }`}
         >
           정보 수정·삭제 요청
+        </button>
+        <button
+          type="button"
+          role="tab"
+          id="contact-tab-general"
+          aria-selected={tab === 'general'}
+          aria-controls="contact-panel"
+          onClick={() => selectTab('general')}
+          className={`inline-flex h-11 items-center justify-center whitespace-nowrap rounded-full px-1 text-[12px] font-semibold tracking-[-0.02em] transition sm:px-2 sm:text-[13.5px] sm:tracking-normal ${
+            tab === 'general' ? 'bg-ink text-ivory' : 'text-ink/60 hover:text-ink'
+          }`}
+        >
+          일반 문의
         </button>
       </div>
 
       <section
         id="contact-panel"
         role="tabpanel"
-        aria-labelledby={tab === 'join' ? 'contact-tab-join' : 'contact-tab-edit'}
+        aria-labelledby={
+          tab === 'join' ? 'contact-tab-join' : tab === 'edit' ? 'contact-tab-edit' : 'contact-tab-general'
+        }
         className="mt-4 rounded-[28px] border border-line bg-paper p-5 shadow-card sm:p-6"
       >
         {stage === 'done' ? (
@@ -485,7 +725,11 @@ export default function ContactForm({ contactEmail, web3formsKey = '' }: Contact
                 <IconCheck className="h-3.5 w-3.5" />
               </span>
               <h2 className="font-serif text-[21px] font-semibold text-ink">
-                {submittedTab === 'join' ? '입점·제휴 문의 내용을 정리했어요' : '수정·삭제 요청 내용을 정리했어요'}
+                {submittedTab === 'join'
+                  ? '입점·제휴 문의 내용을 정리했어요'
+                  : submittedTab === 'edit'
+                    ? '수정·삭제 요청 내용을 정리했어요'
+                    : '일반 문의 내용을 정리했어요'}
               </h2>
             </div>
             <p className="mt-2 text-[13px] leading-relaxed text-ink/60">
@@ -535,6 +779,207 @@ export default function ContactForm({ contactEmail, web3formsKey = '' }: Contact
               </button>
             </div>
           </div>
+        ) : tab === 'general' ? (
+          <form onSubmit={handleGeneralSubmit} noValidate>
+            <h2 className="font-serif text-[21px] font-semibold text-ink">일반 문의</h2>
+            <p className="mt-1.5 text-[13px] leading-relaxed text-ink/60">
+              올댓플래너를 이용하시다 궁금한 점이나 불편한 점이 있으면 아래에 적어 보내 주세요.
+            </p>
+
+            <div className="mt-5 space-y-4">
+              <label className={fieldLabel}>
+                제목 {requiredMark}
+                <input
+                  type="text"
+                  name="title"
+                  data-testid="general-title"
+                  value={general.title}
+                  onChange={(e) => updateGeneral('title', e.target.value)}
+                  required
+                  placeholder="문의 제목을 입력해 주세요"
+                  className={inputCls}
+                />
+              </label>
+
+              <div className="grid grid-cols-2 gap-3 sm:gap-4">
+                <div>
+                  <span className={fieldLabel} id="general-category-label">
+                    분류
+                  </span>
+                  <div
+                    role="radiogroup"
+                    aria-labelledby="general-category-label"
+                    className="mt-1.5 grid grid-cols-2 gap-1 rounded-full border border-line bg-white p-1"
+                  >
+                    {GENERAL_CATEGORIES.map((option) => (
+                      <button
+                        key={option}
+                        type="button"
+                        role="radio"
+                        aria-checked={general.category === option}
+                        data-testid={`general-category-${option === '문의' ? 'question' : 'complaint'}`}
+                        onClick={() => updateGeneral('category', option)}
+                        className={`inline-flex h-10 items-center justify-center rounded-full px-2 text-[14px] font-semibold transition ${
+                          general.category === option ? 'bg-ink text-ivory' : 'text-ink/60 hover:text-ink'
+                        }`}
+                      >
+                        {option}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <label className={fieldLabel}>
+                  사항 <span className="ml-1 text-[11.5px] font-normal text-ink/45">선택</span>
+                  <input
+                    type="text"
+                    name="topic"
+                    data-testid="general-topic"
+                    list="general-topic-options"
+                    value={general.topic}
+                    onChange={(e) => updateGeneral('topic', e.target.value)}
+                    placeholder="예: 매장 정보, 추천 결과, 이용 불편 등"
+                    className={inputCls}
+                  />
+                  <datalist id="general-topic-options">
+                    {GENERAL_TOPICS.map((item) => (
+                      <option key={item} value={item} />
+                    ))}
+                  </datalist>
+                </label>
+              </div>
+
+              <label className={fieldLabel}>
+                내용 {requiredMark}
+                <textarea
+                  name="message"
+                  data-testid="general-message"
+                  value={general.message}
+                  onChange={(e) => updateGeneral('message', e.target.value)}
+                  required
+                  rows={8}
+                  placeholder="문의하실 내용을 자세히 적어 주세요."
+                  className={`${inputCls} min-h-[180px] resize-y`}
+                />
+              </label>
+
+              <label className={fieldLabel}>
+                회신 연락처 <span className="ml-1 text-[11.5px] font-normal text-ink/45">선택</span>
+                <input
+                  type="text"
+                  name="contact"
+                  data-testid="general-contact"
+                  value={general.contact}
+                  onChange={(e) => updateGeneral('contact', e.target.value)}
+                  placeholder="전화번호 또는 이메일"
+                  className={inputCls}
+                />
+              </label>
+
+              <div>
+                <span className={fieldLabel}>
+                  사진 첨부{' '}
+                  <span className="ml-1 text-[11.5px] font-normal text-ink/45">선택 · 최대 3장, 장당 10MB</span>
+                </span>
+                <input
+                  ref={photoInputRef}
+                  id="general-photos"
+                  name="photos"
+                  data-testid="general-photos"
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  onChange={handlePhotoChange}
+                  className="mt-1.5 block w-full cursor-pointer rounded-2xl border border-line-strong bg-white px-3 py-2.5 text-[16px] leading-relaxed text-ink/70 file:mr-3 file:cursor-pointer file:rounded-full file:border-0 file:bg-ink file:px-4 file:py-2 file:text-[13px] file:font-semibold file:text-ivory hover:file:bg-ink-soft sm:text-[13px]"
+                />
+                <p className="mt-1.5 text-[11.5px] leading-relaxed text-ink/45">
+                  사진은 최대 3장까지 첨부할 수 있어요. 첨부한 사진은 메일 본문에 링크로 함께 전송됩니다.
+                </p>
+                {photoInputError && (
+                  <p
+                    role="alert"
+                    data-testid="photo-input-error"
+                    className="mt-2 rounded-2xl bg-brass-wash/70 px-4 py-2.5 text-[12.5px] font-medium leading-relaxed text-brass-ink"
+                  >
+                    {photoInputError}
+                  </p>
+                )}
+                {photos.length > 0 && (
+                  <ul className="mt-3 grid grid-cols-3 gap-2" aria-label="첨부한 사진 미리보기" data-testid="photo-previews">
+                    {photos.map((photo) => (
+                      <li
+                        key={photo.id}
+                        className="relative aspect-square overflow-hidden rounded-2xl border border-line bg-white"
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={photo.preview} alt={photo.file.name} className="h-full w-full object-cover" />
+                        <button
+                          type="button"
+                          data-testid="photo-remove"
+                          aria-label={`${photo.file.name} 삭제`}
+                          onClick={() => removePhoto(photo.id)}
+                          className="absolute right-1.5 top-1.5 grid h-7 w-7 place-items-center rounded-full bg-ink/85 text-[16px] leading-none text-ivory shadow-card transition hover:bg-ink active:scale-95"
+                        >
+                          ×
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </div>
+
+            {error && (
+              <p role="alert" className="mt-3 rounded-2xl bg-brass-wash/70 px-4 py-3 text-[12.5px] font-medium leading-relaxed text-brass-ink">
+                {error}
+              </p>
+            )}
+
+            {photoUploadError && (
+              <div
+                role="alert"
+                data-testid="photo-upload-error"
+                className="mt-3 rounded-2xl border border-line-strong bg-brass-wash/70 px-4 py-3 text-[12.5px] font-medium leading-relaxed text-brass-ink"
+              >
+                <p>{photoUploadError}</p>
+                <div className="mt-2.5 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    data-testid="send-without-photos"
+                    disabled={submitting}
+                    onClick={() => void submitRequest('general', { skipPhotos: true })}
+                    className="inline-flex h-10 items-center justify-center rounded-full bg-ink px-4 text-[12.5px] font-semibold text-ivory transition hover:bg-ink-soft disabled:cursor-wait disabled:opacity-60"
+                  >
+                    사진 없이 보내기
+                  </button>
+                  <button
+                    type="button"
+                    disabled={submitting}
+                    onClick={() => void submitRequest('general')}
+                    className="inline-flex h-10 items-center justify-center rounded-full border border-line-strong bg-white px-4 text-[12.5px] font-semibold text-ink transition hover:border-brass/50 hover:text-brass-ink disabled:cursor-wait disabled:opacity-60"
+                  >
+                    다시 시도
+                  </button>
+                </div>
+              </div>
+            )}
+
+            <button type="submit" disabled={submitting} className={`${primaryBtn} mt-5 disabled:cursor-wait disabled:opacity-60`}>
+              {directSubmitAvailable
+                ? submitting
+                  ? photos.length > 0
+                    ? '사진 올리고 보내는 중…'
+                    : '보내는 중…'
+                  : '문의 보내기'
+                : '내용 정리하기'}
+              {!submitting && <IconArrowUpRight className="h-4 w-4" />}
+            </button>
+            {!directSubmitAvailable && (
+              <p className="mt-2.5 flex items-start justify-center gap-1.5 text-center text-[11.5px] leading-relaxed text-ink/45">
+                <IconInfo className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brass" />
+                입력한 내용은 서버에 저장되지 않고, 이 브라우저에서 이메일·복사용 내용으로만 정리됩니다.
+              </p>
+            )}
+          </form>
         ) : tab === 'join' ? (
           <form onSubmit={handleJoinSubmit} noValidate>
             <h2 className="font-serif text-[21px] font-semibold text-ink">입점·제휴 문의</h2>
