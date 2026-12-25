@@ -87,21 +87,27 @@ export default function CategorySelect({ options, value, onChange, onAfterSelect
             setOpen(true);
           }
         }}
-        className={`flex h-full max-w-[156px] touch-manipulation items-center gap-1.5 rounded-l-full border-r border-ink/15 pl-3.5 pr-2.5 text-left transition active:bg-[#EBD9A8] sm:max-w-[240px] sm:gap-2 sm:pl-5 sm:pr-3.5 ${
+        className={`flex h-full touch-manipulation items-center rounded-l-full border-r border-ink/15 text-left transition active:bg-[#EBD9A8] ${hero ? 'max-w-[160px] gap-1.5 pl-4 pr-3 sm:max-w-[260px] sm:gap-2 sm:pl-5 sm:pr-4' : 'max-w-[156px] gap-1.5 pl-3.5 pr-2.5 sm:max-w-[240px] sm:gap-2 sm:pl-5 sm:pr-3.5'} ${
           open ? 'bg-[#EEDFB4]' : 'bg-[#F6EBD0] hover:bg-[#EFE0B8]'
         }`}
       >
-        <span className="flex min-w-0 flex-col items-start gap-[3px]">
-          <span className="text-[10px] font-medium leading-none tracking-[0.02em] text-ink/55">업종</span>
-          <span className="flex min-w-0 items-center gap-1.5">
+        <span className={`flex min-w-0 flex-col items-start ${hero ? 'gap-[4px]' : 'gap-[3px]'}`}>
+          <span
+            className={`font-medium leading-none tracking-[0.02em] text-ink/55 ${
+              hero ? 'text-[10.5px] sm:text-[11px]' : 'text-[10px]'
+            }`}
+          >
+            업종
+          </span>
+          <span className={`flex min-w-0 items-center ${hero ? 'gap-1.5 sm:gap-[7px]' : 'gap-1.5'}`}>
             <span
               aria-hidden="true"
-              className="h-2 w-2 shrink-0 rounded-full ring-1 ring-black/10"
+              className={`shrink-0 rounded-full ring-1 ring-black/10 ${hero ? 'h-2 w-2 sm:h-[9px] sm:w-[9px]' : 'h-2 w-2'}`}
               style={{ backgroundColor: current.dotColor ?? FALLBACK_DOT }}
             />
             {/* 모바일에서는 긴 업종 이름이 검색 입력칸을 잡아먹지 않게 말줄임, 메뉴에서는 풀네임 표시 */}
             <span
-              className={`min-w-0 truncate font-semibold leading-none text-ink ${hero ? 'text-[13px] sm:text-[13.5px]' : 'text-[12.5px] sm:text-[13px]'}`}
+              className={`min-w-0 truncate font-semibold leading-none text-ink ${hero ? 'text-[14px] sm:text-[14.5px]' : 'text-[12.5px] sm:text-[13px]'}`}
             >
               {current.label}
             </span>
@@ -109,7 +115,7 @@ export default function CategorySelect({ options, value, onChange, onAfterSelect
         </span>
         <IconChevronDown
           strokeWidth={2.4}
-          className={`h-3.5 w-3.5 shrink-0 text-ink/75 transition-transform sm:h-4 sm:w-4 ${open ? 'rotate-180' : ''}`}
+          className={`shrink-0 text-ink/75 transition-transform ${hero ? 'h-4 w-4 sm:h-[18px] sm:w-[18px]' : 'h-3.5 w-3.5 sm:h-4 sm:w-4'} ${open ? 'rotate-180' : ''}`}
         />
       </button>
 
