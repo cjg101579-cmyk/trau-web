@@ -18,12 +18,10 @@ export default function ContactPage() {
       <SiteHeader />
       <main className="mx-auto w-full max-w-3xl flex-1 scroll-mt-20 px-4 pb-10 pt-5 sm:px-6 sm:pt-6">
         <BackButton fallbackHref="/" className="mb-4" />
-        <p className="text-[12px] font-semibold tracking-wide text-brass-ink">All That Planner · 올댓플래너</p>
-        <h1 className="mt-1.5 font-serif text-[28px] font-semibold leading-[1.2] tracking-tight text-ink sm:text-[34px]">
-          올댓플래너 문의
-        </h1>
-        <p className="mt-2 max-w-xl text-[13.5px] leading-relaxed text-ink/60">
-          새 매장 입점·제휴 문의, 등록된 매장 정보의 수정·삭제 요청, 일반 고객 문의를 이곳에서 받고 있어요. 아래에서 해당하는 문의를 골라 적어 보내 주시면 담당자가 확인 후 연락드립니다.
+        <p className="max-w-xl text-[13.5px] leading-relaxed text-ink/60">
+          새 매장 입점·제휴 문의, 등록된 매장 정보의 수정·삭제 요청, 일반 고객 문의를 이곳에서 받고 있어요.
+          <br />
+          아래에서 해당하는 문의를 골라 적어 보내 주시면 담당자가 확인 후 연락드립니다.
         </p>
 
         <div className="mt-5">

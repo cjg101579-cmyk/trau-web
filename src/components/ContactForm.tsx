@@ -12,7 +12,7 @@ export type ContactRequestType = 'join' | 'edit' | 'general';
 /** 일반 문의 분류 — 제목 아래 나란히 놓이는 문의/불만 */
 export type GeneralCategory = '문의' | '불만';
 
-/** 일반 문의 사진 — Supabase Storage `inquiry-images` 버킷에 저장 */
+/** 문의 사진 — Supabase Storage `inquiry-images` 버킷에 저장 (3개 탭 공통) */
 const INQUIRY_IMAGE_BUCKET = 'inquiry-images';
 const MAX_PHOTOS = 3;
 const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
@@ -89,6 +89,11 @@ function buildWeb3Payload(
       '쿠폰 유효기간': join.coupon === 'yes' ? '발급일로부터 3개월' : '해당 없음',
       '담당자 연락처': contact,
       '소개·요청 내용': join.message.trim(),
+      ...(photoUrls.length
+        ? { '첨부 사진': photoUrls.join('\n') }
+        : photosSkipped
+          ? { '첨부 사진': '사진 없이 전송됨 (업로드 실패)' }
+          : {}),
     };
   }
   const contact = edit.contact.trim();
@@ -104,6 +109,11 @@ function buildWeb3Payload(
     '담당자 연락처': contact,
     '수정·삭제할 내용': edit.detail.trim(),
     '참고 링크': edit.refLink.trim(),
+    ...(photoUrls.length
+      ? { '첨부 사진': photoUrls.join('\n') }
+      : photosSkipped
+        ? { '첨부 사진': '사진 없이 전송됨 (업로드 실패)' }
+        : {}),
   };
 }
 
@@ -175,6 +185,39 @@ interface PhotoAttachment {
   id: string;
   file: File;
   preview: string;
+}
+
+/** 탭별 사진 첨부 상태 — 탭을 바꿔도 서로 섞이지 않고 각자 따로 보관합니다 */
+interface TabPhotoState {
+  photos: PhotoAttachment[];
+  inputError: string;
+  uploadError: string;
+}
+
+const emptyTabPhotoState = (): TabPhotoState => ({ photos: [], inputError: '', uploadError: '' });
+
+/** 선택한 사진 파일을 검사해 현재 첨부 목록 뒤에 붙이고, 거절된 파일이 있으면 안내 문구를 돌려줍니다 */
+function appendPhotos(current: PhotoAttachment[], selected: File[]): { photos: PhotoAttachment[]; inputError: string } {
+  const problems: string[] = [];
+  const next = [...current];
+  for (const file of selected) {
+    if (!file.type.startsWith('image/')) {
+      problems.push(`사진 파일(이미지)만 첨부할 수 있어요. (${file.name})`);
+      continue;
+    }
+    if (file.size > MAX_PHOTO_BYTES) {
+      problems.push(`사진 한 장은 10MB 이하만 첨부할 수 있어요. (${file.name})`);
+      continue;
+    }
+    if (next.length >= MAX_PHOTOS) {
+      if (!problems.includes(`사진은 최대 ${MAX_PHOTOS}장까지 첨부할 수 있어요.`)) {
+        problems.push(`사진은 최대 ${MAX_PHOTOS}장까지 첨부할 수 있어요.`);
+      }
+      break;
+    }
+    next.push({ id: newPhotoId(), file, preview: URL.createObjectURL(file) });
+  }
+  return { photos: next, inputError: problems.join(' ') };
 }
 
 const EMPTY_JOIN: JoinFields = {
@@ -338,6 +381,7 @@ function buildSummary(
       '',
       '· 소개·요청 내용:',
       join.message.trim(),
+      ...(photoUrls.length ? ['', ...photoUrls.map((url) => line('첨부 사진', url))] : []),
     ].filter((row) => row !== '');
     return ['[올댓플래너] 입점·제휴 문의', '', ...rows].join('\n');
   }
@@ -350,8 +394,124 @@ function buildSummary(
     '· 수정·삭제할 내용:',
     edit.detail.trim(),
     ...(edit.refLink.trim() ? ['', line('참고 링크', edit.refLink)] : []),
+    ...(photoUrls.length ? ['', ...photoUrls.map((url) => line('첨부 사진', url))] : []),
   ];
   return ['[올댓플래너] 정보 수정·삭제 요청', '', ...rows].join('\n');
+}
+
+const fieldLabel = 'block text-[13px] font-semibold text-ink/80';
+
+interface PhotoAttachmentFieldProps {
+  kind: ContactRequestType;
+  photos: PhotoAttachment[];
+  inputError: string;
+  onSelect: (kind: ContactRequestType, event: React.ChangeEvent<HTMLInputElement>) => void;
+  onRemove: (kind: ContactRequestType, id: string) => void;
+}
+
+/** 사진 첨부 입력 + 미리보기 — 입점·제휴 / 정보 수정·삭제 / 일반 문의 3개 탭이 같이 씁니다 */
+function PhotoAttachmentField({ kind, photos, inputError, onSelect, onRemove }: PhotoAttachmentFieldProps) {
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  return (
+    <div>
+      <span className={fieldLabel}>
+        사진 첨부{' '}
+        <span className="ml-1 text-[11.5px] font-normal text-ink/45">선택 · 최대 3장, 장당 10MB</span>
+      </span>
+      <input
+        ref={inputRef}
+        id={`${kind}-photos`}
+        name="photos"
+        data-testid={`${kind}-photos`}
+        type="file"
+        accept="image/*"
+        multiple
+        onChange={(event) => onSelect(kind, event)}
+        className="mt-1.5 block w-full cursor-pointer rounded-2xl border border-line-strong bg-white px-3 py-2.5 text-[16px] leading-relaxed text-ink/70 file:mr-3 file:cursor-pointer file:rounded-full file:border-0 file:bg-ink file:px-4 file:py-2 file:text-[13px] file:font-semibold file:text-ivory hover:file:bg-ink-soft sm:text-[13px]"
+      />
+      <p className="mt-1.5 text-[11.5px] leading-relaxed text-ink/45">
+        사진은 최대 3장까지 첨부할 수 있어요. 첨부한 사진은 메일 본문에 링크로 함께 전송됩니다.
+      </p>
+      {inputError && (
+        <p
+          role="alert"
+          data-testid={`${kind}-photo-input-error`}
+          className="mt-2 rounded-2xl bg-brass-wash/70 px-4 py-2.5 text-[12.5px] font-medium leading-relaxed text-brass-ink"
+        >
+          {inputError}
+        </p>
+      )}
+      {photos.length > 0 && (
+        <div data-testid={`${kind}-photo-previews`}>
+          <p className="mt-3 text-[12px] font-medium text-ink/60">첨부한 사진 {photos.length}장</p>
+          <ul className="mt-2 grid grid-cols-3 gap-2" aria-label="첨부한 사진 미리보기">
+            {photos.map((photo) => (
+              <li
+                key={photo.id}
+                className="relative aspect-square overflow-hidden rounded-2xl border border-line bg-white"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={photo.preview} alt={photo.file.name} className="h-full w-full object-cover" />
+                <button
+                  type="button"
+                  data-testid={`${kind}-photo-remove`}
+                  aria-label={`${photo.file.name} 삭제`}
+                  onClick={() => {
+                    if (inputRef.current) inputRef.current.value = '';
+                    onRemove(kind, photo.id);
+                  }}
+                  className="absolute right-1.5 top-1.5 grid h-7 w-7 place-items-center rounded-full bg-ink/85 text-[16px] leading-none text-ivory shadow-card transition hover:bg-ink active:scale-95"
+                >
+                  ×
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}
+
+interface PhotoUploadErrorNoticeProps {
+  kind: ContactRequestType;
+  message: string;
+  submitting: boolean;
+  onSkip: () => void;
+  onRetry: () => void;
+}
+
+/** 사진 업로드 실패 시 안내 + '사진 없이 보내기' / '다시 시도' — 3개 탭 공통 */
+function PhotoUploadErrorNotice({ kind, message, submitting, onSkip, onRetry }: PhotoUploadErrorNoticeProps) {
+  if (!message) return null;
+  return (
+    <div
+      role="alert"
+      data-testid={`${kind}-photo-upload-error`}
+      className="mt-3 rounded-2xl border border-line-strong bg-brass-wash/70 px-4 py-3 text-[12.5px] font-medium leading-relaxed text-brass-ink"
+    >
+      <p>{message}</p>
+      <div className="mt-2.5 flex flex-wrap gap-2">
+        <button
+          type="button"
+          data-testid={`${kind}-send-without-photos`}
+          disabled={submitting}
+          onClick={onSkip}
+          className="inline-flex h-10 items-center justify-center rounded-full bg-ink px-4 text-[12.5px] font-semibold text-ivory transition hover:bg-ink-soft disabled:cursor-wait disabled:opacity-60"
+        >
+          사진 없이 보내기
+        </button>
+        <button
+          type="button"
+          disabled={submitting}
+          onClick={onRetry}
+          className="inline-flex h-10 items-center justify-center rounded-full border border-line-strong bg-white px-4 text-[12.5px] font-semibold text-ink transition hover:border-brass/50 hover:text-brass-ink disabled:cursor-wait disabled:opacity-60"
+        >
+          다시 시도
+        </button>
+      </div>
+    </div>
+  );
 }
 
 export default function ContactForm({ contactEmail, web3formsKey = '' }: ContactFormProps) {
@@ -360,9 +520,11 @@ export default function ContactForm({ contactEmail, web3formsKey = '' }: Contact
   const [join, setJoin] = useState<JoinFields>(EMPTY_JOIN);
   const [edit, setEdit] = useState<EditFields>(EMPTY_EDIT);
   const [general, setGeneral] = useState<GeneralFields>(EMPTY_GENERAL);
-  const [photos, setPhotos] = useState<PhotoAttachment[]>([]);
-  const [photoInputError, setPhotoInputError] = useState('');
-  const [photoUploadError, setPhotoUploadError] = useState('');
+  const [photoState, setPhotoState] = useState<Record<ContactRequestType, TabPhotoState>>({
+    join: emptyTabPhotoState(),
+    edit: emptyTabPhotoState(),
+    general: emptyTabPhotoState(),
+  });
   const [error, setError] = useState('');
   const [summary, setSummary] = useState('');
   const [submittedTab, setSubmittedTab] = useState<ContactRequestType>('join');
@@ -371,10 +533,13 @@ export default function ContactForm({ contactEmail, web3formsKey = '' }: Contact
   const [submitError, setSubmitError] = useState('');
   const [toast, setToast] = useState<{ message: string; at: number } | null>(null);
   const resultRef = useRef<HTMLDivElement | null>(null);
-  const photoInputRef = useRef<HTMLInputElement | null>(null);
-  const photosRef = useRef<PhotoAttachment[]>([]);
-  photosRef.current = photos;
+  const photoStateRef = useRef(photoState);
+  photoStateRef.current = photoState;
   const directSubmitAvailable = web3formsKey !== '';
+  const tabPhotoState = photoState[tab];
+  const photos = tabPhotoState.photos;
+  const photoInputError = tabPhotoState.inputError;
+  const photoUploadError = tabPhotoState.uploadError;
 
   /* URL 의 ?tab=general / ?tab=partner / ?tab=edit(또는 기존 ?type=edit)로 탭을 바로 열 수 있습니다 */
   useEffect(() => {
@@ -385,10 +550,13 @@ export default function ContactForm({ contactEmail, web3formsKey = '' }: Contact
     else if (tabParam === 'edit' || params.get('type') === 'edit') setTab('edit');
   }, []);
 
-  /* 미리보기용 object URL 은 사진이 빠지거나 화면을 떠날 때 해제합니다 */
+  /* 미리보기용 object URL 은 사진이 빠지거나 화면을 떠날 때 해제합니다 (3개 탭 모두) */
   useEffect(() => {
     return () => {
-      photosRef.current.forEach((photo) => URL.revokeObjectURL(photo.preview));
+      const state = photoStateRef.current;
+      (Object.keys(state) as ContactRequestType[]).forEach((kind) => {
+        state[kind].photos.forEach((photo) => URL.revokeObjectURL(photo.preview));
+      });
     };
   }, []);
 
@@ -405,7 +573,6 @@ export default function ContactForm({ contactEmail, web3formsKey = '' }: Contact
     setStage('form');
     setError('');
     setFeedback('');
-    setPhotoUploadError('');
     if (typeof window !== 'undefined') {
       const url = new URL(window.location.href);
       url.searchParams.delete('type');
@@ -429,47 +596,49 @@ export default function ContactForm({ contactEmail, web3formsKey = '' }: Contact
     if (error) setError('');
   };
 
-  const handlePhotoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const selected = Array.from(event.currentTarget.files ?? []);
-    if (selected.length === 0) return;
-    const problems: string[] = [];
-    const next = [...photos];
-    for (const file of selected) {
-      if (!file.type.startsWith('image/')) {
-        problems.push(`사진 파일(이미지)만 첨부할 수 있어요. (${file.name})`);
-        continue;
-      }
-      if (file.size > MAX_PHOTO_BYTES) {
-        problems.push(`사진 한 장은 10MB 이하만 첨부할 수 있어요. (${file.name})`);
-        continue;
-      }
-      if (next.length >= MAX_PHOTOS) {
-        if (!problems.includes(`사진은 최대 ${MAX_PHOTOS}장까지 첨부할 수 있어요.`)) {
-          problems.push(`사진은 최대 ${MAX_PHOTOS}장까지 첨부할 수 있어요.`);
-        }
-        break;
-      }
-      next.push({ id: newPhotoId(), file, preview: URL.createObjectURL(file) });
-    }
-    setPhotos(next);
-    setPhotoInputError(problems.join(' '));
-    setPhotoUploadError('');
+  const updateTabPhotoState = (
+    kind: ContactRequestType,
+    updater: (prev: TabPhotoState) => TabPhotoState,
+  ) => {
+    setPhotoState((prev) => ({ ...prev, [kind]: updater(prev[kind]) }));
   };
 
-  const removePhoto = (id: string) => {
-    setPhotos((prev) => {
-      const target = prev.find((photo) => photo.id === id);
-      if (target) URL.revokeObjectURL(target.preview);
-      return prev.filter((photo) => photo.id !== id);
+  const setPhotoUploadError = (kind: ContactRequestType, message: string) => {
+    updateTabPhotoState(kind, (prev) => ({ ...prev, uploadError: message }));
+  };
+
+  /** 한 탭의 첨부 사진과 안내 문구를 비우고 미리보기 URL 을 해제합니다 */
+  const clearPhotos = (kind: ContactRequestType) => {
+    setPhotoState((prev) => {
+      prev[kind].photos.forEach((photo) => URL.revokeObjectURL(photo.preview));
+      return { ...prev, [kind]: emptyTabPhotoState() };
     });
-    setPhotoInputError('');
-    setPhotoUploadError('');
-    if (photoInputRef.current) photoInputRef.current.value = '';
+  };
+
+  const handlePhotoChange = (kind: ContactRequestType, event: React.ChangeEvent<HTMLInputElement>) => {
+    const selected = Array.from(event.currentTarget.files ?? []);
+    if (selected.length === 0) return;
+    updateTabPhotoState(kind, (prev) => ({
+      ...appendPhotos(prev.photos, selected),
+      uploadError: '',
+    }));
+  };
+
+  const removePhoto = (kind: ContactRequestType, id: string) => {
+    updateTabPhotoState(kind, (prev) => {
+      const target = prev.photos.find((photo) => photo.id === id);
+      if (target) URL.revokeObjectURL(target.preview);
+      return {
+        photos: prev.photos.filter((photo) => photo.id !== id),
+        inputError: '',
+        uploadError: '',
+      };
+    });
   };
 
   /**
    * 접수 처리:
-   * - 일반 문의에 사진이 있으면 먼저 Supabase Storage 에 올리고 공개 URL 을 확보합니다.
+   * - 첨부 사진이 있으면 먼저 Supabase Storage 에 올리고 공개 URL 을 확보합니다.
    *   업로드가 실패하면 안내를 띄우고 멈춥니다 — '사진 없이 보내기'로 이어갈 수 있습니다.
    * - Web3Forms 키가 있으면 사이트에서 바로 전송하고, 성공 시 완료 화면을 보여 줍니다.
    * - 키가 없거나 전송에 실패하면 요약 정리 화면으로 넘겨 이메일 보내기·내용 복사하기로 폴백합니다.
@@ -478,21 +647,22 @@ export default function ContactForm({ contactEmail, web3formsKey = '' }: Contact
     setError('');
     setFeedback('');
     setSubmitError('');
-    setPhotoUploadError('');
+    setPhotoUploadError(kind, '');
 
-    const shouldUploadPhotos = kind === 'general' && photos.length > 0 && !options.skipPhotos;
+    const kindPhotos = photoState[kind].photos;
+    const shouldUploadPhotos = kindPhotos.length > 0 && !options.skipPhotos;
     let photoUrls: string[] = [];
     if (shouldUploadPhotos) {
       setSubmitting(true);
       try {
-        photoUrls = await uploadInquiryPhotos(photos.map((photo) => photo.file));
+        photoUrls = await uploadInquiryPhotos(kindPhotos.map((photo) => photo.file));
       } catch {
         setSubmitting(false);
-        setPhotoUploadError(PHOTO_UPLOAD_ERROR_MESSAGE);
+        setPhotoUploadError(kind, PHOTO_UPLOAD_ERROR_MESSAGE);
         return;
       }
     }
-    const photosSkipped = kind === 'general' && photos.length > 0 && photoUrls.length === 0;
+    const photosSkipped = kindPhotos.length > 0 && photoUrls.length === 0;
 
     const text = buildSummary(kind, join, edit, general, photoUrls);
     const subject =
@@ -622,8 +792,17 @@ export default function ContactForm({ contactEmail, web3formsKey = '' }: Contact
     setFeedback('');
   };
 
-  const fieldLabel = 'block text-[13px] font-semibold text-ink/80';
   const requiredMark = <span className="ml-0.5 text-[#B4532A]" aria-hidden="true">*</span>;
+
+  /** 제출 버튼 문구 — 사진이 있으면 업로드 중임을 함께 알려 줍니다 */
+  const submitButtonLabel = (photoCount: number) =>
+    directSubmitAvailable
+      ? submitting
+        ? photoCount > 0
+          ? '사진 올리고 보내는 중…'
+          : '보내는 중…'
+        : '문의 보내기'
+      : '내용 정리하기';
 
   return (
     <div>
@@ -698,6 +877,7 @@ export default function ContactForm({ contactEmail, web3formsKey = '' }: Contact
               <button
                 type="button"
                 onClick={() => {
+                  clearPhotos(submittedTab);
                   setStage('form');
                   setSubmitError('');
                   setFeedback('');
@@ -874,60 +1054,13 @@ export default function ContactForm({ contactEmail, web3formsKey = '' }: Contact
                 />
               </label>
 
-              <div>
-                <span className={fieldLabel}>
-                  사진 첨부{' '}
-                  <span className="ml-1 text-[11.5px] font-normal text-ink/45">선택 · 최대 3장, 장당 10MB</span>
-                </span>
-                <input
-                  ref={photoInputRef}
-                  id="general-photos"
-                  name="photos"
-                  data-testid="general-photos"
-                  type="file"
-                  accept="image/*"
-                  multiple
-                  onChange={handlePhotoChange}
-                  className="mt-1.5 block w-full cursor-pointer rounded-2xl border border-line-strong bg-white px-3 py-2.5 text-[16px] leading-relaxed text-ink/70 file:mr-3 file:cursor-pointer file:rounded-full file:border-0 file:bg-ink file:px-4 file:py-2 file:text-[13px] file:font-semibold file:text-ivory hover:file:bg-ink-soft sm:text-[13px]"
-                />
-                <p className="mt-1.5 text-[11.5px] leading-relaxed text-ink/45">
-                  사진은 최대 3장까지 첨부할 수 있어요. 첨부한 사진은 메일 본문에 링크로 함께 전송됩니다.
-                </p>
-                {photoInputError && (
-                  <p
-                    role="alert"
-                    data-testid="photo-input-error"
-                    className="mt-2 rounded-2xl bg-brass-wash/70 px-4 py-2.5 text-[12.5px] font-medium leading-relaxed text-brass-ink"
-                  >
-                    {photoInputError}
-                  </p>
-                )}
-                {photos.length > 0 && (
-                  <div data-testid="photo-previews">
-                    <p className="mt-3 text-[12px] font-medium text-ink/60">첨부한 사진 {photos.length}장</p>
-                    <ul className="mt-2 grid grid-cols-3 gap-2" aria-label="첨부한 사진 미리보기">
-                    {photos.map((photo) => (
-                      <li
-                        key={photo.id}
-                        className="relative aspect-square overflow-hidden rounded-2xl border border-line bg-white"
-                      >
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={photo.preview} alt={photo.file.name} className="h-full w-full object-cover" />
-                        <button
-                          type="button"
-                          data-testid="photo-remove"
-                          aria-label={`${photo.file.name} 삭제`}
-                          onClick={() => removePhoto(photo.id)}
-                          className="absolute right-1.5 top-1.5 grid h-7 w-7 place-items-center rounded-full bg-ink/85 text-[16px] leading-none text-ivory shadow-card transition hover:bg-ink active:scale-95"
-                        >
-                          ×
-                        </button>
-                      </li>
-                    ))}
-                    </ul>
-                  </div>
-                )}
-              </div>
+              <PhotoAttachmentField
+                kind="general"
+                photos={photos}
+                inputError={photoInputError}
+                onSelect={handlePhotoChange}
+                onRemove={removePhoto}
+              />
             </div>
 
             {error && (
@@ -936,43 +1069,16 @@ export default function ContactForm({ contactEmail, web3formsKey = '' }: Contact
               </p>
             )}
 
-            {photoUploadError && (
-              <div
-                role="alert"
-                data-testid="photo-upload-error"
-                className="mt-3 rounded-2xl border border-line-strong bg-brass-wash/70 px-4 py-3 text-[12.5px] font-medium leading-relaxed text-brass-ink"
-              >
-                <p>{photoUploadError}</p>
-                <div className="mt-2.5 flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    data-testid="send-without-photos"
-                    disabled={submitting}
-                    onClick={() => void submitRequest('general', { skipPhotos: true })}
-                    className="inline-flex h-10 items-center justify-center rounded-full bg-ink px-4 text-[12.5px] font-semibold text-ivory transition hover:bg-ink-soft disabled:cursor-wait disabled:opacity-60"
-                  >
-                    사진 없이 보내기
-                  </button>
-                  <button
-                    type="button"
-                    disabled={submitting}
-                    onClick={() => void submitRequest('general')}
-                    className="inline-flex h-10 items-center justify-center rounded-full border border-line-strong bg-white px-4 text-[12.5px] font-semibold text-ink transition hover:border-brass/50 hover:text-brass-ink disabled:cursor-wait disabled:opacity-60"
-                  >
-                    다시 시도
-                  </button>
-                </div>
-              </div>
-            )}
+            <PhotoUploadErrorNotice
+              kind="general"
+              message={photoUploadError}
+              submitting={submitting}
+              onSkip={() => void submitRequest('general', { skipPhotos: true })}
+              onRetry={() => void submitRequest('general')}
+            />
 
             <button type="submit" disabled={submitting} className={`${primaryBtn} mt-5 disabled:cursor-wait disabled:opacity-60`}>
-              {directSubmitAvailable
-                ? submitting
-                  ? photos.length > 0
-                    ? '사진 올리고 보내는 중…'
-                    : '보내는 중…'
-                  : '문의 보내기'
-                : '내용 정리하기'}
+              {submitButtonLabel(photos.length)}
               {!submitting && <IconArrowUpRight className="h-4 w-4" />}
             </button>
             {!directSubmitAvailable && (
@@ -1270,6 +1376,14 @@ export default function ContactForm({ contactEmail, web3formsKey = '' }: Contact
                   className={`${inputCls} resize-y`}
                 />
               </label>
+
+              <PhotoAttachmentField
+                kind="join"
+                photos={photoState.join.photos}
+                inputError={photoState.join.inputError}
+                onSelect={handlePhotoChange}
+                onRemove={removePhoto}
+              />
             </div>
 
             {error && (
@@ -1278,8 +1392,16 @@ export default function ContactForm({ contactEmail, web3formsKey = '' }: Contact
               </p>
             )}
 
+            <PhotoUploadErrorNotice
+              kind="join"
+              message={photoState.join.uploadError}
+              submitting={submitting}
+              onSkip={() => void submitRequest('join', { skipPhotos: true })}
+              onRetry={() => void submitRequest('join')}
+            />
+
             <button type="submit" disabled={submitting} className={`${primaryBtn} mt-5 disabled:cursor-wait disabled:opacity-60`}>
-              {directSubmitAvailable ? (submitting ? '보내는 중…' : '문의 보내기') : '내용 정리하기'}
+              {submitButtonLabel(photoState.join.photos.length)}
               {!submitting && <IconArrowUpRight className="h-4 w-4" />}
             </button>
             {!directSubmitAvailable && (
@@ -1362,6 +1484,14 @@ export default function ContactForm({ contactEmail, web3formsKey = '' }: Contact
                   className={inputCls}
                 />
               </label>
+
+              <PhotoAttachmentField
+                kind="edit"
+                photos={photoState.edit.photos}
+                inputError={photoState.edit.inputError}
+                onSelect={handlePhotoChange}
+                onRemove={removePhoto}
+              />
             </div>
 
             {error && (
@@ -1370,8 +1500,16 @@ export default function ContactForm({ contactEmail, web3formsKey = '' }: Contact
               </p>
             )}
 
+            <PhotoUploadErrorNotice
+              kind="edit"
+              message={photoState.edit.uploadError}
+              submitting={submitting}
+              onSkip={() => void submitRequest('edit', { skipPhotos: true })}
+              onRetry={() => void submitRequest('edit')}
+            />
+
             <button type="submit" disabled={submitting} className={`${primaryBtn} mt-5 disabled:cursor-wait disabled:opacity-60`}>
-              {directSubmitAvailable ? (submitting ? '보내는 중…' : '문의 보내기') : '내용 정리하기'}
+              {submitButtonLabel(photoState.edit.photos.length)}
               {!submitting && <IconArrowUpRight className="h-4 w-4" />}
             </button>
             {!directSubmitAvailable && (
