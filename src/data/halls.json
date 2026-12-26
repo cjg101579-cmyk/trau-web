@@ -8734,5 +8734,30 @@
     "instagramUrl": "https://www.instagram.com/thewestinjosunseoul",
     "homepageUrl": "https://www.marriott.com/ko/hotels/selwi-the-westin-josun-seoul/weddings/",
     "region_rank": 5
+  },
+  {
+    "id": "1371413414",
+    "category": "hall",
+    "categoryLabel": "예식장 / 웨딩홀",
+    "hallType": "일반 예식장",
+    "sido": "경기도",
+    "sigungu": "포천시",
+    "name": "다온컨벤션",
+    "address": "경기도 포천시 군내면 호국로 1578",
+    "phone": "0507-1481-2557",
+    "naver_map_url": "https://map.naver.com/p/entry/place/1371413414",
+    "naver_place_id": "1371413414",
+    "lat": 37.8944655,
+    "lng": 127.2044202,
+    "sub_category": "예식장",
+    "group": "중소도시",
+    "order": 454,
+    "naver_rank": 1,
+    "naver_rank_keyword": "예식장",
+    "hours": "매일 10:00-20:00 · 휴무일 방문 시 전화 문의",
+    "hoursSource": "weekly",
+    "instagramUrl": "https://www.instagram.com/daon_pocheon",
+    "homepageUrl": "http://daonconvention.com",
+    "region_rank": 1
   }
 ]

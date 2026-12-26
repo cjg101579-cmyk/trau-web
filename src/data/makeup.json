@@ -3880,6 +3880,22 @@
     "instagramUrl": "https://www.instagram.com/makeup_robun/"
   },
   {
+    "id": "1228564988",
+    "category": "makeup",
+    "sido": "충청북도",
+    "sigungu": "보은군",
+    "name": "웨딩다담",
+    "address": "충청북도 보은군 보은읍 뱃들3길 6 선덕빌딩203호 웨딩다담",
+    "phone": "0507-1336-0980",
+    "naver_map_url": "https://map.naver.com/p/entry/place/1228564988",
+    "naver_place_id": "1228564988",
+    "lat": 36.4876661,
+    "lng": 127.725498,
+    "sub_category": "웨딩메이크업",
+    "group": "중소도시",
+    "order": 321
+  },
+  {
     "id": "1265781755",
     "category": "makeup",
     "sido": "충청북도",
@@ -4406,6 +4422,22 @@
     "blogUrl": "https://blog.naver.com/tpfl115"
   },
   {
+    "id": "2003487774",
+    "category": "makeup",
+    "sido": "전라남도",
+    "sigungu": "화순군",
+    "name": "HM 메이크업",
+    "address": "전남광주통합특별시 화순군 화순읍 진각로 166 HM 메이크업",
+    "phone": "0507-1369-8061",
+    "naver_map_url": "https://map.naver.com/p/entry/place/2003487774",
+    "naver_place_id": "2003487774",
+    "lat": 35.0659246,
+    "lng": 126.9875474,
+    "sub_category": "메이크업",
+    "group": "중소도시",
+    "order": 370
+  },
+  {
     "id": "37891702",
     "category": "makeup",
     "sido": "경상북도",
@@ -4510,6 +4542,22 @@
     "group": "중소도시",
     "order": 380,
     "instagramUrl": "https://www.instagram.com/makeup_cho/"
+  },
+  {
+    "id": "1902853350",
+    "category": "makeup",
+    "sido": "경상북도",
+    "sigungu": "예천군",
+    "name": "라포레",
+    "address": "경상북도 예천군 호명읍 양지2길 11 1층",
+    "phone": "0507-1373-6357",
+    "naver_map_url": "https://map.naver.com/p/entry/place/1902853350",
+    "naver_place_id": "1902853350",
+    "lat": 36.5771307,
+    "lng": 128.4790736,
+    "sub_category": "메이크업",
+    "group": "중소도시",
+    "order": 381
   },
   {
     "id": "2070361136",
@@ -4878,5 +4926,23 @@
     "order": 419,
     "instagramUrl": "https://www.instagram.com/beautyinside_jeju/",
     "blogUrl": "https://blog.naver.com/b_inside"
+  },
+  {
+    "id": "37278195",
+    "category": "makeup",
+    "sido": "경기도",
+    "sigungu": "광주시",
+    "name": "김가을메이크업",
+    "address": "경기도 광주시 곤지암읍 경충대로493번길 45-15 현대펠리스 1동 B01호",
+    "phone": "010-2094-8070",
+    "naver_map_url": "https://map.naver.com/p/entry/place/37278195",
+    "naver_place_id": "37278195",
+    "lat": 37.3406381,
+    "lng": 127.3491921,
+    "sub_category": "메이크업",
+    "group": "중소도시",
+    "order": 420,
+    "instagramUrl": "https://www.instagram.com/kimgaeul_makeup",
+    "blogUrl": "https://blog.naver.com/idlys1004"
   }
 ]

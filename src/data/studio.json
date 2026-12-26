@@ -7665,5 +7665,23 @@
     "order": 645,
     "instagramUrl": "https://www.instagram.com/luvvaut_jeju/",
     "blogUrl": "https://blog.naver.com/luvvaut"
+  },
+  {
+    "id": "35228511",
+    "category": "studio",
+    "sido": "경기도",
+    "sigungu": "여주시",
+    "name": "스튜디오 아우라",
+    "address": "경기도 여주시 청심로 157",
+    "phone": "031-886-1570",
+    "naver_map_url": "https://map.naver.com/p/entry/place/35228511",
+    "naver_place_id": "35228511",
+    "lat": 37.2976778,
+    "lng": 127.6378106,
+    "sub_category": "사진,스튜디오",
+    "group": "중소도시",
+    "order": 646,
+    "instagramUrl": "https://www.instagram.com/aurastudio_official/",
+    "blogUrl": "https://blog.naver.com/s1570223"
   }
 ]
