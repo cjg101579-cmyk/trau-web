@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 /**
  * /admin — 관리자 페이지 (쿠폰 관리 | 업체 관리 2탭).
- * 매장 검색 자동완성용으로 전체 매장(1,596곳)의 최소 정보(id·매장명·지역·주소·카테고리)를 넘깁니다.
+ * 매장 검색 자동완성용으로 전체 매장(2,038곳)의 최소 정보(id·매장명·지역·주소·카테고리)를 넘깁니다.
  * (쿠폰·업체 변경의 실제 쓰기 권한은 Supabase RLS 가 cjg1015@nate.com 계정만 허용합니다)
  */
 export default function AdminPage() {

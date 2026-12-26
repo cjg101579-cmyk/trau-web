@@ -164,15 +164,11 @@ def main() -> None:
     mark512.save(PUBLIC / "logo-mark.png", optimize=True)
 
     # 3) 앱 아이콘·파비콘 (크림 정사각 배경 + 커플 아이콘)
+    #    ※ 홈 화면/PWA 아이콘(public/icons/*.png, src/app/apple-icon.png)은 2026-12-26에
+    #       사용자 제공 정사각 아이콘(All That Planner 텍스트 포함)으로 교체되어 이 스크립트에서 다시 덮어쓰지 않습니다.
+    #       여기서는 글자 없는 커플 마크인 파비콘(src/app/icon.png)만 생성합니다.
     icon512 = on_cream(make_square_mark(transparent, 512, padding_ratio=0.14), 512)
     icon512.save(APP_DIR / "icon.png", optimize=True)
-    icon180 = on_cream(make_square_mark(transparent, 180, padding_ratio=0.14), 180)
-    icon180.save(APP_DIR / "apple-icon.png", optimize=True)
-
-    # 4) PWA 아이콘 (public/icons)
-    for size, name in [(192, "icon-192.png"), (512, "icon-512.png"), (180, "apple-touch-icon.png")]:
-        on_cream(make_square_mark(transparent, size, padding_ratio=0.14), size).save(ICONS_DIR / name, optimize=True)
-    on_cream(make_square_mark(transparent, 512, padding_ratio=0.2), 512).save(ICONS_DIR / "maskable-512.png", optimize=True)
 
     # 5) 파비콘 SVG
     write_favicon_svg(transparent, PUBLIC / "favicon.svg")

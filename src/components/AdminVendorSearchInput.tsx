@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { IconCheck, IconSearch } from '@/components/icons';
 import { compactSearchText, vendorSearchHaystack } from '@/lib/phonetics';
 
-/** 매장 검색 자동완성 1건 (서버에서 전체 1,596곳 중 최소 정보만 넘겨줌) */
+/** 매장 검색 자동완성 1건 (서버에서 전체 2,038곳 중 최소 정보만 넘겨줌) */
 export interface AdminVendorOption {
   id: string;
   name: string;
@@ -30,7 +30,7 @@ interface AdminVendorSearchInputProps {
 }
 
 /**
- * 관리자 페이지 공용 매장 검색 자동완성 (1,596곳 전체에서 매장명·지역·주소·발음으로 검색).
+ * 관리자 페이지 공용 매장 검색 자동완성 (2,038곳 전체에서 매장명·지역·주소·발음으로 검색).
  * - 키보드: ↑/↓ 이동, Enter 선택, Esc 닫기
  * - 바깥 클릭 시 닫힘
  */

@@ -1,16 +1,15 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { blurActiveTextInput } from '@/lib/format';
 import type { CategoryChipMeta, CategoryFilter } from '@/lib/types';
 import { IconCheck, IconChevronDown } from './icons';
 
 interface CategorySelectProps {
-  /** 전체 · 맞춤 정장/예복, 대여 · 한복 맞춤, 대여 · 촬영 스튜디오 · 헤어, 메이크업 */
+  /** 전체 · 맞춤 정장/예복, 대여 · 한복 맞춤, 대여 · 촬영 스튜디오 · 헤어, 메이크업 · 예식장 */
   options: CategoryChipMeta[];
   value: CategoryFilter;
   onChange: (id: CategoryFilter) => void;
-  /** 옵션을 고른 뒤 검색 입력창으로 포커스를 돌려보냅니다 */
-  onAfterSelect?: () => void;
   size?: 'default' | 'hero';
 }
 
@@ -22,7 +21,7 @@ const FALLBACK_DOT = '#3D1C02';
  * 오른쪽 경계의 세로 구분선(FilterBar)으로 검색 입력칸과 나눕니다.
  * 윗줄에 작은 '업종' 라벨, 아랫줄에 선택된 업종 색 점 + 현재 선택명 + 진한 아래 화살표를 둡니다.
  */
-export default function CategorySelect({ options, value, onChange, onAfterSelect, size = 'default' }: CategorySelectProps) {
+export default function CategorySelect({ options, value, onChange, size = 'default' }: CategorySelectProps) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
@@ -52,9 +51,10 @@ export default function CategorySelect({ options, value, onChange, onAfterSelect
     };
   }, [open]);
 
-  /* 열리면 현재 선택된 옵션으로 포커스 이동 */
+  /* 열리면 현재 선택된 옵션으로 포커스 이동 — 검색창에 남은 포커스·iOS 키보드는 먼저 내립니다 */
   useEffect(() => {
     if (!open) return;
+    blurActiveTextInput();
     const menu = menuRef.current;
     if (!menu) return;
     const target =
@@ -65,10 +65,10 @@ export default function CategorySelect({ options, value, onChange, onAfterSelect
   if (!current) return null;
 
   const handleSelect = (id: CategoryFilter) => {
+    // 업종을 바꾸면 검색창 포커스를 풀어 iOS 키보드가 지도를 덮지 않게 합니다.
+    blurActiveTextInput();
     setOpen(false);
     onChange(id);
-    // 업종을 바꾼 뒤 바로 검색어를 이어서 입력할 수 있게 검색창으로 포커스를 돌려줍니다.
-    onAfterSelect?.();
   };
 
   return (
@@ -80,10 +80,19 @@ export default function CategorySelect({ options, value, onChange, onAfterSelect
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={`업종 선택: ${current.label}`}
-        onClick={() => setOpen((prev) => !prev)}
+        onClick={() => {
+          if (open) {
+            setOpen(false);
+          } else {
+            // iOS 에서 검색창에 커서가 남은 채 열면 키보드가 계속 떠 있으므로 먼저 포커스를 풉니다.
+            blurActiveTextInput();
+            setOpen(true);
+          }
+        }}
         onKeyDown={(event) => {
           if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
             event.preventDefault();
+            blurActiveTextInput();
             setOpen(true);
           }
         }}

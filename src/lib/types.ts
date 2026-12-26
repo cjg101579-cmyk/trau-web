@@ -1,4 +1,7 @@
-export type CategoryId = 'suit' | 'hanbok' | 'studio' | 'makeup' | 'dress';
+export type CategoryId = 'suit' | 'hanbok' | 'studio' | 'makeup' | 'hall' | 'dress';
+
+/** 예식장 / 웨딩홀 세부 구분 */
+export type HallType = '일반 예식장' | '호텔 예식장';
 
 /**
  * 네이버지도 원본 수집 JSON(한글 키, "지역별 상위 목록" 형식) 레코드.
@@ -42,6 +45,13 @@ export interface RawNaverRecord {
   is_active?: boolean;
   order?: number;
   group?: string;
+  /** 예식장 / 웨딩홀 세부 구분 (일반 예식장 · 호텔 예식장) */
+  hallType?: string;
+  /** 공개 웹·공식 채널에서 확인한 공식 인스타그램·홈페이지 주소 */
+  instagramUrl?: string | null;
+  instagram_url?: string | null;
+  homepageUrl?: string | null;
+  homepage_url?: string | null;
   /** 업체가 직접 보내 준 소개글 (입점·제휴 문의 등) */
   custom_description?: string;
   customDescription?: string;
@@ -68,8 +78,10 @@ export interface Vendor {
   naverMapUrl: string;
   /** 인스타그램 프로필 링크 — 수집된 매장만 값이 있으며, 있으면 '매장 자세히 보기' 옆에 2열로 표시 */
   instagramUrl?: string | null;
-  /** 홈페이지 링크 — 관리자 페이지에서 입력한 매장만 값이 있음 */
+  /** 홈페이지 링크 — 공개 웹에서 확인한 공식 홈페이지(웨딩홀 등) 또는 관리자 페이지에서 입력한 값 */
   homepageUrl?: string | null;
+  /** 예식장 / 웨딩홀 세부 구분 — hall 카테고리 매장만 값이 있음 */
+  hallType?: HallType;
   /** 영업시간 안내 — 관리자 페이지에서 입력한 매장만 값이 있음 */
   hoursNote?: string | null;
   naverPlaceId: string;

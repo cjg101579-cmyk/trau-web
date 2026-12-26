@@ -23,14 +23,14 @@ export const metadata: Metadata = {
   applicationName: siteName,
   authors: [{ name: 'All That Planner' }],
   creator: 'All That Planner',
-  manifest: '/manifest.webmanifest',
   icons: {
+    // 브라우저 탭 파비콘은 글자 없는 커플 마크 그대로 유지합니다.
     icon: [
       { url: '/favicon.svg', type: 'image/svg+xml' },
-      { url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
       { url: '/logo-mark.png', type: 'image/png' },
     ],
-    apple: [{ url: '/icons/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
+    // 홈 화면에 추가(iOS·iPadOS) 아이콘 — 사용자 제공 정사각 아이콘(2026-12-26), 캐시 무효화용 ?v=2
+    apple: [{ url: '/icons/apple-touch-icon.png?v=2', sizes: '180x180', type: 'image/png' }],
   },
   appleWebApp: {
     capable: true,
@@ -83,6 +83,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="ko">
       <head>
+        {/* 매니페스트는 동적 홈 화면에서도 head 안에 확실히 들어가도록 직접 연결합니다 (메타데이터 스트리밍 시 body 로 밀리는 문제 방지) */}
+        <link rel="manifest" href="/manifest.webmanifest" />
         <link rel="preconnect" href="https://cdn.jsdelivr.net" crossOrigin="anonymous" />
         {/* 네이버 지도 SDK·스타일·타일 호스트를 미리 연결해 첫 지도 표시를 빠르게 합니다 */}
         <link rel="preconnect" href="https://oapi.map.naver.com" crossOrigin="anonymous" />

@@ -1,11 +1,12 @@
 import aiSummariesRaw from '@/data/ai_summaries.json';
 import dressRaw from '@/data/dress.json';
+import hallsRaw from '@/data/halls.json';
 import hanbokRaw from '@/data/hanbok.json';
 import makeupRaw from '@/data/makeup.json';
 import studioRaw from '@/data/studio.json';
 import suitsRaw from '@/data/suits.json';
 import { CATEGORIES, ENABLED_CATEGORIES, type CategoryConfig } from '@/config/categories';
-import type { AiSummary, CategoryId, RawNaverRecord, Vendor } from './types';
+import type { AiSummary, CategoryId, HallType, RawNaverRecord, Vendor } from './types';
 
 /** 공개 웹·공식 채널 기반 AI 분석 요약 (src/data/ai_summaries.json) — id 로 조회 */
 const AI_SUMMARIES: Record<string, AiSummary> = (aiSummariesRaw ?? {}) as Record<string, AiSummary>;
@@ -23,8 +24,22 @@ const RAW_BY_CATEGORY: Record<CategoryId, unknown> = {
   hanbok: hanbokRaw,
   studio: studioRaw,
   makeup: makeupRaw,
+  hall: hallsRaw,
   dress: dressRaw,
 };
+
+const HALL_TYPES: HallType[] = ['일반 예식장', '호텔 예식장'];
+
+function toHallType(value: unknown): HallType | undefined {
+  const text = toStr(value);
+  return (HALL_TYPES as string[]).includes(text) ? (text as HallType) : undefined;
+}
+
+/** http(s) 주소만 홈페이지 링크로 노출합니다. */
+function toHttpUrl(value: unknown): string | null {
+  const text = toStr(value);
+  return /^https?:\/\//i.test(text) ? text : null;
+}
 
 function toStr(value: unknown): string {
   if (typeof value === 'string') return value.trim();
@@ -67,6 +82,10 @@ function normalizeRecord(
   const subCategory =
     toStr(raw.sub_category ?? raw.subCategory) || (rawCategory && rawCategory !== category ? rawCategory : '');
 
+  const instagramUrl = toStr(raw.instagram_url ?? raw.instagramUrl ?? raw.instagram) || null;
+  const homepageUrl = toHttpUrl(raw.homepage_url ?? raw.homepageUrl ?? raw.homepage);
+  const hallType = category === 'hall' ? toHallType(raw.hallType) : undefined;
+
   return {
     id,
     category,
@@ -77,7 +96,9 @@ function normalizeRecord(
     phone: toStr(raw.전화번호 ?? raw.phone),
     // 영업시간 스냅샷(hoursNote)은 혼동을 줄 수 있어 매장 모델에서 제외합니다.
     naverMapUrl,
-    instagramUrl: toStr(raw.instagram_url ?? raw.instagramUrl ?? raw.instagram) || null,
+    instagramUrl,
+    ...(homepageUrl ? { homepageUrl } : {}),
+    ...(hallType ? { hallType } : {}),
     naverPlaceId: placeId,
     lat: toNum(raw.latitude ?? raw.lat),
     lng: toNum(raw.longitude ?? raw.lng),
@@ -144,7 +165,7 @@ export function getEnabledCategories(): CategoryConfig[] {
 }
 
 export function getCategoryCounts(): Record<CategoryId, number> {
-  const counts: Record<CategoryId, number> = { suit: 0, hanbok: 0, studio: 0, makeup: 0, dress: 0 };
+  const counts: Record<CategoryId, number> = { suit: 0, hanbok: 0, studio: 0, makeup: 0, hall: 0, dress: 0 };
   for (const category of CATEGORIES) {
     counts[category.id] = getVendorsByCategory(category.id).length;
   }

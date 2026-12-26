@@ -14,7 +14,7 @@ interface FilterBarProps {
   geoStatus: GeoStatus;
   geoMessage: string;
   onNearbyClick: () => void;
-  /** 검색창 앞쪽 업종 드롭다운 옵션 (전체 · 맞춤 정장/예복, 대여 · 한복 맞춤, 대여 · 촬영 스튜디오 · 헤어, 메이크업) */
+  /** 검색창 앞쪽 업종 드롭다운 옵션 (전체 · 맞춤 정장/예복, 대여 · 한복 맞춤, 대여 · 촬영 스튜디오 · 헤어, 메이크업 · 예식장) */
   categories: CategoryChipMeta[];
   category: CategoryFilter;
   onCategoryChange: (id: CategoryFilter) => void;
@@ -80,8 +80,11 @@ export default function FilterBar({
           <CategorySelect
             options={categories}
             value={category}
-            onChange={onCategoryChange}
-            onAfterSelect={() => inputRef.current?.focus({ preventScroll: true })}
+            onChange={(next) => {
+              // 업종을 바꾸면 검색창 포커스를 풀어 iOS 키보드가 지금 지도 화면을 덮지 않게 합니다.
+              inputRef.current?.blur();
+              onCategoryChange(next);
+            }}
             size={size}
           />
           <div className="relative h-full min-w-0 flex-1">
@@ -102,7 +105,11 @@ export default function FilterBar({
             {query && (
               <button
                 type="button"
-                onClick={() => onQueryChange('')}
+                onClick={() => {
+                  onQueryChange('');
+                  // 검색어를 지우면 iOS 키보드도 내려 지도를 가리지 않게 합니다.
+                  inputRef.current?.blur();
+                }}
                 aria-label="검색어 지우기"
                 className={`absolute top-1/2 grid -translate-y-1/2 place-items-center rounded-full text-ink/40 transition hover:bg-ink/5 hover:text-ink ${clearBtnClass}`}
               >

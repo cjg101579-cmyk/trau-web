@@ -99,7 +99,7 @@ export default function OfflineMapPreview({ vendors, selectedId, onSelect, userP
       <div className="absolute inset-0">
         {plotted.map(({ vendor, x, y }) => {
           const selected = vendor.id === selectedId;
-          // 오프라인 미리보기에서도 맞춤정장(녹색) / 한복(버건디) / 촬영 스튜디오(파랑) / 헤어, 메이크업(보라) 핀을 색으로 구분합니다.
+          // 오프라인 미리보기에서도 맞춤정장(녹색) / 한복(버건디) / 촬영 스튜디오(파랑) / 헤어, 메이크업(보라) / 예식장(골드) 핀을 색으로 구분합니다.
           const pin = CATEGORY_BY_ID[vendor.category]?.map;
           return (
             <button

@@ -1,7 +1,7 @@
 /**
  * 업체 정보 오버레이 — Supabase `public.vendor_changes`.
  *
- * 기존 1,596곳 정적 JSON(src/data/*.json)은 건드리지 않고, 그 위에 덮어쓰는 얇은 변경표입니다.
+ * 기존 2,038곳 정적 JSON(src/data/*.json)은 건드리지 않고, 그 위에 덮어쓰는 얇은 변경표입니다.
  *  - action 'update': 기존 매장의 이름·전화·주소·영업시간·인스타·홈페이지·소개를 덮어씀
  *  - action 'hide'  : 기존 매장을 목록·지도·검색·상세에서 숨김 (행을 지우면 원래대로)
  *  - action 'add'   : 새 매장 추가 (vendor_id = custom-xxxxxxxx)
@@ -91,6 +91,7 @@ export function toCategoryId(value: string | null | undefined): CategoryId | nul
   if (raw === 'hanbok') return 'hanbok';
   if (raw === 'studio') return 'studio';
   if (raw === 'makeup') return 'makeup';
+  if (raw === 'hall' || raw === 'halls') return 'hall';
   if (raw === 'dress') return 'dress';
   return null;
 }
