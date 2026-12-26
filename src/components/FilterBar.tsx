@@ -22,6 +22,8 @@ interface FilterBarProps {
   placeholder?: string;
   /** 'hero' = 첫 화면 정중앙용으로 살짝 크게 */
   size?: 'default' | 'hero';
+  /** 첫 화면처럼 `내 위치 기준` 버튼을 바깥(추천받기와 나란한 한 줄)에서 직접 그릴 때 숨김 */
+  hideNearbyButton?: boolean;
 }
 
 /**
@@ -42,6 +44,7 @@ export default function FilterBar({
   onCategoryChange,
   placeholder = '지역·매장 검색',
   size = 'default',
+  hideNearbyButton = false,
 }: FilterBarProps) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const locating = geoStatus === 'locating';
@@ -109,15 +112,17 @@ export default function FilterBar({
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={onNearbyClick}
-          aria-pressed={nearbyOn}
-          className={`inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-full border font-medium transition active:scale-[0.98] ${hero ? '' : 'w-full shadow-card sm:w-auto'} ${nearbyBtnClass} ${nearbyToneClass}`}
-        >
-          <IconNavigation className={`${nearbyIconClass} ${locating ? 'animate-pulse' : ''}`} />
-          {locating ? '위치 확인 중…' : '내 위치 기준'}
-        </button>
+        {!hideNearbyButton && (
+          <button
+            type="button"
+            onClick={onNearbyClick}
+            aria-pressed={nearbyOn}
+            className={`inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-full border font-medium transition active:scale-[0.98] ${hero ? '' : 'w-full shadow-card sm:w-auto'} ${nearbyBtnClass} ${nearbyToneClass}`}
+          >
+            <IconNavigation className={`${nearbyIconClass} ${locating ? 'animate-pulse' : ''}`} />
+            {locating ? '위치 확인 중…' : '내 위치 기준'}
+          </button>
+        )}
       </div>
 
       {geoStatus === 'error' && geoMessage && (

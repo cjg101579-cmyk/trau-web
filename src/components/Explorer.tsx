@@ -46,7 +46,7 @@ import SiteHeader from './SiteHeader';
 import VendorCard from './VendorCard';
 import VendorDetail from './VendorDetail';
 import { useVendorChanges } from './VendorChangesProvider';
-import { IconArrowLeft, IconHeart, IconList, IconMap, IconSearch, IconSparkle } from './icons';
+import { IconArrowLeft, IconHeart, IconList, IconMap, IconNavigation, IconSearch, IconSparkle } from './icons';
 
 interface ExplorerProps {
   categories: CategoryChipMeta[];
@@ -832,16 +832,35 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
             onCategoryChange={handleCategoryChange}
             placeholder={searchPlaceholder}
             size={isLanding ? 'hero' : 'default'}
+            hideNearbyButton={isLanding}
           />
-          {/* 첫 화면: 검색이 막막할 때 3단계 버튼형 추천 마법사로 이어지는 보조 알약 */}
+          {/* 첫 화면: `내 위치 기준` + `✨ 추천받기` — 같은 높이·같은 알약 모양으로 한 줄에 나란히 */}
           {isLanding && (
-            <div className="mt-4 flex justify-center sm:mt-5">
+            <div
+              data-testid="landing-action-row"
+              className="mt-4 flex items-center justify-center gap-2.5 sm:mt-5"
+            >
+              <button
+                type="button"
+                onClick={handleNearbyClick}
+                aria-pressed={nearby}
+                data-testid="landing-nearby-button"
+                className={`inline-flex h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border px-4 text-[13.5px] font-semibold transition active:scale-[0.98] sm:h-11 sm:px-5 sm:text-[14px] ${
+                  nearby
+                    ? 'border-brass-ink bg-brass-ink text-ivory'
+                    : 'border-[rgba(61,28,2,0.16)] bg-white/85 text-ink/80 shadow-[0_1px_4px_rgba(61,28,2,0.06)] hover:border-brass/50 hover:bg-white hover:text-ink'
+                }`}
+              >
+                <IconNavigation className={`h-4 w-4 shrink-0 ${geoStatus === 'locating' ? 'animate-pulse' : ''}`} />
+                {geoStatus === 'locating' ? '위치 확인 중…' : '내 위치 기준'}
+              </button>
               <Link
                 href="/recommend?fresh=1"
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-ink/70 bg-white/85 px-5 text-[13px] font-semibold text-ink shadow-card transition hover:border-ink hover:bg-white active:scale-[0.98] sm:text-[13.5px]"
+                data-testid="landing-recommend-button"
+                className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-ink px-4 text-[13.5px] font-semibold text-ivory shadow-card transition hover:bg-ink-soft active:scale-[0.98] sm:h-11 sm:px-5 sm:text-[14px]"
               >
-                <IconSparkle className="h-4 w-4 shrink-0 text-brass" />
-                <span className="whitespace-nowrap">어디부터 볼지 모르겠어요 · 추천받기</span>
+                <IconSparkle className="h-4 w-4 shrink-0 text-[#F2C66D]" />
+                추천받기
               </Link>
             </div>
           )}
