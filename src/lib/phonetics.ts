@@ -185,3 +185,21 @@ export function phoneticSearchTerms(name: string): string[] {
   if (latin !== name) terms.push(latin);
   return terms;
 }
+
+/** 검색 비교용: 소문자로 바꾸고 모든 공백을 제거합니다. ("제이케이 옴므" ↔ "제이케이옴므") */
+export function compactSearchText(value: string): string {
+  return value.toLowerCase().replace(/\s+/g, '');
+}
+
+/**
+ * 매장 검색에서 비교할 문자열(haystack, 소문자)을 만듭니다.
+ * 넘긴 항목들(지역·주소·카테고리 등) 뒤에 매장명과 매장명의 발음 표기(phoneticSearchTerms)를 덧붙입니다.
+ * 홈 검색(Explorer)과 관리자 매장 검색이 같은 기준으로 비교하도록 한곳에서 만듭니다.
+ * (예: "HK테일러" → "… hk테일러 에이치케이테일러")
+ */
+export function vendorSearchHaystack(parts: Array<string | null | undefined>, name: string): string {
+  return [...parts, name, ...phoneticSearchTerms(name)]
+    .filter((part): part is string => typeof part === 'string' && part.trim().length > 0)
+    .join(' ')
+    .toLowerCase();
+}

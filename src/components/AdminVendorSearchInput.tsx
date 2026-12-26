@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { IconCheck, IconSearch } from '@/components/icons';
+import { compactSearchText, vendorSearchHaystack } from '@/lib/phonetics';
 
 /** 매장 검색 자동완성 1건 (서버에서 전체 1,596곳 중 최소 정보만 넘겨줌) */
 export interface AdminVendorOption {
@@ -29,7 +30,7 @@ interface AdminVendorSearchInputProps {
 }
 
 /**
- * 관리자 페이지 공용 매장 검색 자동완성 (1,596곳 전체에서 매장명·지역·주소로 검색).
+ * 관리자 페이지 공용 매장 검색 자동완성 (1,596곳 전체에서 매장명·지역·주소·발음으로 검색).
  * - 키보드: ↑/↓ 이동, Enter 선택, Esc 닫기
  * - 바깥 클릭 시 닫힘
  */
@@ -51,11 +52,12 @@ export default function AdminVendorSearchInput({
   const boxRef = useRef<HTMLDivElement>(null);
 
   const results = useMemo(() => {
-    const normalized = query.trim().toLowerCase().replace(/\s+/g, '');
+    const normalized = compactSearchText(query.trim());
     if (!normalized) return [];
     const found: AdminVendorOption[] = [];
     for (const vendor of vendors) {
-      const haystack = `${vendor.name} ${vendor.region} ${vendor.address}`.toLowerCase().replace(/\s+/g, '');
+      // 매장명의 한글 발음 ↔ 영문 이니셜 표기도 함께 비교합니다. (예: "jk" → 제이케이 옴므, "에이치" → HK테일러)
+      const haystack = compactSearchText(vendorSearchHaystack([vendor.region, vendor.address], vendor.name));
       if (haystack.includes(normalized)) {
         found.push(vendor);
         if (found.length >= 8) break;

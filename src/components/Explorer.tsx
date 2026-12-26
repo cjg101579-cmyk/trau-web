@@ -12,7 +12,7 @@ import {
   shortSigunguName,
 } from '@/lib/regions';
 import { distanceToVendor } from '@/lib/geo';
-import { phoneticSearchTerms } from '@/lib/phonetics';
+import { compactSearchText, vendorSearchHaystack } from '@/lib/phonetics';
 import { vendorPath } from '@/lib/format';
 import { loadFavorites, writeFavorite } from '@/lib/favorites';
 import { preloadNaverMaps } from '@/lib/naverMaps';
@@ -59,11 +59,6 @@ const EMPTY_VENDORS: Vendor[] = [];
 
 /** 홈 검색 목록의 스크롤 위치를 기억하는 sessionStorage 키 (매장 상세 → 이전 복원용) */
 const EXPLORER_SCROLL_KEY = 'atp:explorer-scroll';
-
-/** 검색 비교용: 소문자로 바꾸고 모든 공백을 제거합니다. ("제이케이 옴므" ↔ "제이케이옴므") */
-function compactText(value: string): string {
-  return value.toLowerCase().replace(/\s+/g, '');
-}
 
 /** 위치 확인 실패 사유를 사용자 안내 문구로 바꿉니다. (검색줄 '내 위치 기준'과 지도 내 위치 버튼이 같은 문구 사용) */
 function geoErrorMessage(error: GeolocationPositionError): string {
@@ -394,24 +389,23 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
         // 매장명 속 영문 이니셜과 한글 글자 이름도 서로 찾을 수 있게 발음 표기를 덧붙입니다.
         // (예: "에이치" → HK테일러, "jk" → 제이케이 옴므)
         const category = CATEGORY_BY_ID[vendor.category];
-        const haystack = [
+        const haystack = vendorSearchHaystack(
+          [
+            vendor.sido,
+            canonicalSido(vendor.sido),
+            shortSidoName(vendor.sido),
+            vendor.sigungu,
+            shortSigunguName(vendor.sigungu),
+            category?.label ?? '',
+            category?.chipLabel ?? '',
+            ...(category?.keywords ?? []),
+            vendor.subCategory,
+            vendor.address,
+            vendor.phone,
+          ],
           vendor.name,
-          vendor.sido,
-          canonicalSido(vendor.sido),
-          shortSidoName(vendor.sido),
-          vendor.sigungu,
-          shortSigunguName(vendor.sigungu),
-          category?.label ?? '',
-          category?.chipLabel ?? '',
-          ...(category?.keywords ?? []),
-          vendor.subCategory,
-          vendor.address,
-          vendor.phone,
-          ...phoneticSearchTerms(vendor.name),
-        ]
-          .join(' ')
-          .toLowerCase();
-        const compactHaystack = compactText(haystack);
+        );
+        const compactHaystack = compactSearchText(haystack);
         const matches = queryTokens.every((token) => regionTokenMatches(token, haystack, compactHaystack));
         if (!matches) return false;
       }
