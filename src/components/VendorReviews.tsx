@@ -3,8 +3,21 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useAuth, currentLoginPath } from './AuthProvider';
 import { useCoupons } from './CouponsProvider';
-import { IconCheck, IconInfo, IconRefresh, IconStar } from './icons';
+import ReviewPhotoStrip from './ReviewPhotoStrip';
+import { IconCheck, IconInfo, IconPlus, IconRefresh, IconStar } from './icons';
 import { COUPONS_CHANGED_EVENT, getClaimedCoupons } from '@/lib/coupons';
+import {
+  MAX_REVIEW_PHOTOS,
+  REVIEW_PHOTO_ACCEPT,
+  REVIEW_PHOTO_COMPRESS_ERROR,
+  REVIEW_PHOTO_MAX_INPUT_BYTES,
+  REVIEW_PHOTO_UPLOAD_ERROR,
+  compressReviewImage,
+  isAcceptedReviewImageFile,
+  removeReviewPhotos,
+  uploadReviewPhotos,
+  type CompressedReviewPhoto,
+} from '@/lib/reviewImages';
 import {
   computeReviewStats,
   createReview,
@@ -31,6 +44,47 @@ interface VendorReviewsProps {
 const STAR_VALUES = [1, 2, 3, 4, 5] as const;
 const MAX_CONTENT_LENGTH = 1000;
 const MIN_CONTENT_LENGTH = 5;
+
+/** 작성 칸에서 편집 중인 사진 1장 — blob 이 있으면 아직 업로드 전(새 사진), null 이면 이미 올라간 사진 */
+interface ComposerPhoto {
+  id: string;
+  previewUrl: string;
+  blob: Blob | null;
+  contentType: string | null;
+  extension: string | null;
+  /** 압축 후 용량 (bytes) — 이미 올라간 사진은 0 */
+  size: number;
+  originalSize: number;
+  name: string;
+  /** 새 사진을 올린 뒤 저장이 취소·실패했을 때 정리할 경로 */
+  uploadedPath: string | null;
+}
+
+function newComposerPhotoId(): string {
+  return typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+    ? crypto.randomUUID()
+    : `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+function existingComposerPhoto(url: string, index: number): ComposerPhoto {
+  return {
+    id: `existing-${index}-${url}`,
+    previewUrl: url,
+    blob: null,
+    contentType: null,
+    extension: null,
+    size: 0,
+    originalSize: 0,
+    name: `리뷰 사진 ${index + 1}`,
+    uploadedPath: null,
+  };
+}
+
+function releaseComposerPhoto(photo: ComposerPhoto) {
+  if (photo.blob && photo.previewUrl.startsWith('blob:')) {
+    URL.revokeObjectURL(photo.previewUrl);
+  }
+}
 
 const primaryBtn =
   'inline-flex h-11 items-center justify-center gap-1.5 rounded-full bg-ink px-5 text-[13.5px] font-semibold text-ivory transition hover:bg-ink-soft active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50';
@@ -81,6 +135,15 @@ export default function VendorReviews({ vendor, className = '', embedded = false
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [notice, setNotice] = useState('');
+
+  /** 작성 칸 사진 — 새 사진(blob)과 이미 올라간 사진(url)을 함께 보관 */
+  const [photos, setPhotos] = useState<ComposerPhoto[]>([]);
+  const [photoError, setPhotoError] = useState<string | null>(null);
+  const [compressingPhotos, setCompressingPhotos] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState<{ done: number; total: number } | null>(null);
+  const photoInputRef = useRef<HTMLInputElement | null>(null);
+  const photosRef = useRef<ComposerPhoto[]>([]);
+  photosRef.current = photos;
 
   const loadSeq = useRef(0);
 
@@ -151,6 +214,14 @@ export default function VendorReviews({ vendor, className = '', embedded = false
     return () => clearTimeout(timer);
   }, [notice]);
 
+  /* 화면을 떠날 때 미리보기용 blob URL 정리 */
+  useEffect(
+    () => () => {
+      for (const photo of photosRef.current) releaseComposerPhoto(photo);
+    },
+    [],
+  );
+
   const ownReview = useMemo(
     () => (user ? reviews.find((review) => review.user_id === user.id) ?? null : null),
     [reviews, user],
@@ -166,6 +237,11 @@ export default function VendorReviews({ vendor, className = '', embedded = false
       setRating(0);
       setContent('');
     }
+    setPhotos((prev) => {
+      for (const photo of prev) releaseComposerPhoto(photo);
+      return ownReview ? ownReview.photo_urls.map(existingComposerPhoto) : [];
+    });
+    setPhotoError(null);
     setConfirmingDelete(false);
     setFormError(null);
     // ownReview 내용이 아니라 '어떤 리뷰인지'가 바뀔 때만 칸을 다시 채웁니다(입력 중 덮어쓰기 방지)
@@ -176,6 +252,93 @@ export default function VendorReviews({ vendor, className = '', embedded = false
   const trimmedContent = content.trim();
   const averageText = formatAverageRating(stats);
   const reviewCount = stats?.count ?? reviews.length;
+
+  /** 사진 목록을 서버에 저장된 공개 URL 목록으로 맞춥니다 (미리보기 blob URL 정리 포함) */
+  const syncPhotosToUrls = (urls: string[]) => {
+    setPhotos((prev) => {
+      for (const photo of prev) releaseComposerPhoto(photo);
+      return urls.slice(0, MAX_REVIEW_PHOTOS).map(existingComposerPhoto);
+    });
+    setPhotoError(null);
+  };
+
+  /** 고른 사진을 브라우저에서 자동 압축해 미리보기로 추가 (최대 3장) */
+  const handlePhotoSelect = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const input = event.currentTarget;
+    const selected = input.files ? Array.from(input.files) : [];
+    input.value = '';
+    if (selected.length === 0) return;
+    setPhotoError(null);
+    const maxMessage = `사진은 최대 ${MAX_REVIEW_PHOTOS}장까지 첨부할 수 있어요.`;
+    const remaining = MAX_REVIEW_PHOTOS - photos.length;
+    if (remaining <= 0) {
+      setPhotoError(maxMessage);
+      return;
+    }
+    const problems: string[] = [];
+    const accepted: File[] = [];
+    for (const file of selected) {
+      if (accepted.length >= remaining) {
+        if (!problems.includes(maxMessage)) problems.push(maxMessage);
+        break;
+      }
+      if (!isAcceptedReviewImageFile(file)) {
+        problems.push(`사진 파일(JPG·PNG·WebP·HEIC)만 첨부할 수 있어요. (${file.name})`);
+        continue;
+      }
+      if (file.size > REVIEW_PHOTO_MAX_INPUT_BYTES) {
+        problems.push('사진 한 장은 30MB 이하만 첨부할 수 있어요.');
+        continue;
+      }
+      accepted.push(file);
+    }
+    if (accepted.length === 0) {
+      setPhotoError(problems.length ? problems.join(' ') : null);
+      return;
+    }
+    setCompressingPhotos(true);
+    try {
+      const compressed: { file: File; result: CompressedReviewPhoto }[] = [];
+      for (const file of accepted) {
+        try {
+          compressed.push({ file, result: await compressReviewImage(file) });
+        } catch {
+          problems.push(`${REVIEW_PHOTO_COMPRESS_ERROR} (${file.name})`);
+        }
+      }
+      if (compressed.length > 0) {
+        setPhotos((prev) => {
+          const room = Math.max(0, MAX_REVIEW_PHOTOS - prev.length);
+          const added: ComposerPhoto[] = compressed.slice(0, room).map(({ file, result }) => ({
+            id: newComposerPhotoId(),
+            previewUrl: URL.createObjectURL(result.blob),
+            blob: result.blob,
+            contentType: result.contentType,
+            extension: result.extension,
+            size: result.size,
+            originalSize: result.originalSize || file.size,
+            name: file.name,
+            uploadedPath: null,
+          }));
+          return [...prev, ...added];
+        });
+      }
+      setPhotoError(problems.length ? problems.join(' ') : null);
+    } finally {
+      setCompressingPhotos(false);
+    }
+  };
+
+  const handlePhotoRemove = (id: string) => {
+    setPhotos((prev) => {
+      const target = prev.find((photo) => photo.id === id);
+      if (!target) return prev;
+      releaseComposerPhoto(target);
+      if (target.uploadedPath) void removeReviewPhotos([target.uploadedPath]);
+      return prev.filter((photo) => photo.id !== id);
+    });
+    setPhotoError(null);
+  };
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -196,11 +359,54 @@ export default function VendorReviews({ vendor, className = '', embedded = false
       setFormError(`리뷰 내용은 ${MAX_CONTENT_LENGTH}자 이하로 적어 주세요.`);
       return;
     }
+    if (compressingPhotos) {
+      setFormError('사진을 압축하는 중이에요. 잠시만 기다려 주세요.');
+      return;
+    }
+    if (photos.length > MAX_REVIEW_PHOTOS) {
+      setFormError(`사진은 최대 ${MAX_REVIEW_PHOTOS}장까지 첨부할 수 있어요.`);
+      return;
+    }
     setSubmitting(true);
     setFormError(null);
     try {
+      // 1) 새 사진(압축된 blob)을 Storage review-images 에 올립니다 — 진행 상황을 버튼에 표시
+      const pendingPhotos = photos.filter((photo) => photo.blob);
+      let preparedPhotos = photos;
+      if (pendingPhotos.length > 0) {
+        setUploadProgress({ done: 0, total: pendingPhotos.length });
+        const upload = await uploadReviewPhotos(
+          user.id,
+          vendor.id,
+          pendingPhotos.map((photo) => ({
+            blob: photo.blob as Blob,
+            contentType: photo.contentType || 'image/webp',
+            extension: photo.extension || 'webp',
+          })),
+          (done, total) => setUploadProgress({ done, total }),
+        );
+        if (upload.error || upload.urls.length !== pendingPhotos.length) {
+          setFormError(upload.error ?? REVIEW_PHOTO_UPLOAD_ERROR);
+          return; // 입력한 내용·사진 미리보기는 그대로 남아 있어요
+        }
+        // 올라간 사진은 공개 URL 로 바꿔 둡니다 — 저장이 실패해도 다시 올리지 않아요
+        let uploadedIndex = 0;
+        preparedPhotos = photos.map((photo) => {
+          if (!photo.blob) return photo;
+          const index = uploadedIndex;
+          uploadedIndex += 1;
+          const previewUrl = upload.urls[index];
+          if (photo.previewUrl.startsWith('blob:')) URL.revokeObjectURL(photo.previewUrl);
+          return { ...photo, previewUrl, blob: null, uploadedPath: upload.paths[index] ?? null };
+        });
+        setPhotos(preparedPhotos);
+        setUploadProgress(null);
+      }
+      const photoUrls = preparedPhotos.map((photo) => photo.previewUrl).slice(0, MAX_REVIEW_PHOTOS);
+
+      // 2) 리뷰 저장 (사진은 photo_urls 배열로)
       if (ownReview) {
-        const result = await updateReview(ownReview.id, user.id, { rating, content: trimmedContent });
+        const result = await updateReview(ownReview.id, user.id, { rating, content: trimmedContent, photoUrls });
         if (!result.review) {
           setFormError(result.error ?? '리뷰를 수정하지 못했어요. 잠시 후 다시 시도해 주세요.');
           if (result.tableMissing) setTableMissing(true);
@@ -210,7 +416,17 @@ export default function VendorReviews({ vendor, className = '', embedded = false
         const next = reviews.map((review) => (review.id === updated.id ? updated : review));
         setReviews(next);
         setStats(computeReviewStats(next));
-        setNotice('리뷰를 수정했어요.');
+        if (result.photoSkipped) {
+          const leftoverPaths = preparedPhotos
+            .map((photo) => photo.uploadedPath)
+            .filter((path): path is string => Boolean(path));
+          if (leftoverPaths.length > 0) void removeReviewPhotos(leftoverPaths);
+          syncPhotosToUrls(updated.photo_urls);
+          setNotice('리뷰는 저장했어요. 사진은 Supabase SQL 실행 후 첨부할 수 있어요.');
+        } else {
+          syncPhotosToUrls(updated.photo_urls);
+          setNotice('리뷰를 수정했어요.');
+        }
       } else {
         const result = await createReview({
           vendorId: vendor.id,
@@ -219,6 +435,7 @@ export default function VendorReviews({ vendor, className = '', embedded = false
           couponClaimId: claimId,
           rating,
           content: trimmedContent,
+          photoUrls,
         });
         if (!result.review) {
           setFormError(result.error ?? '리뷰를 저장하지 못했어요. 잠시 후 다시 시도해 주세요.');
@@ -232,10 +449,21 @@ export default function VendorReviews({ vendor, className = '', embedded = false
         );
         setReviews(next);
         setStats(computeReviewStats(next));
-        setNotice('방문 인증 리뷰를 등록했어요. 소중한 후기 감사합니다!');
+        if (result.photoSkipped) {
+          const leftoverPaths = preparedPhotos
+            .map((photo) => photo.uploadedPath)
+            .filter((path): path is string => Boolean(path));
+          if (leftoverPaths.length > 0) void removeReviewPhotos(leftoverPaths);
+          syncPhotosToUrls(created.photo_urls);
+          setNotice('리뷰는 저장했어요. 사진은 Supabase SQL 실행 후 첨부할 수 있어요.');
+        } else {
+          syncPhotosToUrls(created.photo_urls);
+          setNotice('방문 인증 리뷰를 등록했어요. 소중한 후기 감사합니다!');
+        }
       }
     } finally {
       setSubmitting(false);
+      setUploadProgress(null);
     }
   };
 
@@ -400,6 +628,97 @@ export default function VendorReviews({ vendor, className = '', embedded = false
                 <span className="text-[11.5px] text-ink/45">닉네임은 첫 글자만 보여요</span>
               </div>
 
+              {/* 사진 첨부 — 브라우저 자동 압축(긴 변 1200px WebP) 후 최대 3장 */}
+              <div className="mt-3 rounded-2xl border border-[#D4A017]/30 bg-white/70 p-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-[12.5px] font-bold text-[#7A4E00]">
+                    사진 첨부 <span className="font-medium text-ink/50">(선택 · 최대 {MAX_REVIEW_PHOTOS}장)</span>
+                  </p>
+                  <span
+                    data-testid="review-photo-count"
+                    className="text-[11.5px] font-semibold tabular-nums text-ink/45"
+                  >
+                    {photos.length}/{MAX_REVIEW_PHOTOS}
+                  </span>
+                </div>
+                <input
+                  ref={photoInputRef}
+                  id={`review-photo-input-${vendor.id}`}
+                  type="file"
+                  accept={REVIEW_PHOTO_ACCEPT}
+                  multiple
+                  data-testid="review-photo-input"
+                  onChange={(event) => void handlePhotoSelect(event)}
+                  className="sr-only"
+                  tabIndex={-1}
+                />
+                <div className="mt-2 flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    data-testid="review-photo-add"
+                    onClick={() => photoInputRef.current?.click()}
+                    disabled={photos.length >= MAX_REVIEW_PHOTOS || compressingPhotos || submitting}
+                    className={smallGhostBtn}
+                  >
+                    <IconPlus className="h-3.5 w-3.5" aria-hidden="true" />
+                    {compressingPhotos
+                      ? '사진 압축 중…'
+                      : photos.length >= MAX_REVIEW_PHOTOS
+                        ? '사진 3장 첨부됨'
+                        : '사진 추가'}
+                  </button>
+                  <span className="text-[11.5px] leading-relaxed text-ink/45">
+                    고르면 긴 변 1200px WebP 로 자동 압축돼요
+                  </span>
+                </div>
+                {photos.length > 0 ? (
+                  <ul
+                    data-testid="review-photo-previews"
+                    aria-label="첨부한 리뷰 사진 미리보기"
+                    className="mt-2.5 grid grid-cols-3 gap-2"
+                  >
+                    {photos.map((photo, index) => (
+                      <li
+                        key={photo.id}
+                        data-testid="review-photo-preview"
+                        className="relative aspect-square overflow-hidden rounded-xl border border-line-strong bg-white"
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={photo.previewUrl}
+                          alt={`첨부한 리뷰 사진 ${index + 1}`}
+                          className="h-full w-full object-cover"
+                        />
+                        {photo.blob ? (
+                          <span className="pointer-events-none absolute bottom-1 left-1 rounded-full bg-ink/75 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-ivory">
+                            {Math.max(1, Math.round(photo.size / 1024))}KB
+                          </span>
+                        ) : null}
+                        <button
+                          type="button"
+                          data-testid="review-photo-remove"
+                          aria-label={`첨부한 리뷰 사진 ${index + 1} 삭제`}
+                          onClick={() => handlePhotoRemove(photo.id)}
+                          disabled={submitting}
+                          className="absolute right-1 top-1 grid h-6 w-6 place-items-center rounded-full bg-ink/85 text-[14px] leading-none text-ivory shadow-card transition hover:bg-ink active:scale-95 disabled:opacity-50"
+                        >
+                          ×
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+                {photoError ? (
+                  <p
+                    role="alert"
+                    data-testid="review-photo-error"
+                    className="mt-2 text-[12px] font-medium leading-relaxed text-red-700"
+                  >
+                    {photoError}
+                  </p>
+                ) : null}
+              </div>
+
               {formError ? (
                 <p role="alert" data-testid="review-form-error" className="mt-2.5 text-[12.5px] font-medium text-red-700">
                   {formError}
@@ -413,7 +732,13 @@ export default function VendorReviews({ vendor, className = '', embedded = false
                   disabled={submitting || deleting}
                   className={`${primaryBtn} min-w-[118px] flex-1 sm:flex-none`}
                 >
-                  {submitting ? '저장 중…' : ownReview ? '리뷰 수정' : '리뷰 등록'}
+                  {submitting
+                    ? uploadProgress
+                      ? `사진 올리는 중… (${uploadProgress.done}/${uploadProgress.total})`
+                      : '저장 중…'
+                    : ownReview
+                      ? '리뷰 수정'
+                      : '리뷰 등록'}
                 </button>
                 {ownReview ? (
                   confirmingDelete ? (
@@ -539,6 +864,9 @@ export default function VendorReviews({ vendor, className = '', embedded = false
                     <p className="mt-2.5 whitespace-pre-line break-words text-[14px] leading-relaxed text-ink/85">
                       {review.content}
                     </p>
+                    {review.photo_urls.length > 0 ? (
+                      <ReviewPhotoStrip urls={review.photo_urls} variant="card" className="mt-3" />
+                    ) : null}
                     <p className="mt-2 text-[12px] font-medium text-ink/45">{maskNickname(review.user_name)}</p>
                   </li>
                 );

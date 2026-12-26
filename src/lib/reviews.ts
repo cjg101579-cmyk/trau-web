@@ -5,6 +5,8 @@
  *   화면은 자격 여부를 미리 확인해 안내·작성 칸을 보여 줄 뿐이고, 최종 검증은 데이터베이스가 합니다.
  *   (supabase/reviews.sql — insert 정책이 public.coupon_claims.used_at is not null 을 확인)
  * - 공개 읽기는 숨김 처리되지 않은 리뷰(is_hidden = false)만 돌아옵니다. 이메일은 저장·노출하지 않습니다.
+ * - 리뷰 사진(최대 3장)은 public.vendor_reviews.photo_urls(공개 URL 배열)에 저장합니다.
+ *   사진 칸(photo_urls)이 아직 없는 예전 SQL 상태여도 조용히 사진 없이 읽고·저장하도록 폴백합니다.
  * - 테이블·함수가 아직 없거나(SQL 실행 전) 네트워크가 실패해도 절대 throw 하지 않고
  *   빈 목록 + 원인(tableMissing …)을 돌려줘 사이트가 에러 없이 동작하도록 합니다.
  */
@@ -21,6 +23,8 @@ export interface VendorReview {
   coupon_claim_id: string | null;
   rating: number;
   content: string;
+  /** 리뷰 사진 공개 URL (최대 3장 · Supabase Storage review-images) */
+  photo_urls: string[];
   is_hidden: boolean;
   created_at: string;
   updated_at: string;
@@ -50,6 +54,8 @@ export interface ReviewMutationResult {
   tableMissing: boolean;
   error: string | null;
   code?: string | null;
+  /** 사진 칸(photo_urls)이 아직 없는 SQL 상태라 사진 없이 저장했을 때 true */
+  photoSkipped?: boolean;
 }
 
 export interface VendorRedemptionResult {
@@ -68,14 +74,21 @@ export interface ReviewInput {
   couponClaimId: string | null;
   rating: number;
   content: string;
+  /** 리뷰 사진 공개 URL (최대 3장, 선택) */
+  photoUrls?: string[];
 }
 
 type SupabaseErrorLike = { code?: string | null; message?: string | null } | null | undefined;
 
 /** 공개 화면에 보내는 컬럼 — 이메일·숨김 필드는 아예 요청하지 않습니다 */
-const PUBLIC_COLUMNS = 'id, vendor_id, user_id, user_name, rating, content, created_at, updated_at';
+const LEGACY_PUBLIC_COLUMNS = 'id, vendor_id, user_id, user_name, rating, content, created_at, updated_at';
+const PUBLIC_COLUMNS = `${LEGACY_PUBLIC_COLUMNS}, photo_urls`;
 /** 관리자 화면 컬럼 (is_hidden·coupon_claim_id 포함) */
-const ADMIN_COLUMNS = 'id, vendor_id, user_id, user_name, coupon_claim_id, rating, content, is_hidden, created_at, updated_at';
+const LEGACY_ADMIN_COLUMNS =
+  'id, vendor_id, user_id, user_name, coupon_claim_id, rating, content, is_hidden, created_at, updated_at';
+const ADMIN_COLUMNS = `${LEGACY_ADMIN_COLUMNS}, photo_urls`;
+/** 리뷰 사진 최대 장수 (SQL check 제약과 동일) */
+export const MAX_REVIEW_PHOTO_URLS = 3;
 
 /* ───────────────────────── 에러 판별 ───────────────────────── */
 
@@ -91,6 +104,23 @@ export function isReviewsTableMissing(error: SupabaseErrorLike): boolean {
     return true;
   }
   return false;
+}
+
+/**
+ * public.vendor_reviews.photo_urls 컬럼이 아직 없는지 판별합니다 (PGRST204 · 42703).
+ * 사진 첨부 SQL(supabase/reviews.sql)을 다시 실행하기 전에도 사이트가 에러 없이 동작하도록 폴백에 씁니다.
+ */
+export function isPhotoUrlsColumnMissing(error: SupabaseErrorLike): boolean {
+  if (!error) return false;
+  const code = (error.code ?? '').trim();
+  const message = (error.message ?? '').toLowerCase();
+  if (!message.includes('photo_urls')) return false;
+  if (code === 'PGRST204' || code === '42703') return true;
+  return (
+    message.includes('does not exist') ||
+    message.includes('could not find') ||
+    message.includes('schema cache')
+  );
 }
 
 /** public.get_review_stats() RPC 가 아직 없는지 판별합니다. */
@@ -150,6 +180,20 @@ export function computeReviewStats(reviews: Pick<VendorReview, 'rating'>[]): Rev
 
 /* ───────────────────────── 정규화 ───────────────────────── */
 
+/** photo_urls 정규화 — http(s) URL 문자열만, 중복 제거, 최대 3장 */
+function normalizePhotoUrls(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  const urls: string[] = [];
+  for (const item of value) {
+    if (typeof item !== 'string') continue;
+    const url = item.trim();
+    if (!/^https?:\/\//i.test(url)) continue;
+    if (!urls.includes(url)) urls.push(url);
+    if (urls.length >= MAX_REVIEW_PHOTO_URLS) break;
+  }
+  return urls;
+}
+
 function normalizeReviewRow(row: unknown): VendorReview | null {
   if (!row || typeof row !== 'object') return null;
   const record = row as Record<string, unknown>;
@@ -167,6 +211,7 @@ function normalizeReviewRow(row: unknown): VendorReview | null {
     coupon_claim_id: typeof record.coupon_claim_id === 'string' && record.coupon_claim_id ? record.coupon_claim_id : null,
     rating,
     content: typeof record.content === 'string' ? record.content : '',
+    photo_urls: normalizePhotoUrls(record.photo_urls),
     is_hidden: record.is_hidden === true,
     created_at: typeof record.created_at === 'string' ? record.created_at : '',
     updated_at: typeof record.updated_at === 'string' ? record.updated_at : '',
@@ -198,11 +243,24 @@ function normalizeStatsNumber(value: unknown): number | null {
 export async function fetchVendorReviews(vendorId: string): Promise<VendorReviewsFetchResult> {
   if (!vendorId) return { reviews: [], tableMissing: false, error: null };
   try {
-    const { data, error } = await getSupabase()
+    const supabase = getSupabase();
+    const primary = await supabase
       .from('vendor_reviews')
       .select(PUBLIC_COLUMNS)
       .eq('vendor_id', vendorId)
       .order('created_at', { ascending: false });
+    let data: unknown = primary.data;
+    let error: SupabaseErrorLike = primary.error;
+    if (error && isPhotoUrlsColumnMissing(error)) {
+      // 사진 칸(photo_urls)이 아직 없는 SQL 상태 — 기존 컬럼만 읽어 사진 없이 보여 줍니다
+      const fallback = await supabase
+        .from('vendor_reviews')
+        .select(LEGACY_PUBLIC_COLUMNS)
+        .eq('vendor_id', vendorId)
+        .order('created_at', { ascending: false });
+      data = fallback.data;
+      error = fallback.error;
+    }
     if (error) {
       const tableMissing = isReviewsTableMissing(error);
       return {
@@ -306,6 +364,14 @@ function describeReviewWriteError(error: SupabaseErrorLike, fallback: string): R
   if (isReviewsTableMissing(error)) {
     return { review: null, tableMissing: true, error: 'Supabase SQL 실행 전이에요. 잠시 후 다시 시도해 주세요.', code };
   }
+  if (isPhotoUrlsColumnMissing(error)) {
+    return {
+      review: null,
+      tableMissing: false,
+      error: '리뷰 사진 기능을 준비하고 있어요. 사진 없이 다시 저장해 주세요.',
+      code,
+    };
+  }
   const message = (error?.message ?? '').toLowerCase();
   if (code === '42501' || message.includes('row-level security')) {
     return {
@@ -319,7 +385,7 @@ function describeReviewWriteError(error: SupabaseErrorLike, fallback: string): R
     return { review: null, tableMissing: false, error: '이미 이 매장에 리뷰를 남겼어요. 리뷰를 수정해 주세요.', code };
   }
   if (code === '23514' || code === '23502') {
-    return { review: null, tableMissing: false, error: '별점(1~5)과 내용(5~1000자)을 확인해 주세요.', code };
+    return { review: null, tableMissing: false, error: '별점(1~5)·내용(5~1000자)·사진(최대 3장)을 확인해 주세요.', code };
   }
   if (code === 'PGRST116') {
     return { review: null, tableMissing: false, error: '리뷰를 찾을 수 없어요. 새로고침 후 다시 시도해 주세요.', code };
@@ -329,8 +395,10 @@ function describeReviewWriteError(error: SupabaseErrorLike, fallback: string): R
 
 /** 방문 인증 리뷰 등록 (매장당 1건 — 서버 RLS 가 쿠폰 사용 완료를 다시 확인합니다) */
 export async function createReview(input: ReviewInput): Promise<ReviewMutationResult> {
+  const photoUrls = normalizePhotoUrls(input.photoUrls ?? []);
+  const wantsPhotos = photoUrls.length > 0;
   try {
-    const payload = {
+    const basePayload = {
       vendor_id: input.vendorId,
       user_id: input.userId,
       user_name: input.userName,
@@ -338,11 +406,23 @@ export async function createReview(input: ReviewInput): Promise<ReviewMutationRe
       rating: input.rating,
       content: input.content,
     };
-    const { data, error } = await getSupabase().from('vendor_reviews').insert(payload).select(PUBLIC_COLUMNS).single();
+    const payload = wantsPhotos ? { ...basePayload, photo_urls: photoUrls } : basePayload;
+    const supabase = getSupabase();
+    const primary = await supabase.from('vendor_reviews').insert(payload).select(PUBLIC_COLUMNS).single();
+    let data: unknown = primary.data;
+    let error: SupabaseErrorLike = primary.error;
+    let photoSkipped = false;
+    if (error && isPhotoUrlsColumnMissing(error)) {
+      // 사진 칸(photo_urls)이 아직 없는 SQL 상태 — 사진 없이 저장하고 안내합니다
+      const fallback = await supabase.from('vendor_reviews').insert(basePayload).select(LEGACY_PUBLIC_COLUMNS).single();
+      data = fallback.data;
+      error = fallback.error;
+      photoSkipped = wantsPhotos;
+    }
     if (error) return describeReviewWriteError(error, '리뷰를 저장하지 못했어요. 잠시 후 다시 시도해 주세요.');
     const review = normalizeReviewRow(data);
     if (!review) return { review: null, tableMissing: false, error: '리뷰를 저장하지 못했어요. 잠시 후 다시 시도해 주세요.' };
-    return { review, tableMissing: false, error: null };
+    return { review, tableMissing: false, error: null, photoSkipped };
   } catch (cause) {
     return {
       review: null,
@@ -352,25 +432,46 @@ export async function createReview(input: ReviewInput): Promise<ReviewMutationRe
   }
 }
 
-/** 내 리뷰 수정 — 별점·내용만 바꿉니다 (작성자·매장은 서버 트리거가 고정) */
+/** 내 리뷰 수정 — 별점·내용·사진만 바꿉니다 (작성자·매장·숨김은 서버 트리거가 고정) */
 export async function updateReview(
   reviewId: string,
   userId: string,
-  patch: { rating: number; content: string },
+  patch: { rating: number; content: string; photoUrls?: string[] },
 ): Promise<ReviewMutationResult> {
   if (!reviewId || !userId) return { review: null, tableMissing: false, error: '리뷰를 찾을 수 없어요.' };
+  const wantsPhotos = patch.photoUrls !== undefined;
+  const photoUrls = wantsPhotos ? normalizePhotoUrls(patch.photoUrls ?? []) : [];
   try {
-    const { data, error } = await getSupabase()
+    const basePatch = { rating: patch.rating, content: patch.content };
+    const fullPatch = wantsPhotos ? { ...basePatch, photo_urls: photoUrls } : basePatch;
+    const supabase = getSupabase();
+    const primary = await supabase
       .from('vendor_reviews')
-      .update({ rating: patch.rating, content: patch.content })
+      .update(fullPatch)
       .eq('id', reviewId)
       .eq('user_id', userId)
       .select(PUBLIC_COLUMNS)
       .single();
+    let data: unknown = primary.data;
+    let error: SupabaseErrorLike = primary.error;
+    let photoSkipped = false;
+    if (error && isPhotoUrlsColumnMissing(error)) {
+      // 사진 칸(photo_urls)이 아직 없는 SQL 상태 — 별점·내용만 저장하고 안내합니다
+      const fallback = await supabase
+        .from('vendor_reviews')
+        .update(basePatch)
+        .eq('id', reviewId)
+        .eq('user_id', userId)
+        .select(LEGACY_PUBLIC_COLUMNS)
+        .single();
+      data = fallback.data;
+      error = fallback.error;
+      photoSkipped = photoUrls.length > 0;
+    }
     if (error) return describeReviewWriteError(error, '리뷰를 수정하지 못했어요. 잠시 후 다시 시도해 주세요.');
     const review = normalizeReviewRow(data);
     if (!review) return { review: null, tableMissing: false, error: '리뷰를 수정하지 못했어요. 잠시 후 다시 시도해 주세요.' };
-    return { review, tableMissing: false, error: null };
+    return { review, tableMissing: false, error: null, photoSkipped };
   } catch (cause) {
     return {
       review: null,
@@ -400,10 +501,21 @@ export async function deleteReview(reviewId: string, userId: string): Promise<{ 
 /** 관리자: 숨김 포함 전체 리뷰 (최신순) */
 export async function fetchAllReviewsAdmin(): Promise<VendorReviewsFetchResult> {
   try {
-    const { data, error } = await getSupabase()
+    const supabase = getSupabase();
+    const primary = await supabase
       .from('vendor_reviews')
       .select(ADMIN_COLUMNS)
       .order('created_at', { ascending: false });
+    let data: unknown = primary.data;
+    let error: SupabaseErrorLike = primary.error;
+    if (error && isPhotoUrlsColumnMissing(error)) {
+      const fallback = await supabase
+        .from('vendor_reviews')
+        .select(LEGACY_ADMIN_COLUMNS)
+        .order('created_at', { ascending: false });
+      data = fallback.data;
+      error = fallback.error;
+    }
     if (error) {
       const tableMissing = isReviewsTableMissing(error);
       return {
@@ -426,12 +538,25 @@ export async function fetchAllReviewsAdmin(): Promise<VendorReviewsFetchResult> 
 export async function setReviewHidden(reviewId: string, isHidden: boolean): Promise<ReviewMutationResult> {
   if (!reviewId) return { review: null, tableMissing: false, error: '리뷰를 찾을 수 없어요.' };
   try {
-    const { data, error } = await getSupabase()
+    const supabase = getSupabase();
+    const primary = await supabase
       .from('vendor_reviews')
       .update({ is_hidden: isHidden })
       .eq('id', reviewId)
       .select(ADMIN_COLUMNS)
       .single();
+    let data: unknown = primary.data;
+    let error: SupabaseErrorLike = primary.error;
+    if (error && isPhotoUrlsColumnMissing(error)) {
+      const fallback = await supabase
+        .from('vendor_reviews')
+        .update({ is_hidden: isHidden })
+        .eq('id', reviewId)
+        .select(LEGACY_ADMIN_COLUMNS)
+        .single();
+      data = fallback.data;
+      error = fallback.error;
+    }
     if (error) {
       const described = describeReviewWriteError(error, '리뷰를 바꾸지 못했어요. 잠시 후 다시 시도해 주세요.');
       return described;

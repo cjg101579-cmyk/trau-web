@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { AdminVendorOption } from '@/components/AdminVendorSearchInput';
+import ReviewPhotoStrip from '@/components/ReviewPhotoStrip';
 import { IconCheck, IconInfo, IconRefresh, IconStar } from '@/components/icons';
 import {
   deleteReviewAsAdmin,
@@ -169,7 +170,7 @@ export default function AdminReviewsPanel({ email, vendors }: AdminReviewsPanelP
             <span>
               <strong>New query</strong> →{' '}
               <code className="rounded bg-ivory px-1.5 py-0.5 text-[12.5px] font-semibold">supabase_reviews.sql</code> 파일
-              전체를 붙여 넣고 <strong>Run</strong>
+              전체를 붙여 넣고 <strong>Run</strong> (리뷰 사진 저장소·정책까지 한 번에 만들어져요)
             </span>
           </li>
           <li className="flex gap-2">
@@ -436,6 +437,14 @@ export default function AdminReviewsPanel({ email, vendors }: AdminReviewsPanelP
                   <p className="mt-2.5 whitespace-pre-line break-words border-t border-line/70 pt-2.5 text-[13.5px] leading-relaxed text-ink/80">
                     {review.content}
                   </p>
+                  {review.photo_urls.length > 0 ? (
+                    <ReviewPhotoStrip
+                      urls={review.photo_urls}
+                      variant="admin"
+                      testIdPrefix="admin-review-photo"
+                      className="mt-2.5"
+                    />
+                  ) : null}
                 </li>
               );
             })}
