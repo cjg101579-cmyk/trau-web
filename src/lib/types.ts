@@ -3,6 +3,9 @@ export type CategoryId = 'suit' | 'hanbok' | 'studio' | 'makeup' | 'hall' | 'dre
 /** 예식장 / 웨딩홀 세부 구분 */
 export type HallType = '일반 예식장' | '호텔 예식장';
 
+/** 웨딩드레스 세부 구분 — 대여(rental) · 맞춤(custom) · 둘 다(both) */
+export type DressType = 'rental' | 'custom' | 'both';
+
 /**
  * 네이버지도 원본 수집 JSON(한글 키, "지역별 상위 목록" 형식) 레코드.
  * 일부 키는 다른 수집본(영문 키: name, sido, sigungu, address, phone,
@@ -47,6 +50,8 @@ export interface RawNaverRecord {
   group?: string;
   /** 예식장 / 웨딩홀 세부 구분 (일반 예식장 · 호텔 예식장) */
   hallType?: string;
+  /** 웨딩드레스 세부 구분 (rental · custom · both) */
+  subType?: string | null;
   /** 공개 웹·공식 채널에서 확인한 공식 인스타그램·홈페이지·블로그 주소 */
   instagramUrl?: string | null;
   instagram_url?: string | null;
@@ -86,6 +91,8 @@ export interface Vendor {
   blogUrl?: string | null;
   /** 예식장 / 웨딩홀 세부 구분 — hall 카테고리 매장만 값이 있음 */
   hallType?: HallType;
+  /** 웨딩드레스 세부 구분 — dress 카테고리에서 대여·맞춤 여부를 확인한 매장만 값이 있음 */
+  dressType?: DressType;
   /** 영업시간 안내 — 관리자 페이지에서 입력한 매장만 값이 있음 */
   hoursNote?: string | null;
   naverPlaceId: string;

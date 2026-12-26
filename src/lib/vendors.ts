@@ -6,7 +6,7 @@ import makeupRaw from '@/data/makeup.json';
 import studioRaw from '@/data/studio.json';
 import suitsRaw from '@/data/suits.json';
 import { CATEGORIES, ENABLED_CATEGORIES, type CategoryConfig } from '@/config/categories';
-import type { AiSummary, CategoryId, HallType, RawNaverRecord, Vendor } from './types';
+import type { AiSummary, CategoryId, DressType, HallType, RawNaverRecord, Vendor } from './types';
 
 /** 공개 웹·공식 채널 기반 AI 분석 요약 (src/data/ai_summaries.json) — id 로 조회 */
 const AI_SUMMARIES: Record<string, AiSummary> = (aiSummariesRaw ?? {}) as Record<string, AiSummary>;
@@ -33,6 +33,13 @@ const HALL_TYPES: HallType[] = ['일반 예식장', '호텔 예식장'];
 function toHallType(value: unknown): HallType | undefined {
   const text = toStr(value);
   return (HALL_TYPES as string[]).includes(text) ? (text as HallType) : undefined;
+}
+
+const DRESS_TYPES: DressType[] = ['rental', 'custom', 'both'];
+
+function toDressType(value: unknown): DressType | undefined {
+  const text = toStr(value);
+  return (DRESS_TYPES as string[]).includes(text) ? (text as DressType) : undefined;
 }
 
 /** http(s) 주소만 홈페이지 링크로 노출합니다. */
@@ -86,6 +93,7 @@ function normalizeRecord(
   const homepageUrl = toHttpUrl(raw.homepage_url ?? raw.homepageUrl ?? raw.homepage);
   const blogUrl = toHttpUrl(raw.blog_url ?? raw.blogUrl ?? raw.blog);
   const hallType = category === 'hall' ? toHallType(raw.hallType) : undefined;
+  const dressType = category === 'dress' ? toDressType(raw.subType) : undefined;
 
   return {
     id,
@@ -101,6 +109,7 @@ function normalizeRecord(
     ...(homepageUrl ? { homepageUrl } : {}),
     ...(blogUrl ? { blogUrl } : {}),
     ...(hallType ? { hallType } : {}),
+    ...(dressType ? { dressType } : {}),
     naverPlaceId: placeId,
     lat: toNum(raw.latitude ?? raw.lat),
     lng: toNum(raw.longitude ?? raw.lng),

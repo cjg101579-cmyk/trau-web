@@ -138,7 +138,7 @@ function buildWeb3Payload(
   };
 }
 
-const JOIN_CATEGORIES = ['맞춤 정장/예복, 대여', '한복 맞춤, 대여', '촬영 스튜디오', '헤어, 메이크업', '예식장 / 웨딩홀', '기타'];
+const JOIN_CATEGORIES = ['맞춤 정장/예복, 대여', '한복 맞춤, 대여', '촬영 스튜디오', '헤어, 메이크업', '예식장 / 웨딩홀', '웨딩드레스 대여, 맞춤', '기타'];
 const EDIT_TYPES = ['정보 수정', '폐업·삭제 요청', '기타'];
 const GENERAL_CATEGORIES: GeneralCategory[] = ['문의', '불만'];
 const GENERAL_TOPICS = ['매장 정보', '추천 결과', '이용 불편', '계정/쿠폰', '기타'];

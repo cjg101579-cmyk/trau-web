@@ -19,7 +19,7 @@ interface NaverMapProps {
   userPos: UserPosition | null;
   /** '내 근처 보기' 활성 여부 — 켜지면 현재 위치를 중심으로 표시 */
   nearbyActive: boolean;
-  /** 현재 선택한 카테고리 칩 ('all' | 'suit' | 'hanbok' | 'studio' | 'makeup' | 'hall') — 클러스터 배지 색에 사용 */
+  /** 현재 선택한 카테고리 칩 ('all' | 'suit' | 'hanbok' | 'studio' | 'makeup' | 'hall' | 'dress') — 클러스터 배지 색에 사용 */
   filter: CategoryFilter;
   naverKeyId: string | null;
   naverKeyParam: NaverKeyParam;
@@ -50,6 +50,7 @@ type MapStatus = 'no-key' | 'loading' | 'ready' | 'error';
  * — 촬영 스튜디오: 파란 핀(#2563EB / 선택 #1E3A8A)
  * — 헤어, 메이크업: 보라 핀(#9333EA / 선택 #581C87)
  * — 예식장 / 웨딩홀: 골드 핀(#B8860B / 선택 #7A5700)
+ * — 웨딩드레스: 실버 그레이 핀(#64748B / 선택 #334155)
  */
 function pinIcon(naver: NaverMaps, selected: boolean, category: CategoryId | string) {
   const meta = CATEGORY_BY_ID[category as CategoryId]?.map;
@@ -70,7 +71,9 @@ function pinIcon(naver: NaverMaps, selected: boolean, category: CategoryId | str
           ? 'rgba(88,28,135,0.5)'
           : category === 'hall'
             ? 'rgba(122,87,0,0.5)'
-            : 'rgba(20,83,45,0.5)';
+            : category === 'dress'
+              ? 'rgba(51,65,85,0.5)'
+              : 'rgba(20,83,45,0.5)';
   const filter = selected ? ` style="filter: drop-shadow(0 3px 5px ${shadowColor});"` : '';
   const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 36 46" fill="none"${filter}>` +

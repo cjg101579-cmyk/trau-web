@@ -534,7 +534,6 @@ export default function RecommendWizard({ categories, vendors }: RecommendWizard
         }
       }
       for (const add of addedVendors) {
-        if (add.category === 'dress') continue;
         merged.push({
           id: add.id,
           category: add.category,
