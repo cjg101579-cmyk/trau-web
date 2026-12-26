@@ -42,9 +42,9 @@ const homepageBtn =
 /* 인스타그램 — 인스타그램 그라데이션을 닮은 핑크 테두리·글씨 (instagramUrl 이 있는 매장만 노출) */
 const instagramBtn =
   'inline-flex h-11 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#E1306C]/60 bg-white px-3 text-[13.5px] font-semibold text-[#C13584] transition hover:bg-[#FDECF3] active:scale-[0.98]';
-/* 블로그 — 흰 알약 + 차콜 테두리·글씨 (blogUrl 이 있는 매장만 노출) */
+/* 블로그 — 흰 알약 + 선명한 주황 테두리·글씨 (찜·공유 회색과 구분, blogUrl 이 있는 매장만 노출) */
 const blogBtn =
-  'inline-flex h-11 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#44403C]/45 bg-white px-3 text-[13.5px] font-semibold text-[#44403C] transition hover:bg-[#F5F5F4] active:scale-[0.98]';
+  'inline-flex h-11 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#EA580C]/60 bg-white px-3 text-[13.5px] font-semibold text-[#C2410C] transition hover:bg-[#FFF7ED] active:scale-[0.98]';
 /* 쿠폰 받기 — 따뜻한 크림 배경 + 앰버/골드 테두리·글씨 */
 const couponBtn =
   'inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full border border-[#D4A017]/50 bg-[#FFF3D6] px-4 text-[13.5px] font-semibold text-[#7A4E00] transition hover:border-[#D4A017] hover:bg-[#FFE9B8] active:scale-[0.98]';
@@ -372,7 +372,7 @@ export default function VendorActions({ vendor, isFavorite, onToggleFavorite, on
                 className={`${naverDetailBtn}${detailSpan('naver')}`}
                 aria-label={`${vendor.name} 네이버 플레이스 (새 창)`}
               >
-                <IconNaverN className="h-4 w-4 text-[#03C75A]" />
+                <IconNaverN className="h-[13px] w-[13px] shrink-0 text-[#03C75A]" />
                 네이버 플레이스
               </a>
             )}
