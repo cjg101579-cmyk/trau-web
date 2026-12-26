@@ -266,6 +266,22 @@ function appendPhotos(current: PhotoAttachment[], selected: File[]): { photos: P
   return { photos: next, inputError: problems.join(' ') };
 }
 
+/**
+ * 사업자등록증처럼 1장만 받는 경우 — 새로 고른 사진 1장으로 기존 사진을 교체합니다.
+ * 고른 파일이 사진이 아니거나 10MB가 넘으면 null 을 돌려주고 기존 사진은 그대로 둡니다.
+ */
+function replacePhoto(selected: File[]): { photo: PhotoAttachment | null; inputError: string } {
+  const file = selected[0];
+  if (!file) return { photo: null, inputError: '' };
+  if (!file.type.startsWith('image/')) {
+    return { photo: null, inputError: `사진 파일(이미지)만 첨부할 수 있어요. (${file.name})` };
+  }
+  if (file.size > MAX_PHOTO_BYTES) {
+    return { photo: null, inputError: `사진 한 장은 10MB 이하만 첨부할 수 있어요. (${file.name})` };
+  }
+  return { photo: { id: newPhotoId(), file, preview: URL.createObjectURL(file) }, inputError: '' };
+}
+
 const EMPTY_JOIN: JoinFields = {
   inquiryType: 'new',
   vendorId: '',
@@ -494,10 +510,17 @@ interface PhotoAttachmentFieldProps {
   required?: boolean;
   /** 제목 아래 안내 문구 */
   guidance?: string;
+  /** 첨부 가능한 최대 장수 — 기본 3장 (사업자등록증 사진은 1장) */
+  maxPhotos?: number;
+  /** 입력 아래 안내 문구 — 기본 '최대 3장' 안내 */
+  helperText?: string;
 }
 
+const DEFAULT_PHOTO_HELPER_TEXT =
+  '사진은 최대 3장까지 첨부할 수 있어요. 첨부한 사진은 메일 본문에 링크로 함께 전송됩니다.';
+
 /** 사진 첨부 입력 + 미리보기 — 입점·제휴 / 정보 수정·삭제 / 일반 문의 3개 탭이 같이 씁니다 */
-function PhotoAttachmentField({ kind, photos, inputError, onSelect, onRemove, title, required, guidance }: PhotoAttachmentFieldProps) {
+function PhotoAttachmentField({ kind, photos, inputError, onSelect, onRemove, title, required, guidance, maxPhotos = MAX_PHOTOS, helperText }: PhotoAttachmentFieldProps) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   return (
     <div>
@@ -526,12 +549,12 @@ function PhotoAttachmentField({ kind, photos, inputError, onSelect, onRemove, ti
         data-testid={`${kind}-photos`}
         type="file"
         accept="image/*"
-        multiple
+        multiple={maxPhotos > 1}
         onChange={(event) => onSelect(kind, event)}
         className="mt-1.5 block w-full cursor-pointer rounded-2xl border border-line-strong bg-white px-3 py-2.5 text-[16px] leading-relaxed text-ink/70 file:mr-3 file:cursor-pointer file:rounded-full file:border-0 file:bg-ink file:px-4 file:py-2 file:text-[13px] file:font-semibold file:text-ivory hover:file:bg-ink-soft sm:text-[13px]"
       />
       <p className="mt-1.5 text-[11.5px] leading-relaxed text-ink/45">
-        사진은 최대 3장까지 첨부할 수 있어요. 첨부한 사진은 메일 본문에 링크로 함께 전송됩니다.
+        {helperText ?? DEFAULT_PHOTO_HELPER_TEXT}
       </p>
       {inputError && (
         <p
@@ -699,11 +722,20 @@ export default function ContactForm({ contactEmail, web3formsKey = '', vendors =
     if (error) setError('');
   };
 
+  /** 신규 입점·쿠폰 등록은 사업자등록증 1장만 받으므로, 남아 있는 사진을 첫 1장만 남기고 정리합니다 */
+  const trimJoinPhotosToOne = () => {
+    const current = photoState.join.photos;
+    if (current.length <= 1) return;
+    current.slice(1).forEach((photo) => URL.revokeObjectURL(photo.preview));
+    updateTabPhotoState('join', (prev) => ({ ...prev, photos: prev.photos.slice(0, 1), inputError: '' }));
+  };
+
   /** 쿠폰 등록에서 '등록된 매장이 안 보여요' → 신규 입점으로 바로 전환 */
   const switchToNewInquiry = () => {
     updateJoin('inquiryType', 'new');
     setVendorQuery('');
     setJoin((prev) => ({ ...prev, vendorId: '', vendorName: '' }));
+    trimJoinPhotosToOne();
   };
 
   const updateTabPhotoState = (
@@ -728,6 +760,17 @@ export default function ContactForm({ contactEmail, web3formsKey = '', vendors =
   const handlePhotoChange = (kind: ContactRequestType, event: React.ChangeEvent<HTMLInputElement>) => {
     const selected = Array.from(event.currentTarget.files ?? []);
     if (selected.length === 0) return;
+    // 입점·제휴 탭의 신규 입점·쿠폰 등록은 사업자등록증 1장만 — 새 사진을 고르면 기존 사진을 교체
+    if (kind === 'join' && join.inquiryType !== 'partner') {
+      const { photo, inputError } = replacePhoto(selected);
+      if (!photo) {
+        updateTabPhotoState(kind, (prev) => ({ ...prev, inputError }));
+        return;
+      }
+      photoState[kind].photos.forEach((old) => URL.revokeObjectURL(old.preview));
+      updateTabPhotoState(kind, () => ({ photos: [photo], inputError: '', uploadError: '' }));
+      return;
+    }
     updateTabPhotoState(kind, (prev) => ({
       ...appendPhotos(prev.photos, selected),
       uploadError: '',
@@ -836,9 +879,9 @@ export default function ContactForm({ contactEmail, web3formsKey = '', vendors =
       setError('담당자 연락처(전화번호 또는 이메일)를 꼭 적어 주세요.');
       return;
     }
-    // 신규 입점·쿠폰 등록은 사업자등록증 사진이 1장 이상 필수
+    // 신규 입점·쿠폰 등록은 사업자등록증 사진 1장이 필수
     if (couponRequired && photoState.join.photos.length === 0) {
-      setError('사업자등록증 사진을 1장 이상 첨부해 주세요. (주민등록번호 뒷자리는 가려서 올려 주세요.)');
+      setError('사업자등록증 사진 1장을 첨부해 주세요. (주민등록번호 뒷자리는 가려서 올려 주세요.)');
       return;
     }
     if (hasCoupon) {
@@ -1428,6 +1471,7 @@ export default function ContactForm({ contactEmail, web3formsKey = '', vendors =
                           updateJoin('inquiryType', option.value);
                           setVendorQuery('');
                           setJoin((prev) => ({ ...prev, vendorId: '', vendorName: '' }));
+                          if (option.value !== 'partner') trimJoinPhotosToOne();
                         }}
                         className={`inline-flex h-10 items-center justify-center rounded-full px-1 text-[13px] font-semibold transition ${
                           active ? 'bg-ink text-ivory' : 'text-ink/60 hover:text-ink'
@@ -1709,6 +1753,12 @@ export default function ContactForm({ contactEmail, web3formsKey = '', vendors =
                 title={join.inquiryType === 'partner' ? undefined : '사업자등록증 사진'}
                 required={join.inquiryType !== 'partner'}
                 guidance={join.inquiryType === 'partner' ? undefined : BUSINESS_LICENSE_GUIDANCE}
+                maxPhotos={join.inquiryType === 'partner' ? MAX_PHOTOS : 1}
+                helperText={
+                  join.inquiryType === 'partner'
+                    ? undefined
+                    : '첨부한 사진은 확인용 메일에 링크로 전송됩니다.'
+                }
               />
             </div>
 
