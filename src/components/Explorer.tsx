@@ -46,7 +46,7 @@ import SiteHeader from './SiteHeader';
 import VendorCard from './VendorCard';
 import VendorDetail from './VendorDetail';
 import { useVendorChanges } from './VendorChangesProvider';
-import { IconArrowLeft, IconHeart, IconList, IconMap, IconNavigation, IconSearch, IconSparkle } from './icons';
+import { IconArrowLeft, IconChevronDown, IconHeart, IconList, IconMap, IconNavigation, IconSearch, IconSparkle } from './icons';
 
 interface ExplorerProps {
   categories: CategoryChipMeta[];
@@ -59,6 +59,14 @@ const EMPTY_VENDORS: Vendor[] = [];
 
 /** 홈 검색 목록의 스크롤 위치를 기억하는 sessionStorage 키 (매장 상세 → 이전 복원용) */
 const EXPLORER_SCROLL_KEY = 'atp:explorer-scroll';
+
+/** 목록 정렬 — 추천순(기본, 기존 순서 그대로) · 가까운순 · 이름순 */
+type VendorSort = 'recommended' | 'distance' | 'name';
+const SORT_OPTIONS: { value: VendorSort; label: string }[] = [
+  { value: 'recommended', label: '추천순' },
+  { value: 'distance', label: '가까운순' },
+  { value: 'name', label: '이름순' },
+];
 
 /** 위치 확인 실패 사유를 사용자 안내 문구로 바꿉니다. (검색줄 '내 위치 기준'과 지도 내 위치 버튼이 같은 문구 사용) */
 function geoErrorMessage(error: GeolocationPositionError): string {
@@ -87,6 +95,8 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
   const [favorites, setFavorites] = useState<Set<string>>(new Set());
   const [favOnly, setFavOnly] = useState(false);
   const [nearby, setNearby] = useState(false);
+  /** 목록 정렬 — 기본은 추천순(기존 순서 그대로) */
+  const [sort, setSort] = useState<VendorSort>('recommended');
   const [userPos, setUserPos] = useState<UserPosition | null>(null);
   const [geoStatus, setGeoStatus] = useState<GeoStatus>('idle');
   const [geoMessage, setGeoMessage] = useState('');
@@ -412,7 +422,7 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
       return true;
     });
 
-    if (nearby && userPos) {
+    if (sort === 'distance' && userPos) {
       const position = userPos;
       const withDistance = list.map((vendor) => ({ vendor, distance: distanceToVendor(position, vendor) }));
       withDistance.sort((a, b) => {
@@ -422,9 +432,11 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
         return a.distance - b.distance;
       });
       list = withDistance.map((entry) => entry.vendor);
+    } else if (sort === 'name') {
+      list = [...list].sort((a, b) => a.name.localeCompare(b.name, 'ko'));
     }
     return list;
-  }, [categoryVendors, favOnly, favorites, user, boundsFilter, queryTokens, directRegionMatchIds, nearby, userPos]);
+  }, [categoryVendors, favOnly, favorites, user, boundsFilter, queryTokens, directRegionMatchIds, sort, userPos]);
 
   const selectedVendor = useMemo(
     () => (selectedId ? filtered.find((vendor) => vendor.id === selectedId) ?? null : null),
@@ -432,6 +444,10 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
   );
 
   const nearbyPos = nearby && userPos ? userPos : null;
+  /** 가까운순 정렬이 실제로 적용 중인지 (위치를 아는 경우) */
+  const distanceSort = sort === 'distance' && userPos !== null;
+  /** 카드·상세에 거리 배지를 보여 줄지 — 가까운순 정렬 중이거나 내 위치 기준이 켜진 경우 */
+  const showDistance = distanceSort || nearbyPos !== null;
 
   /** /?saved=1 직접 진입한 비로그인 사용자 — 찜 목록 대신 로그인 안내를 보여 줍니다 */
   const savedLoginRequired = favOnly && !authLoading && !user;
@@ -513,6 +529,7 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
     setMultiCats(null);
     setFavOnly(false);
     setNearby(false);
+    setSort('recommended');
     setSelectedId(null);
     setBoundsFilter(null);
     if (typeof window !== 'undefined') {
@@ -532,6 +549,7 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
     setMultiCats(null);
     setFavOnly(false);
     setNearby(false);
+    setSort('recommended');
     setSelectedId(null);
     setBoundsFilter(null);
     setMapBrowse(false);
@@ -653,6 +671,8 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
         setBoundsFilter(null);
         setGeoStatus('ready');
         setGeoMessage('');
+        // 내 위치 기준 = 예전처럼 가까운 순 정렬 (정렬 메뉴에도 '가까운순'으로 표시)
+        setSort('distance');
         setMobileView('map');
       },
       (error) => {
@@ -687,6 +707,7 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
         setBoundsFilter(null);
         setGeoStatus('ready');
         setGeoMessage('');
+        setSort('distance');
         setMobileView('map');
       },
       (error) => {
@@ -698,6 +719,55 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
       { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 },
     );
   }, [geoStatus, notify]);
+
+  /**
+   * 목록 정렬 바꾸기 — 추천순(기본, 기존 순서 그대로) · 이름순은 바로 적용.
+   * 가까운순은 위치를 아직 모르면 기존 위치 확인 흐름(getCurrentPosition)을 실행하고,
+   * 권한이 없거나 위치를 못 찾으면 안내 문구를 띄우고 지금 정렬을 그대로 유지합니다.
+   */
+  const handleSortChange = useCallback(
+    (next: VendorSort) => {
+      if (next === sort) return;
+      if (next !== 'distance') {
+        setSort(next);
+        return;
+      }
+      // 이미 위치를 알고 있으면 곧바로 가까운순으로
+      if (userPos) {
+        setSort('distance');
+        return;
+      }
+      if (geoStatus === 'locating') return;
+      if (typeof navigator === 'undefined' || !('geolocation' in navigator)) {
+        notify('이 브라우저에서는 현재 위치 기능을 사용할 수 없어요.');
+        return;
+      }
+      setGeoStatus('locating');
+      setGeoMessage('');
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          setUserPos({
+            lat: position.coords.latitude,
+            lng: position.coords.longitude,
+            accuracy: position.coords.accuracy,
+          });
+          setGeoStatus('ready');
+          setGeoMessage('');
+          setSort('distance');
+        },
+        (error) => {
+          const message = geoErrorMessage(error);
+          setGeoStatus('error');
+          setGeoMessage(message);
+          notify(message);
+          // 위치를 못 받았으면 지금 정렬(추천순)을 그대로 유지합니다
+          setSort((current) => (current === 'distance' ? 'recommended' : current));
+        },
+        { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 },
+      );
+    },
+    [sort, userPos, geoStatus, notify],
+  );
 
   const handleCategoryChange = useCallback(
     (next: CategoryFilter) => {
@@ -754,7 +824,7 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
   const closeDetail = useCallback(() => setSelectedId(null), []);
 
   const detailFavorite = selectedVendor && user ? favorites.has(selectedVendor.id) : false;
-  const detailDistance = selectedVendor && nearbyPos ? distanceToVendor(nearbyPos, selectedVendor) : null;
+  const detailDistance = selectedVendor && showDistance && userPos ? distanceToVendor(userPos, selectedVendor) : null;
 
   const sidebarRef = useRef<HTMLElement | null>(null);
   const mobileDetailRef = useRef<HTMLDivElement | null>(null);
@@ -961,14 +1031,33 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
                   </div>
                 )}
                 {!savedLoginRequired && (
-                <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 px-1">
+                <div className="mb-2.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 px-1">
                   <p className="text-[12.5px] text-ink/55">
                     <strong className="font-semibold text-ink">{filtered.length}</strong>곳
                     {boundsFilter && <span> · 지도 영역 안</span>}
-                    {nearby && userPos && <span> · 현재 위치에서 가까운 순</span>}
+                    {distanceSort && <span> · 현재 위치에서 가까운 순</span>}
                     {favOnly && <span> · 찜한 매장만</span>}
                   </p>
-                  <span className="hidden text-[11.5px] text-ink/35 lg:inline">카드나 핀을 누르면 왼쪽에 매장 안내가 열려요</span>
+                  <div className="flex shrink-0 items-center gap-2.5">
+                    <span className="hidden whitespace-nowrap text-[11.5px] text-ink/35 xl:inline">카드나 핀을 누르면 왼쪽에 매장 안내가 열려요</span>
+                    {/* 정렬 메뉴 — 추천순(기본) · 가까운순 · 이름순 */}
+                    <label className="relative inline-flex shrink-0 items-center">
+                      <select
+                        data-testid="vendor-sort-select"
+                        aria-label="정렬 방식"
+                        value={sort}
+                        onChange={(event) => handleSortChange(event.target.value as VendorSort)}
+                        className="h-9 cursor-pointer appearance-none rounded-full border border-line bg-white/80 pl-3.5 pr-7 text-[12.5px] font-semibold text-ink shadow-[0_1px_2px_rgba(61,28,2,0.04)] outline-none transition hover:border-brass/50 focus:border-brass focus:ring-2 focus:ring-brass/25"
+                      >
+                        {SORT_OPTIONS.map((option) => (
+                          <option key={option.value} value={option.value}>
+                            {option.label}
+                          </option>
+                        ))}
+                      </select>
+                      <IconChevronDown className="pointer-events-none absolute right-2 h-3.5 w-3.5 text-brass-ink/70" />
+                    </label>
+                  </div>
                 </div>
                 )}
 
@@ -1023,7 +1112,7 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
                           vendor={vendor}
                           selected={vendor.id === selectedId}
                           isFavorite={user ? favorites.has(vendor.id) : false}
-                          distanceKm={nearbyPos ? distanceToVendor(nearbyPos, vendor) : null}
+                          distanceKm={showDistance && userPos ? distanceToVendor(userPos, vendor) : null}
                           onSelect={() => handleSelect(vendor.id)}
                           onToggleFavorite={() => toggleFav(vendor.id)}
                         />
