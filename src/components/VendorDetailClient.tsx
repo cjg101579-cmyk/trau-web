@@ -11,15 +11,13 @@ import VendorSummaryBox from '@/components/VendorSummaryBox';
 import { IconArrowUpRight, IconClock, IconMapPin, IconPhone } from '@/components/icons';
 import { useVendorChanges } from '@/components/VendorChangesProvider';
 import { CATEGORY_BY_ID } from '@/config/categories';
-import { regionLabel, telHref, vendorPath } from '@/lib/format';
+import { regionLabel, telHref } from '@/lib/format';
 import type { Vendor } from '@/lib/types';
 
 interface VendorDetailClientProps {
   vendorId: string;
   /** 정적 JSON(src/data)에 있는 매장 — 없으면 관리자 페이지에서 추가한 매장일 수 있습니다 */
   staticVendor: Vendor | null;
-  /** 같은 지역 정적 이웃 매장 (서버에서 계산해 넘김) */
-  staticNearby: Vendor[];
   /** 정적 카테고리 매장 수 */
   staticCategoryCount: number;
 }
@@ -32,7 +30,6 @@ interface VendorDetailClientProps {
 export default function VendorDetailClient({
   vendorId,
   staticVendor,
-  staticNearby,
   staticCategoryCount,
 }: VendorDetailClientProps) {
   const { loading, applyToVendor, additions } = useVendorChanges();
@@ -41,26 +38,6 @@ export default function VendorDetailClient({
     if (staticVendor) return applyToVendor(staticVendor);
     return additions.find((item) => item.id === vendorId) ?? null;
   }, [staticVendor, vendorId, additions, applyToVendor]);
-
-  const nearby = useMemo<Vendor[]>(() => {
-    if (!vendor) return [];
-    const list: Vendor[] = [];
-    for (const item of staticNearby) {
-      const patched = applyToVendor(item);
-      if (patched && patched.id !== vendor.id) list.push(patched);
-    }
-    for (const added of additions) {
-      if (
-        added.id !== vendor.id &&
-        added.category === vendor.category &&
-        added.sido === vendor.sido &&
-        added.sigungu === vendor.sigungu
-      ) {
-        list.push(added);
-      }
-    }
-    return list.slice(0, 4);
-  }, [vendor, staticNearby, additions, applyToVendor]);
 
   // 정적 JSON 에 없는 id — 오버레이(업체 변경표)를 아직 못 읽었으면 잠깐 기다립니다.
   if (!vendor && !staticVendor && loading) {
@@ -174,30 +151,6 @@ export default function VendorDetailClient({
           매장 정보는 네이버지도 공개 정보를 기준으로 정리했으며, 실제 영업시간·가격·예약 가능 여부는 다를 수 있어요. 방문 전
           매장에 확인해 주세요.
         </p>
-
-        {nearby.length > 0 && (
-          <section className="mt-9" aria-label="같은 지역의 다른 매장">
-            <h2 className="font-serif text-[20px] font-semibold text-ink">
-              {vendor.sigungu}의 다른 {categoryLabel}
-            </h2>
-            <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
-              {nearby.map((item) => (
-                <Link
-                  key={item.id}
-                  href={vendorPath(item.id)}
-                  className="group rounded-2xl border border-line bg-white/70 p-4 transition hover:border-brass/50 hover:bg-white hover:shadow-card"
-                >
-                  <p className="text-[11.5px] font-medium text-brass-ink">{item.sigungu}</p>
-                  <p className="mt-1 flex items-center justify-between gap-2 font-serif text-[16px] font-semibold text-ink">
-                    <span className="line-clamp-1">{item.name}</span>
-                    <IconArrowUpRight className="h-4 w-4 shrink-0 text-ink/25 transition group-hover:text-brass" />
-                  </p>
-                  <p className="mt-1 line-clamp-1 text-[12px] text-ink/50">{item.address}</p>
-                </Link>
-              ))}
-            </div>
-          </section>
-        )}
 
         <section className="mt-9 rounded-[28px] bg-ink px-5 py-6 text-ivory sm:px-7">
           <h2 className="font-serif text-[21px] font-semibold leading-snug">지도에서 주변 매장까지 한눈에</h2>

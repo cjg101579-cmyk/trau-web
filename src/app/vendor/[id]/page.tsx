@@ -4,7 +4,6 @@ import VendorDetailClient from '@/components/VendorDetailClient';
 import { CATEGORY_BY_ID } from '@/config/categories';
 import { getSiteUrl } from '@/lib/env';
 import { vendorPath } from '@/lib/format';
-import type { Vendor } from '@/lib/types';
 import { getVendorById, getVendorIds, getVendorsByCategory } from '@/lib/vendors';
 
 export const dynamicParams = true;
@@ -61,17 +60,12 @@ export default async function VendorDetailPage({ params }: { params: Promise<{ i
     notFound();
   }
 
-  let staticNearby: Vendor[] = [];
   let staticCategoryCount = 0;
   let jsonLd: Record<string, unknown> | null = null;
 
   if (vendor) {
     const categoryLabel = CATEGORY_BY_ID[vendor.category]?.label ?? '맞춤정장';
-    const categoryVendors = getVendorsByCategory(vendor.category);
-    staticCategoryCount = categoryVendors.length;
-    staticNearby = categoryVendors
-      .filter((item) => item.sido === vendor.sido && item.sigungu === vendor.sigungu && item.id !== vendor.id)
-      .slice(0, 4);
+    staticCategoryCount = getVendorsByCategory(vendor.category).length;
     const canonical = `${getSiteUrl()}${vendorPath(vendor.id)}`;
 
     jsonLd = {
@@ -97,12 +91,7 @@ export default async function VendorDetailPage({ params }: { params: Promise<{ i
 
   return (
     <>
-      <VendorDetailClient
-        vendorId={id}
-        staticVendor={vendor ?? null}
-        staticNearby={staticNearby}
-        staticCategoryCount={staticCategoryCount}
-      />
+      <VendorDetailClient vendorId={id} staticVendor={vendor ?? null} staticCategoryCount={staticCategoryCount} />
       {jsonLd && (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
       )}
