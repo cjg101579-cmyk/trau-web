@@ -3,9 +3,7 @@
 import { formatDistance } from '@/lib/geo';
 import type { Vendor } from '@/lib/types';
 import FavoriteButton from './FavoriteButton';
-import DressTypeBadge from './DressTypeBadge';
 import HallTypeBadge from './HallTypeBadge';
-import SuitTypeBadge from './SuitTypeBadge';
 import { IconMapPin, IconPhone } from './icons';
 
 interface VendorCardProps {
@@ -48,8 +46,6 @@ export default function VendorCard({ vendor, selected, isFavorite, favoriteCount
 
         <div className="mt-2 flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-[12px] text-ink/55">
           {vendor.hallType && <HallTypeBadge hallType={vendor.hallType} />}
-          {vendor.dressType && <DressTypeBadge dressType={vendor.dressType} />}
-          {vendor.suitType && <SuitTypeBadge suitType={vendor.suitType} />}
           {vendor.phone && (
             <span className="inline-flex items-center gap-1.5">
               <IconPhone className="h-3.5 w-3.5 text-ink/35" />

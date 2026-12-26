@@ -6,9 +6,7 @@ import type { Vendor } from '@/lib/types';
 import VendorActions from './VendorActions';
 import VendorReviews from './VendorReviews';
 import VendorSummaryBox from './VendorSummaryBox';
-import DressTypeBadge from './DressTypeBadge';
 import HallTypeBadge from './HallTypeBadge';
-import SuitTypeBadge from './SuitTypeBadge';
 import { IconClock, IconClose, IconMapPin, IconNavigation, IconPhone } from './icons';
 
 interface VendorDetailProps {
@@ -28,11 +26,9 @@ export default function VendorDetail({ vendor, isFavorite, onToggleFavorite, onC
     <div className={className}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          {(vendor.hallType || vendor.dressType || vendor.suitType) && (
+          {vendor.hallType && (
             <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
-              {vendor.hallType && <HallTypeBadge hallType={vendor.hallType} />}
-              {vendor.dressType && <DressTypeBadge dressType={vendor.dressType} />}
-              {vendor.suitType && <SuitTypeBadge suitType={vendor.suitType} />}
+              <HallTypeBadge hallType={vendor.hallType} />
             </div>
           )}
           <h2 className="font-serif text-[22px] font-semibold leading-snug text-ink">{vendor.name}</h2>
