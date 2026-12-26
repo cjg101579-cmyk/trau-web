@@ -58,6 +58,11 @@ interface ExplorerProps {
 
 const EMPTY_VENDORS: Vendor[] = [];
 
+/** 결과 화면(목록+지도)을 주소창에 유지해 주는 파라미터가 하나라도 있는지 (q · cat · cats · view · saved · fav) */
+function hasResultsUrlAnchor(params: URLSearchParams): boolean {
+  return ['q', 'cat', 'cats', 'view', 'saved', 'fav'].some((key) => params.has(key));
+}
+
 /** 홈 검색 목록의 스크롤 위치를 기억하는 sessionStorage 키 (매장 상세 → 이전 복원용) */
 const EXPLORER_SCROLL_KEY = 'atp:explorer-scroll';
 
@@ -107,7 +112,14 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
   /** '현 지도에서 검색'으로 선택한 지도 영역 — 카테고리·찜 필터와 함께 이 영역 안의 매장만 보여 줍니다 */
   const [boundsFilter, setBoundsFilter] = useState<MapBounds | null>(null);
   const [mobileView, setMobileView] = useState<'list' | 'map'>('list');
-  const [mapBrowse, setMapBrowse] = useState(false);
+  /**
+   * 결과 화면(목록+지도)에 들어와 머무는 중인지.
+   * - 검색어·업종·내 위치·찜·공유 링크(?v=)·지도 보기(?view=)·현 지도 검색 등으로 결과 화면에 들어오면 true,
+   *   로고·첫 화면으로 명시적으로 돌아갈 때(goHome)만 false로 돌립니다.
+   * - 업종을 바꾸거나 선택 매장을 닫아도(=selectedId만 null이 되어도) 결과 화면에서 랜딩으로 튕기지 않도록,
+   *   isLanding이 이 값 하나를 기준으로 합니다.
+   */
+  const [entered, setEntered] = useState(false);
   const [resultsShownOnce, setResultsShownOnce] = useState(false);
   const [toast, setToast] = useState<{ message: string; at: number } | null>(null);
   /** 공유 링크(?v=)로 진입한 첫 선택 — 상세 카드 대신 지도가 첫 화면에 보이도록 스크롤을 한 번 건너뜁니다 */
@@ -121,6 +133,8 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const backNav = consumeBackNavigationFlag();
+    /* 결과 화면(목록+지도)으로 들어오는 진입인지 — 아래에서 하나라도 걸리면 entered=true */
+    let shouldEnter = false;
     /* 매장 상세로 떠나기 전 목록 스크롤 위치가 남아 있으면 같은 주소(검색·보기 상태)일 때만 복원합니다. */
     try {
       const savedRaw = window.sessionStorage.getItem(EXPLORER_SCROLL_KEY);
@@ -177,15 +191,22 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
     }
 
     const sharedId = params.get('v');
-    const wantMap = params.get('view') === 'map';
+    const viewParam = params.get('view');
+    const wantMap = viewParam === 'map';
+    /** ?view=list — 목록 탭으로 결과 화면 진입/유지 */
+    const wantList = viewParam === 'list';
     const wantFav = params.get('saved') === '1' || params.get('fav') === '1';
     // 추천 마법사 CTA(/?q=강남&cat=suit ...)에서 넘어온 검색어
     const qParam = params.get('q');
-    if (qParam && qParam.trim()) setQuery(qParam.trim());
+    if (qParam && qParam.trim()) {
+      setQuery(qParam.trim());
+      shouldEnter = true;
+    }
 
     const catParam = params.get('cat');
     let nextCategory: CategoryFilter | null = null;
     let dirty = false;
+    let openedSharedVendor = false;
 
     // 추천 마법사 CTA 의 복수 카테고리(/?cats=suit,makeup) — 2개 이상일 때만 복수 모드
     const catsParam = params.get('cats');
@@ -200,10 +221,12 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
         setMultiCats(validCats);
         setCategory('all');
         dirty = true;
+        shouldEnter = true;
       } else if (validCats.length === 1) {
         nextCategory = validCats[0];
         setCategory(nextCategory);
         dirty = true;
+        shouldEnter = true;
       } else {
         params.delete('cats');
         dirty = true;
@@ -213,6 +236,7 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
     if (catParam && categories.some((item) => item.id === catParam)) {
       nextCategory = catParam as CategoryFilter;
       setCategory(nextCategory);
+      shouldEnter = true;
     }
     // '?cat=all' 은 기본값이라 주소창에서 정리합니다.
     if (catParam === 'all') {
@@ -220,11 +244,11 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
       dirty = true;
     }
 
-    if (wantMap) {
-      // 헤더 '지도 보기'·추천 CTA 같은 진입: 결과 화면의 지도 탭을 바로 엽니다.
-      // view=map 은 주소창에 남겨 두어 뒤로가기로 돌아와도 지도 탭이 그대로 유지되게 합니다.
-      setMapBrowse(true);
-      setMobileView('map');
+    if (wantMap || wantList) {
+      // ?view=map — 결과 화면의 지도 탭으로 진입(지도 보기·추천 CTA). ?view=list — 목록 탭으로 결과 화면 유지.
+      // view 는 주소창에 남겨 두어 새로고침·뒤로가기로 돌아와도 같은 화면이 유지되게 합니다.
+      shouldEnter = true;
+      if (wantMap) setMobileView('map');
     }
 
     if (wantFav) {
@@ -234,6 +258,7 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
       params.delete('fav');
       params.set('saved', '1');
       dirty = true;
+      shouldEnter = true;
     }
 
     if (sharedId) {
@@ -246,6 +271,8 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
         // 모바일에서는 목록이 아니라 지도 탭을 열어 해당 매장 핀으로 포커스합니다.
         setMobileView('map');
         deepLinkFocusRef.current = true;
+        shouldEnter = true;
+        openedSharedVendor = true;
       }
       dirty = true;
       params.delete('v');
@@ -255,9 +282,12 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
       // 공유 파라미터는 주소창에서 정리 (?cat=suit|hanbok 은 공유 링크용으로 유지)
       if (nextCategory && nextCategory !== 'all') params.set('cat', nextCategory);
       else params.delete('cat');
+      // 공유 매장 링크(?v=)는 지도 탭으로 열었으므로 주소에도 view=map 을 남겨 새로고침·뒤로가기와 일치시킵니다
+      if (openedSharedVendor) params.set('view', 'map');
       const rest = params.toString();
       replaceUrlSilently(`${window.location.pathname}${rest ? `?${rest}` : ''}${window.location.hash}`);
     }
+    if (shouldEnter) setEntered(true);
     setHydrated(true);
     // 최초 1회만 실행
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -271,16 +301,19 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
     if (q) saved.q = q;
     if (multiCats && multiCats.length > 1) saved.cats = multiCats;
     else if (category !== 'all') saved.cat = category;
-    if (mobileView === 'map' || mapBrowse) saved.view = 'map';
+    if (mobileView === 'map') saved.view = 'map';
     if (favOnly) saved.saved = true;
     if (selectedId) saved.v = selectedId;
     if (saved.q || saved.cats || saved.cat || saved.view || saved.saved || saved.v) writeExplorerState(saved);
     else clearExplorerState();
-  }, [hydrated, query, category, multiCats, mobileView, mapBrowse, favOnly, selectedId]);
+  }, [hydrated, query, category, multiCats, mobileView, favOnly, selectedId]);
 
   /* 프로필 메뉴의 '찜한 업체' — 홈에서 이미 보고 있을 때는 새로고침 없이 찜 필터만 켭니다 */
   useEffect(() => {
-    const onOpenFavorites = () => setFavOnly(true);
+    const onOpenFavorites = () => {
+      setFavOnly(true);
+      setEntered(true);
+    };
     window.addEventListener('trau:open-favorites', onOpenFavorites);
     return () => window.removeEventListener('trau:open-favorites', onOpenFavorites);
   }, []);
@@ -463,16 +496,20 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
   const savedLoginRequired = favOnly && !authLoading && !user;
 
   /**
-   * 첫 화면(랜딩) = 검색어 없음 AND 내 위치 기준 미활성 AND 찜만 보기 미활성 AND 선택된 매장 없음 AND 지도 영역 검색 미활성.
-   * 검색어 입력·내 위치 기준·찜한 매장·공유 링크(?v=)·현 지도 검색 중 하나라도 걸리면 결과 화면(목록 + 지도)으로 전환합니다.
+   * 첫 화면(랜딩) = 결과 화면에 들어온 적(entered) 없음 AND 검색어 없음 AND 내 위치 기준 미활성 AND 찜만 보기 미활성
+   * AND 선택된 매장 없음 AND 지도 영역 검색 미활성.
+   * 검색어 입력·업종 선택·내 위치 기준·찜한 매장·공유 링크(?v=)·지도 보기(?view=map)·현 지도 검색 중
+   * 하나라도 걸리면 entered 가 켜져 결과 화면(목록 + 지도)으로 전환됩니다.
+   * ※ 업종(category)이나 선택 매장(selectedId)만 바뀌어도 entered 는 꺼지지 않아, 결과 화면에서 업종을
+   *   바꿔도 첫 화면으로 돌아가지 않습니다.
    */
   const isLanding =
+    !entered &&
     normalizedQuery === '' &&
     multiCats === null &&
     !favOnly &&
     !nearby &&
     selectedId === null &&
-    !mapBrowse &&
     boundsFilter === null;
 
   /* 결과 화면을 한 번이라도 연 뒤에는 랜딩으로 돌아가도 언마운트하지 않아 지도 타일·인스턴스를 재사용합니다. */
@@ -534,6 +571,11 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
     };
   }, [isLanding, resultsShownOnce, filtered.length]);
 
+  /**
+   * 필터 초기화(전체 카테고리 보기 · 검색 초기화) — 결과 화면은 유지합니다.
+   * 결과 화면의 업종·검색어·찜·현 지도 영역 필터만 비우고, 주소에 남는 결과-화면 표시가 없으면
+   * 지금 보고 있는 탭을 view 파라미터로 남겨 새로고침·뒤로가기와 일치시킵니다.
+   */
   const resetFilters = useCallback(() => {
     setQuery('');
     setMultiCats(null);
@@ -545,15 +587,18 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
     if (typeof window !== 'undefined') {
       const url = new URL(window.location.href);
       url.searchParams.delete('q');
-      if (url.searchParams.has('cats')) url.searchParams.delete('cats');
+      url.searchParams.delete('cats');
       url.searchParams.delete('saved');
       url.searchParams.delete('fav');
+      if (!hasResultsUrlAnchor(url.searchParams)) {
+        url.searchParams.set('view', mobileView === 'map' ? 'map' : 'list');
+      }
       replaceUrlSilently(`${url.pathname}${url.search}${url.hash}`);
       clearExplorerState();
     }
-  }, []);
+  }, [mobileView]);
 
-  /** 로고 클릭 → 깔끔한 첫 화면으로 */
+  /** 로고 클릭·'지도로 돌아가기' → 깔끔한 첫 화면으로 (진행 중인 검색·업종·탭 모두 초기화) */
   const goHome = useCallback(() => {
     setQuery('');
     setMultiCats(null);
@@ -562,7 +607,7 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
     setSort('recommended');
     setSelectedId(null);
     setBoundsFilter(null);
-    setMapBrowse(false);
+    setEntered(false);
     setMobileView('list');
     setGeoStatus('idle');
     setGeoMessage('');
@@ -606,12 +651,21 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
   const handleQueryChange = useCallback(
     (value: string) => {
       setQuery(value);
-      // 새 검색어를 입력하면 이전 지도 영역 필터는 해제하고 글자 검색으로 전환합니다.
-      if (value.trim() !== '') setBoundsFilter(null);
-      if (value.trim() === '' && !favOnly && !nearby) setSelectedId(null);
+      const trimmed = value.trim();
+      // 새 검색어를 입력하면 결과 화면을 열고(랜딩이면 진입), 이전 지도 영역 필터는 해제합니다.
+      if (trimmed !== '') {
+        setEntered(true);
+        setBoundsFilter(null);
+      } else {
+        // 검색어를 비웠을 때: 업종·찜·내 위치·지도 영역·지도 탭 등 다른 조건이 없으면 첫 화면으로 돌아갑니다.
+        if (!favOnly && !nearby) setSelectedId(null);
+        const urlHasView = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('view');
+        const hasOtherAnchor =
+          category !== 'all' || multiCats !== null || favOnly || nearby || boundsFilter !== null || mobileView === 'map' || urlHasView;
+        if (!hasOtherAnchor) setEntered(false);
+      }
       pendingScrollRef.current = null;
       // 검색어를 주소창(?q=)에 바로 반영해 매장 상세 → 이전 시 검색 목록이 그대로 복원되게 합니다.
-      const trimmed = value.trim();
       syncUrlParams((params) => {
         if (trimmed) params.set('q', trimmed);
         else params.delete('q');
@@ -622,16 +676,25 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
         // ignore
       }
     },
-    [favOnly, nearby, syncUrlParams],
+    [category, multiCats, favOnly, nearby, boundsFilter, mobileView, syncUrlParams],
   );
 
-  /** 모바일 목록/지도 탭 전환 — 주소창(?view=map)에도 반영해 뒤로가기 때 같은 탭을 보여 줍니다. */
+  /**
+   * 모바일 목록/지도 탭 전환 — 주소창에 반영해 새로고침·뒤로가기 때 같은 탭을 보여 줍니다.
+   * - 지도 탭 → ?view=map
+   * - 목록 탭 → 검색어·업종·찜 등 다른 결과-화면 표시가 있으면 view 를 지우고, 없으면 ?view=list 로 남깁니다.
+   */
   const changeMobileView = useCallback(
     (next: 'list' | 'map') => {
       setMobileView(next);
       syncUrlParams((params) => {
-        if (next === 'map') params.set('view', 'map');
-        else params.delete('view');
+        if (next === 'map') {
+          params.set('view', 'map');
+        } else if (params.has('q') || params.has('cat') || params.has('cats') || params.has('saved')) {
+          params.delete('view');
+        } else {
+          params.set('view', 'list');
+        }
       });
     },
     [syncUrlParams],
@@ -661,6 +724,11 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
   const handleNearbyClick = useCallback(() => {
     if (nearby) {
       setNearby(false);
+      // 내 위치 기준을 끄면: 다른 조건(검색어·업종·찜·지도 영역)이 없을 때만 첫 화면으로 돌아갑니다.
+      if (normalizedQuery === '' && !favOnly && category === 'all' && multiCats === null && boundsFilter === null) {
+        goHome();
+        return;
+      }
       if (normalizedQuery === '' && !favOnly) setSelectedId(null);
       return;
     }
@@ -685,6 +753,11 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
         // 내 위치 기준 = 예전처럼 가까운 순 정렬 (정렬 메뉴에도 '가까운순'으로 표시)
         setSort('distance');
         setMobileView('map');
+        setEntered(true);
+        // 지도 탭으로 진입했으니 주소에도 view=map 을 남겸니다 (이미 다른 결과-화면 표시가 있으면 그대로)
+        syncUrlParams((params) => {
+          if (!hasResultsUrlAnchor(params)) params.set('view', 'map');
+        });
       },
       (error) => {
         setGeoStatus('error');
@@ -692,7 +765,7 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
       },
       { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 },
     );
-  }, [nearby, normalizedQuery, favOnly]);
+  }, [nearby, normalizedQuery, favOnly, category, multiCats, boundsFilter, goHome, syncUrlParams]);
 
   /**
    * 지도 오른쪽 하단 내 위치(과녁) 버튼 — '내 위치 기준'과 같은 위치 확인 흐름을 쓰되,
@@ -720,6 +793,10 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
         setGeoMessage('');
         setSort('distance');
         setMobileView('map');
+        setEntered(true);
+        syncUrlParams((params) => {
+          if (!hasResultsUrlAnchor(params)) params.set('view', 'map');
+        });
       },
       (error) => {
         const message = geoErrorMessage(error);
@@ -729,7 +806,7 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
       },
       { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 },
     );
-  }, [geoStatus, notify]);
+  }, [geoStatus, notify, syncUrlParams]);
 
   /**
    * 목록 정렬 바꾸기 — 추천순(기본, 기존 순서 그대로) · 이름순은 바로 적용.
@@ -785,12 +862,20 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
       setCategory(next);
       // 업종 드롭다운에서 직접 고르면 추천 마법사의 복수 카테고리 필터는 해제합니다.
       setMultiCats(null);
+      // 업종을 고르면 결과 화면(목록+지도)을 열고(이미 결과 화면이면 그대로 머묽니다) —
+      // 결과 화면에서 업종을 바꿔도 선택 매장이 해제되며 첫 화면으로 튕기지 않습니다.
+      if (next !== 'all') setEntered(true);
       // 공유 링크용 ?cat=suit|hanbok 을 주소창에 반영합니다. ('전체'는 기본값이라 파라미터를 뺍니다)
       if (typeof window !== 'undefined') {
         const url = new URL(window.location.href);
         url.searchParams.delete('cats');
         if (next === 'all') url.searchParams.delete('cat');
         else url.searchParams.set('cat', next);
+        // 결과 화면에서 '전체'로 바꿔 주소에 남는 결과-화면 표시가 없어지면 지금 보고 있는 탭을 view 로 남겁니다.
+        // (예: ?cat=suit → 전체 → ?view=list / 지도 탭이면 ?view=map — 랜딩으로 돌아가지 않고 URL과 화면이 일치)
+        if (next === 'all' && entered && !hasResultsUrlAnchor(url.searchParams)) {
+          url.searchParams.set('view', mobileView === 'map' ? 'map' : 'list');
+        }
         replaceUrlSilently(`${url.pathname}${url.search}${url.hash}`);
       }
       // 검색어·내 위치·찜 필터는 유지한 채 카테고리만 바꿉니다. 새 카테고리에 없는 선택 매장은 해제합니다.
@@ -801,7 +886,7 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
         return target ? current : null;
       });
     },
-    [vendorsByCategory],
+    [vendorsByCategory, entered, mobileView],
   );
 
   /**
@@ -829,8 +914,15 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
     setNearby(false);
     setSelectedId(null);
     setBoundsFilter(bounds);
-    syncUrlParams((params) => params.delete('q'));
-  }, [syncUrlParams]);
+    setEntered(true);
+    syncUrlParams((params) => {
+      params.delete('q');
+      // 검색어를 비우면서 주소에 남는 결과-화면 표시가 없어지면 지금 보고 있는 탭을 view 로 남겁니다.
+      if (!hasResultsUrlAnchor(params)) {
+        params.set('view', mobileView === 'map' ? 'map' : 'list');
+      }
+    });
+  }, [syncUrlParams, mobileView]);
 
   const closeDetail = useCallback(() => setSelectedId(null), []);
 
@@ -1096,7 +1188,7 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
                     <div className="mt-3">
                       <button
                         type="button"
-                        onClick={resetFilters}
+                        onClick={goHome}
                         className="text-[12.5px] font-medium text-brass-ink underline-offset-2 hover:underline"
                       >
                         지도로 돌아가기
