@@ -121,8 +121,12 @@ const REGION_CHIPS: { id: string; label: string; region: Region }[] = [
   { id: 'busan', label: '부산', region: { kind: 'sido', label: '부산', sido: '부산광역시', searchQuery: '부산' } },
   { id: 'daegu', label: '대구', region: { kind: 'sido', label: '대구', sido: '대구광역시', searchQuery: '대구' } },
   { id: 'incheon', label: '인천', region: { kind: 'sido', label: '인천', sido: '인천광역시', searchQuery: '인천' } },
-  { id: 'gyeonggi', label: '경기 전체', region: { kind: 'sido', label: '경기 전체', sido: '경기도', searchQuery: '경기' } },
-  { id: 'all', label: '전국 어디든', region: { kind: 'all', label: '전국 어디든', searchQuery: '' } },
+  // 주요 지역 4곳 — 인기 지역 칩 12개가 모바일·데스크톱 모두 4열 × 3줄로 꽉 차게 놓입니다.
+  // 매장 수(2,827곳 기준): 대전 116 · 광주 111 · 수원 90 · 제주 77.
+  { id: 'suwon', label: '수원', region: { kind: 'sigungu', label: '수원', sido: '경기도', sigungu: '수원시', searchQuery: '수원' } },
+  { id: 'daejeon', label: '대전', region: { kind: 'sido', label: '대전', sido: '대전광역시', searchQuery: '대전' } },
+  { id: 'gwangju', label: '광주', region: { kind: 'sido', label: '광주', sido: '광주광역시', searchQuery: '광주' } },
+  { id: 'jeju', label: '제주', region: { kind: 'sido', label: '제주', sido: '제주특별자치도', searchQuery: '제주' } },
 ];
 
 function compactText(value: string): string {
@@ -1189,7 +1193,7 @@ export default function RecommendWizard({ categories, vendors }: RecommendWizard
           </p>
 
           <p className="mt-6 text-[12px] font-semibold text-ink/60">인기 지역</p>
-          <div className="mt-2.5 flex flex-wrap gap-2">
+          <div className="mt-2.5 grid grid-cols-4 gap-2">
             {REGION_CHIPS.map((chip) => {
               const active = isChipActive(region, chip.region);
               return (
@@ -1198,7 +1202,7 @@ export default function RecommendWizard({ categories, vendors }: RecommendWizard
                   type="button"
                   onClick={() => pickRegion(chip.region)}
                   aria-pressed={active}
-                  className={`inline-flex h-10 items-center rounded-full border px-3.5 text-[13px] font-medium transition active:scale-[0.98] ${
+                  className={`inline-flex h-10 w-full items-center justify-center whitespace-nowrap rounded-full border px-2 text-[13px] font-medium transition active:scale-[0.98] sm:px-3 ${
                     active
                       ? 'border-ink bg-ink text-ivory'
                       : 'border-line-strong bg-white text-ink/80 hover:border-brass/50 hover:text-ink'
