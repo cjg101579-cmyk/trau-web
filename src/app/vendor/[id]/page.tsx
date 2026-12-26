@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 import VendorDetailClient from '@/components/VendorDetailClient';
 import { CATEGORY_BY_ID } from '@/config/categories';
 import { getSiteUrl } from '@/lib/env';
@@ -44,14 +45,21 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
 /**
  * 매장 상세 페이지(/vendor/[id]).
- * - 정적 JSON 매장 1,596곳은 빌드 때 그대로 정적 생성합니다 (SEO·sitemap 유지).
- * - 관리자 페이지에서 추가한 매장(custom-…)은 정적 JSON 에 없으므로 notFound() 하지 않고
+ * - 정적 JSON 매장은 빌드 때 그대로 정적 생성합니다 (SEO·sitemap 유지).
+ * - 관리자 페이지에서 추가한 매장(custom-…)만 정적 JSON 에 없으므로 notFound() 하지 않고
  *   VendorDetailClient 가 업체 오버레이(public.vendor_changes)에서 찾아 보여 줍니다.
+ * - 목록에서 삭제됐거나 없는 매장 ID 는 서버에서 바로 404 로 응답합니다.
+ *   (예전에는 클라이언트에서만 404 화면을 그려 HTTP 상태가 200 으로 남았습니다)
  * - 관리자 페이지에서 수정·숨김 처리한 내용도 VendorDetailClient 가 실시간으로 덮어씁니다.
  */
 export default async function VendorDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const vendor = getVendorById(id);
+
+  // 관리자 페이지에서 추가한 신규 매장만 정적 JSON 에 없어도 상세를 엽니다(custom-xxxxxxxx).
+  if (!vendor && !id.startsWith('custom-')) {
+    notFound();
+  }
 
   let staticNearby: Vendor[] = [];
   let staticCategoryCount = 0;
