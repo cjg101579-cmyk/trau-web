@@ -9,15 +9,19 @@ interface VendorCardProps {
   vendor: Vendor;
   selected: boolean;
   isFavorite: boolean;
+  /** 이 매장을 찜한 사람 수 (0 이면 표시 안 함) */
+  favoriteCount?: number;
   /** 현재 위치 기준 거리(km). 내 근처 모드가 아니면 null */
   distanceKm: number | null;
   onSelect: () => void;
   onToggleFavorite: () => void;
 }
 
-export default function VendorCard({ vendor, selected, isFavorite, distanceKm, onSelect, onToggleFavorite }: VendorCardProps) {
+export default function VendorCard({ vendor, selected, isFavorite, favoriteCount = 0, distanceKm, onSelect, onToggleFavorite }: VendorCardProps) {
   return (
     <article
+      data-vendor-id={vendor.id}
+      data-testid="vendor-card"
       className={`relative overflow-hidden rounded-[22px] border transition ${
         selected
           ? 'border-brass bg-white shadow-card ring-1 ring-brass/25'
@@ -49,7 +53,7 @@ export default function VendorCard({ vendor, selected, isFavorite, distanceKm, o
         </div>
       </button>
 
-      <FavoriteButton active={isFavorite} onToggle={onToggleFavorite} className="absolute right-3 top-3" />
+      <FavoriteButton active={isFavorite} count={favoriteCount} onToggle={onToggleFavorite} className="absolute right-3 top-3" />
     </article>
   );
 }

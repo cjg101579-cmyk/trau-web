@@ -14,7 +14,7 @@ import {
 import { distanceToVendor } from '@/lib/geo';
 import { compactSearchText, vendorSearchHaystack } from '@/lib/phonetics';
 import { vendorPath } from '@/lib/format';
-import { loadFavorites, writeFavorite } from '@/lib/favorites';
+import { FAVORITES_CHANGED_EVENT, loadFavorites, writeFavorite } from '@/lib/favorites';
 import { preloadNaverMaps } from '@/lib/naverMaps';
 import {
   clearExplorerState,
@@ -40,6 +40,7 @@ import EmptyState from './EmptyState';
 import { currentLoginPath, useAuth } from './AuthProvider';
 import { KakaoBubbleIcon } from './AuthButton';
 import FilterBar, { type GeoStatus } from './FilterBar';
+import { useFavoritesStore } from './FavoritesProvider';
 import Footer, { LandingFooter } from './Footer';
 import NaverMap from './NaverMap';
 import SiteHeader from './SiteHeader';
@@ -84,6 +85,8 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
   const { user, loading: authLoading, signInWithKakao } = useAuth();
   /** 관리자 페이지에서 추가·수정·숨김한 업체 오버레이(public.vendor_changes)를 정적 목록에 덮어씁니다 */
   const { applyToCategoryMap } = useVendorChanges();
+  /** 매장별 찜 개수 + 찜 토글 시 공개 집계 낙관적 반영·서버 동기화 */
+  const { getCount, applyToggle } = useFavoritesStore();
   const vendorsByCategory = useMemo(
     () => applyToCategoryMap(staticVendorsByCategory),
     [applyToCategoryMap, staticVendorsByCategory],
@@ -286,6 +289,13 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
   useEffect(() => {
     if (authLoading) return;
     setFavorites(user ? loadFavorites() : new Set());
+  }, [user, authLoading]);
+
+  /* 다른 기기 동기화(hydrate)·다른 화면에서 찜 상태가 바뀌면 함께 갱신 */
+  useEffect(() => {
+    const refresh = () => setFavorites(user && !authLoading ? loadFavorites() : new Set());
+    window.addEventListener(FAVORITES_CHANGED_EVENT, refresh);
+    return () => window.removeEventListener(FAVORITES_CHANGED_EVENT, refresh);
   }, [user, authLoading]);
 
   /* 토스트 자동 닫힘 */
@@ -641,10 +651,11 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
       else next.delete(vendorId);
       setFavorites(next);
       writeFavorite(vendorId, willAdd);
+      applyToggle(vendorId, willAdd);
       if (!willAdd && next.size === 0) setFavOnly(false);
       notify(willAdd ? '찜한 매장에 담았어요' : '찜한 매장에서 뺐어요');
     },
-    [favorites, notify, user, authLoading, signInWithKakao],
+    [favorites, notify, user, authLoading, signInWithKakao, applyToggle],
   );
 
   const handleNearbyClick = useCallback(() => {
@@ -1112,6 +1123,7 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
                           vendor={vendor}
                           selected={vendor.id === selectedId}
                           isFavorite={user ? favorites.has(vendor.id) : false}
+                          favoriteCount={getCount(vendor.id)}
                           distanceKm={showDistance && userPos ? distanceToVendor(userPos, vendor) : null}
                           onSelect={() => handleSelect(vendor.id)}
                           onToggleFavorite={() => toggleFav(vendor.id)}

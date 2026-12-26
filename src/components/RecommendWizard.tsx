@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { FAVORITES_CHANGED_EVENT, loadFavorites, writeFavorite } from '@/lib/favorites';
+import { FAVORITES_CHANGED_EVENT, formatFavoriteCount, loadFavorites, writeFavorite } from '@/lib/favorites';
 import { replaceUrlSilently } from '@/lib/nav';
 import { formatDistance, haversineKm } from '@/lib/geo';
 import {
@@ -19,6 +19,7 @@ import { VENDOR_COUPONS } from '@/config/coupons';
 import { FEATURED_SECOND_SLOT_IDS, FEATURED_VENDOR_IDS } from '@/config/featured';
 import { currentLoginPath, useAuth } from './AuthProvider';
 import { useCoupons } from './CouponsProvider';
+import { useFavoritesStore } from './FavoritesProvider';
 import { useVendorChanges } from './VendorChangesProvider';
 import {
   IconArrowLeft,
@@ -470,6 +471,8 @@ export default function RecommendWizard({ categories, vendors }: RecommendWizard
   const [nearEmpty, setNearEmpty] = useState(false);
   const [toast, setToast] = useState<{ message: string; at: number } | null>(null);
   const { user, loading: authLoading, signInWithKakao } = useAuth();
+  /** 매장별 찜 개수 + 찜 토글 시 공개 집계 낙관적 반영·서버 동기화 */
+  const { applyToggle } = useFavoritesStore();
   /** 활성 제휴 쿠폰(Supabase public.coupons → 관리자 등록) — '쿠폰 있는 곳 우선' 기준과 '쿠폰 있음' 배지에 반영 */
   const { couponVendorIds, loading: couponsLoading } = useCoupons();
   /** 관리자 페이지에서 추가·수정·숨김한 업체 오버레이(public.vendor_changes) */
@@ -899,9 +902,10 @@ export default function RecommendWizard({ categories, vendors }: RecommendWizard
       else next.delete(vendorId);
       setFavorites(next);
       writeFavorite(vendorId, willAdd);
+      applyToggle(vendorId, willAdd);
       showToast(willAdd ? '찜한 매장에 담았어요' : '찜한 매장에서 뺐어요');
     },
-    [favorites, user, authLoading, signInWithKakao, showToast],
+    [favorites, user, authLoading, signInWithKakao, showToast, applyToggle],
   );
 
   /* ── 1단계 ── */
@@ -1579,6 +1583,8 @@ function ResultCard({
   onOpenDetail?: () => void;
 }) {
   const hasBadges = vendor.hasCoupon || distanceKm !== null;
+  const { getCount } = useFavoritesStore();
+  const favoriteCountText = formatFavoriteCount(getCount(vendor.id));
   return (
     <article className="rounded-[20px] border border-line bg-white px-4 py-3.5 transition hover:border-brass/40">
       <div className="flex items-start gap-2">
@@ -1625,16 +1631,23 @@ function ResultCard({
         </Link>
         <button
           type="button"
+          data-testid="favorite-button"
           aria-pressed={isFavorite}
+          aria-label={favoriteCountText ? `${isFavorite ? '찜 해제' : '찜하기'} (찜 ${favoriteCountText}명)` : isFavorite ? '찜 해제' : '찜하기'}
           onClick={onToggleFavorite}
-          className={`inline-flex h-9 w-full items-center justify-center gap-1 rounded-full border px-3 text-[12.5px] font-semibold transition active:scale-[0.98] ${
+          className={`inline-flex h-9 w-full items-center justify-center gap-1 whitespace-nowrap rounded-full border px-3 text-[12.5px] font-semibold transition active:scale-[0.98] ${
             isFavorite
               ? 'border-brass/50 bg-brass-wash text-brass-ink'
               : 'border-line-strong bg-white text-ink hover:border-brass/50 hover:text-brass-ink'
           }`}
         >
-          {isFavorite ? <IconHeartFilled className="h-3.5 w-3.5 text-brass" /> : <IconHeart className="h-3.5 w-3.5" />}
+          {isFavorite ? <IconHeartFilled className="h-3.5 w-3.5 shrink-0 text-brass" /> : <IconHeart className="h-3.5 w-3.5 shrink-0" />}
           {isFavorite ? '찜됨' : '찜하기'}
+          {favoriteCountText && (
+            <span data-testid="favorite-count" className="tabular-nums opacity-80">
+              · {favoriteCountText}
+            </span>
+          )}
         </button>
       </div>
     </article>

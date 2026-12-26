@@ -5,12 +5,13 @@ import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import type { VendorCoupon } from '@/config/coupons';
 import { claimCoupon, COUPONS_CHANGED_EVENT, getClaimedCoupon, type ClaimedCoupon } from '@/lib/coupons';
-import { loadFavorites, writeFavorite } from '@/lib/favorites';
+import { FAVORITES_CHANGED_EVENT, formatFavoriteCount, loadFavorites, writeFavorite } from '@/lib/favorites';
 import { telHref } from '@/lib/format';
 import { shareVendor } from '@/lib/share';
 import type { Vendor } from '@/lib/types';
 import { currentLoginPath, useAuth } from './AuthProvider';
 import { useCoupons } from './CouponsProvider';
+import { useFavoritesStore } from './FavoritesProvider';
 import { IconCheck, IconClose, IconExternalLink, IconHeart, IconHeartFilled, IconInstagramCamera, IconNavigation, IconPhone, IconShare, IconTicket } from './icons';
 
 interface VendorActionsProps {
@@ -93,6 +94,9 @@ export default function VendorActions({ vendor, isFavorite, onToggleFavorite, on
   const { user, loading: authLoading, signInWithKakao } = useAuth();
   /** Supabase 활성 쿠폰(관리자 등록)을 우선, 없으면 코드 고정 쿠폰 — 매장마다 여러 장일 수 있습니다 */
   const { getCouponsForVendor } = useCoupons();
+  /** 이 매장을 찜한 사람 수 + 찜 토글 시 공개 집계 낙관적 반영·서버 동기화 */
+  const { getCount, applyToggle } = useFavoritesStore();
+  const favoriteCountText = formatFavoriteCount(getCount(vendor.id));
   const vendorCoupons = getCouponsForVendor(vendor.id);
   const [internalFav, setInternalFav] = useState(false);
   /** 쿠폰 id 별로 내가 받았는지 (usedAt 이 있으면 사용 완료) — 쿠폰마다 따로 관리 */
@@ -115,8 +119,14 @@ export default function VendorActions({ vendor, isFavorite, onToggleFavorite, on
 
   useEffect(() => {
     if (controlled) return;
-    // 비로그인 상태에서는 찜 상태를 보여 주거나 저장하지 않습니다.
-    setInternalFav(user && !authLoading ? loadFavorites().has(vendor.id) : false);
+    const refresh = () => {
+      // 비로그인 상태에서는 찜 상태를 보여 주거나 저장하지 않습니다.
+      setInternalFav(user && !authLoading ? loadFavorites().has(vendor.id) : false);
+    };
+    refresh();
+    // 다른 기기 동기화(hydrate)로 내 찜 목록이 바뀌면 버튼 상태도 함께 갱신
+    window.addEventListener(FAVORITES_CHANGED_EVENT, refresh);
+    return () => window.removeEventListener(FAVORITES_CHANGED_EVENT, refresh);
   }, [controlled, vendor.id, user, authLoading]);
 
   /* 이 매장의 제휴 쿠폰을 내가 받았는지 — 쿠폰 id 마다 따로, 로그인 사용자·쿠폰 목록이 바뀌면 갱신 */
@@ -234,6 +244,7 @@ export default function VendorActions({ vendor, isFavorite, onToggleFavorite, on
     const next = !internalFav;
     setInternalFav(next);
     writeFavorite(vendor.id, next);
+    applyToggle(vendor.id, next);
     notify(next ? '찜한 매장에 담았어요' : '찜한 매장에서 뺐어요');
   };
 
@@ -476,12 +487,19 @@ export default function VendorActions({ vendor, isFavorite, onToggleFavorite, on
         <div className="grid grid-cols-2 gap-2">
           <button
             type="button"
+            data-testid="favorite-button"
             aria-pressed={active}
+            aria-label={favoriteCountText ? `${active ? '찜 해제' : '찜하기'} (찜 ${favoriteCountText}명)` : active ? '찜 해제' : '찜하기'}
             onClick={handleFavorite}
-            className={`${ghostBtn} ${active ? 'border-brass/50 bg-brass-wash text-brass-ink' : ''}`}
+            className={`${ghostBtn} min-w-0 whitespace-nowrap ${active ? 'border-brass/50 bg-brass-wash text-brass-ink' : ''}`}
           >
-            {active ? <IconHeartFilled className="h-4 w-4 text-brass" /> : <IconHeart className="h-4 w-4" />}
+            {active ? <IconHeartFilled className="h-4 w-4 shrink-0 text-brass" /> : <IconHeart className="h-4 w-4 shrink-0" />}
             {active ? '찜한 매장' : '찜하기'}
+            {favoriteCountText && (
+              <span data-testid="favorite-count" className="tabular-nums opacity-80">
+                · {favoriteCountText}
+              </span>
+            )}
           </button>
 
           <button type="button" onClick={handleShare} className={ghostBtn}>
