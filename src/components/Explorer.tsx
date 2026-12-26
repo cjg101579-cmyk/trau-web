@@ -48,7 +48,7 @@ import SiteHeader from './SiteHeader';
 import VendorCard from './VendorCard';
 import VendorDetail from './VendorDetail';
 import { useVendorChanges } from './VendorChangesProvider';
-import { IconArrowLeft, IconChevronDown, IconHeart, IconList, IconMap, IconNavigation, IconSearch, IconSparkle } from './icons';
+import { IconArrowLeft, IconChevronDown, IconClose, IconHeart, IconList, IconMap, IconNavigation, IconSearch, IconSparkle } from './icons';
 
 interface ExplorerProps {
   categories: CategoryChipMeta[];
@@ -94,6 +94,17 @@ function geoErrorMessage(error: GeolocationPositionError): string {
   return '현재 위치를 찾지 못했어요. 잠시 후 다시 시도해 주세요.';
 }
 
+/** 매장 좌표가 지도 영역(남서~북동) 안에 있는지 */
+function isWithinBounds(vendor: Vendor, bounds: MapBounds): boolean {
+  if (vendor.lat === null || vendor.lng === null) return false;
+  return (
+    vendor.lat >= bounds.south &&
+    vendor.lat <= bounds.north &&
+    vendor.lng >= bounds.west &&
+    vendor.lng <= bounds.east
+  );
+}
+
 export default function Explorer({ categories, vendorsByCategory: staticVendorsByCategory, naver, initialCategory }: ExplorerProps) {
   const router = useRouter();
   const { user, loading: authLoading, signInWithKakao } = useAuth();
@@ -122,8 +133,14 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
   const [geoStatus, setGeoStatus] = useState<GeoStatus>('idle');
   const [geoMessage, setGeoMessage] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  /** '현 지도에서 검색'으로 선택한 지도 영역 — 카테고리·찜 필터와 함께 이 영역 안의 매장만 보여 줍니다 */
+  /** '현 지도에서 검색'·지도→목록 전환으로 적용한 지도 영역 — 카테고리·찜 필터와 함께 이 영역 안의 매장만 보여 줍니다 */
   const [boundsFilter, setBoundsFilter] = useState<MapBounds | null>(null);
+  /** 지금 화면에 보이는 지도 영역 (확대·축소·이동할 때마다 NaverMap 이 알려 줍니다) */
+  const [mapBounds, setMapBounds] = useState<MapBounds | null>(null);
+  /** 목록 전환 시 최신 지도 영역·기본 목록을 즉시 읽기 위한 참조 */
+  const mapBoundsRef = useRef<MapBounds | null>(null);
+  const mapBoundsKeyRef = useRef('');
+  const baseFilteredRef = useRef<Vendor[]>([]);
   const [mobileView, setMobileView] = useState<'list' | 'map'>('list');
   /**
    * 결과 화면(목록+지도)에 들어와 머무는 중인지.
@@ -431,22 +448,16 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
     return matched.length > 0 ? new Set(matched.map((vendor) => vendor.id)) : null;
   }, [categoryVendors, queryTokens]);
 
-  const filtered = useMemo(() => {
+  /**
+   * 지도 영역(boundsFilter)을 빼고 검색어·업종·찜 등으로 거른 목록.
+   * 지도 핀은 언제나 이 목록 전체를 그려서 지도를 옮겨도 새 동네 핀이 보이게 하고,
+   * 목록 카드만 boundsFilter 로 한 번 더 거릅니다.
+   */
+  const baseFiltered = useMemo(() => {
     let list = categoryVendors.filter((vendor) => {
       if (favOnly && (!user || !favorites.has(vendor.id))) return false;
       if (category === 'hall' && !multiCats && hallTypeFilter !== 'all' && vendor.hallType !== hallTypeFilter) {
         return false;
-      }
-      if (boundsFilter) {
-        if (vendor.lat === null || vendor.lng === null) return false;
-        if (
-          vendor.lat < boundsFilter.south ||
-          vendor.lat > boundsFilter.north ||
-          vendor.lng < boundsFilter.west ||
-          vendor.lng > boundsFilter.east
-        ) {
-          return false;
-        }
       }
       if (queryTokens.length > 0 && directRegionMatchIds) {
         // 지역 이름에 직접 맞는 검색어면 그 지역 매장만 남깁니다.
@@ -495,12 +506,43 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
       list = [...list].sort((a, b) => a.name.localeCompare(b.name, 'ko'));
     }
     return list;
-  }, [categoryVendors, category, multiCats, hallTypeFilter, favOnly, favorites, user, boundsFilter, queryTokens, directRegionMatchIds, sort, userPos]);
+  }, [categoryVendors, category, multiCats, hallTypeFilter, favOnly, favorites, user, queryTokens, directRegionMatchIds, sort, userPos]);
+  baseFilteredRef.current = baseFiltered;
+
+  /** 목록에 실제로 보여 주는 매장 — 지도 영역 필터가 켜져 있으면 그 영역 안의 매장만 */
+  const filtered = useMemo(
+    () => (boundsFilter ? baseFiltered.filter((vendor) => isWithinBounds(vendor, boundsFilter)) : baseFiltered),
+    [baseFiltered, boundsFilter],
+  );
+
+  /** 지금 화면에 보이는 지도 영역 안의 매장 수 — 지도 탭의 `목록 N` 배지에 표시합니다 */
+  const mapVisibleCount = useMemo(
+    () => (mapBounds ? baseFiltered.filter((vendor) => isWithinBounds(vendor, mapBounds)).length : null),
+    [baseFiltered, mapBounds],
+  );
+  /** 지도 탭에서는 화면에 보이는 핀 개수, 목록 탭에서는 목록 개수 */
+  const tabListCount = mobileView === 'map' && mapVisibleCount !== null ? mapVisibleCount : filtered.length;
 
   const selectedVendor = useMemo(
-    () => (selectedId ? filtered.find((vendor) => vendor.id === selectedId) ?? null : null),
-    [filtered, selectedId],
+    () => (selectedId ? baseFiltered.find((vendor) => vendor.id === selectedId) ?? null : null),
+    [baseFiltered, selectedId],
   );
+
+  /** 지도에서 보이는 영역이 바뀔 때마다 기록 (확대·축소·이동 모두) */
+  const handleMapBoundsChange = useCallback((bounds: MapBounds | null) => {
+    const key = bounds
+      ? `${bounds.south.toFixed(5)},${bounds.west.toFixed(5)},${bounds.north.toFixed(5)},${bounds.east.toFixed(5)}`
+      : '';
+    if (mapBoundsKeyRef.current === key) return;
+    mapBoundsKeyRef.current = key;
+    mapBoundsRef.current = bounds;
+    setMapBounds(bounds);
+  }, []);
+
+  /** `현재 지도 영역 ×` — 지도 영역 필터를 풀고 전체 목록(전국)으로 되돌립니다 */
+  const clearBoundsFilter = useCallback(() => {
+    setBoundsFilter(null);
+  }, []);
 
   const nearbyPos = nearby && userPos ? userPos : null;
   /** 가까운순 정렬이 실제로 적용 중인지 (위치를 아는 경우) */
@@ -689,8 +731,11 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
       pendingScrollRef.current = null;
       // 검색어를 주소창(?q=)에 바로 반영해 매장 상세 → 이전 시 검색 목록이 그대로 복원되게 합니다.
       syncUrlParams((params) => {
-        if (trimmed) params.set('q', trimmed);
-        else params.delete('q');
+        if (trimmed) {
+          params.set('q', trimmed);
+          // 첫 화면에서 업종을 먼저 골라 둔 경우 그 업종도 주소에 함께 남깁니다.
+          if (category !== 'all' && !params.has('cats')) params.set('cat', category);
+        } else params.delete('q');
       });
       try {
         window.sessionStorage.removeItem(EXPLORER_SCROLL_KEY);
@@ -710,6 +755,17 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
     (next: 'list' | 'map') => {
       // 지도 탭으로 넘어갈 때 검색창에 커서가 남아 iOS 키보드가 지도를 가리지 않도록 포커스를 풉니다.
       blurActiveTextInput();
+      if (next === 'list') {
+        // 지도 탭에서 보던 화면 그대로 목록을 맞춥니다 — 화면에 보이는 핀과 같은 매장만 목록에 표시.
+        // (지도를 아직 한 번도 열지 않아 보이는 영역이 없으면 기존 목록을 그대로 둡니다)
+        const bounds = mapBoundsRef.current;
+        if (bounds) {
+          const base = baseFilteredRef.current;
+          const visible = base.filter((vendor) => isWithinBounds(vendor, bounds)).length;
+          // 화면 안에 매장이 모두 들어오면 굳이 영역 필터를 걸지 않습니다(전체 목록과 같음).
+          setBoundsFilter(visible < base.length ? bounds : null);
+        }
+      }
       setMobileView(next);
       syncUrlParams((params) => {
         if (next === 'map') {
@@ -780,9 +836,10 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
         setSort('distance');
         setMobileView('map');
         setEntered(true);
-        // 지도 탭으로 진입했으니 주소에도 view=map 을 남겸니다 (이미 다른 결과-화면 표시가 있으면 그대로)
+        // 지도 탭으로 진입했으니 주소에도 업종·view=map 을 남깁니다 (첫 화면에서 고른 업종 유지).
         syncUrlParams((params) => {
-          if (!hasResultsUrlAnchor(params)) params.set('view', 'map');
+          if (!params.has('cats') && category !== 'all') params.set('cat', category);
+          params.set('view', 'map');
         });
       },
       (error) => {
@@ -822,7 +879,8 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
         setMobileView('map');
         setEntered(true);
         syncUrlParams((params) => {
-          if (!hasResultsUrlAnchor(params)) params.set('view', 'map');
+          if (!params.has('cats') && category !== 'all') params.set('cat', category);
+          params.set('view', 'map');
         });
       },
       (error) => {
@@ -833,7 +891,7 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
       },
       { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 },
     );
-  }, [geoStatus, notify, syncUrlParams]);
+  }, [geoStatus, notify, syncUrlParams, category]);
 
   /**
    * 목록 정렬 바꾸기 — 추천순(기본, 기존 순서 그대로) · 이름순은 바로 적용.
@@ -899,17 +957,22 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
       if (next !== 'hall') setHallTypeFilter('all');
       // 업종을 고르면 결과 화면(목록+지도)을 열고(이미 결과 화면이면 그대로 머묽니다) —
       // 결과 화면에서 업종을 바꿔도 선택 매장이 해제되며 첫 화면으로 튕기지 않습니다.
-      if (next !== 'all') setEntered(true);
+      if (!isLanding && next !== 'all') setEntered(true);
       // 공유 링크용 ?cat=suit|hanbok 을 주소창에 반영합니다. ('전체'는 기본값이라 파라미터를 뺍니다)
+      // 첫 화면(랜딩)에서는 업종만 골라 두고 화면은 그대로 — 골라 둔 업종으로 바로 검색어를 입력하거나
+      // 내 위치 기준·추천받기로 이어집니다. (그래서 첫 화면에서는 주소에 cat 을 남기지 않습니다)
       if (typeof window !== 'undefined') {
         const url = new URL(window.location.href);
         url.searchParams.delete('cats');
-        if (next === 'all') url.searchParams.delete('cat');
-        else url.searchParams.set('cat', next);
-        // 결과 화면에서 '전체'로 바꿔 주소에 남는 결과-화면 표시가 없어지면 지금 보고 있는 탭을 view 로 남겁니다.
-        // (예: ?cat=suit → 전체 → ?view=list / 지도 탭이면 ?view=map — 랜딩으로 돌아가지 않고 URL과 화면이 일치)
-        if (next === 'all' && entered && !hasResultsUrlAnchor(url.searchParams)) {
-          url.searchParams.set('view', mobileView === 'map' ? 'map' : 'list');
+        if (isLanding) {
+          url.searchParams.delete('cat');
+        } else {
+          if (next === 'all') url.searchParams.delete('cat');
+          else url.searchParams.set('cat', next);
+          // 결과 화면에서 '전체'로 바꿔 주소에 남는 결과-화면 표시가 없어지면 지금 보고 있는 탭을 view 로 남깁니다.
+          if (next === 'all' && entered && !hasResultsUrlAnchor(url.searchParams)) {
+            url.searchParams.set('view', mobileView === 'map' ? 'map' : 'list');
+          }
         }
         replaceUrlSilently(`${url.pathname}${url.search}${url.hash}`);
       }
@@ -1093,7 +1156,7 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
               }`}
             >
               <IconList className="h-4 w-4" />
-              목록 <span className="tabular-nums opacity-70">{filtered.length}</span>
+              목록 <span className="tabular-nums opacity-70">{tabListCount}</span>
             </button>
             <button
               type="button"
@@ -1119,6 +1182,24 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
             aria-label={selectedVendor ? '선택한 매장 정보' : '매장 목록'}
             className={`${mobileView === 'list' ? 'block' : 'hidden'} scroll-mt-24 lg:sticky lg:top-[84px] lg:block lg:max-h-[calc(100dvh_-_100px)] lg:overflow-y-auto lg:pr-1.5 lg:scroll-mt-0`}
           >
+            {/* 지도에서 보던 영역으로 목록이 걸러져 있을 때 — 한 번에 전체 목록으로 돌리는 `현재 지도 영역 ×` 칩 */}
+            {boundsFilter && (
+              <div className="mb-2.5 flex px-1">
+                <button
+                  type="button"
+                  onClick={clearBoundsFilter}
+                  data-testid="clear-bounds-chip"
+                  aria-label="현재 지도 영역 필터 해제 — 전체 목록 보기"
+                  className="inline-flex h-8 max-w-full items-center gap-1.5 rounded-full border border-brass/40 bg-brass-wash pl-3 pr-1.5 text-[12px] font-semibold text-brass-ink shadow-[0_1px_2px_rgba(61,28,2,0.04)] transition hover:border-brass/70 active:scale-[0.98]"
+                >
+                  <IconMap className="h-3.5 w-3.5 shrink-0" />
+                  <span className="whitespace-nowrap">현재 지도 영역</span>
+                  <span aria-hidden="true" className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-white/75 text-ink/60">
+                    <IconClose className="h-3 w-3" />
+                  </span>
+                </button>
+              </div>
+            )}
             {selectedVendor && (
               <div className="hidden animate-fade-in lg:block">
                 <div className="mb-2.5 flex items-center justify-between gap-2 px-1">
@@ -1205,7 +1286,6 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
                 <div className="mb-2.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 px-1">
                   <p className="text-[12.5px] text-ink/55">
                     <strong className="font-semibold text-ink">{filtered.length}</strong>곳
-                    {boundsFilter && <span> · 지도 영역 안</span>}
                     {distanceSort && <span> · 현재 위치에서 가까운 순</span>}
                     {favOnly && <span> · 찜한 매장만</span>}
                   </p>
@@ -1306,7 +1386,7 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
           >
             <div className="relative h-[62dvh] min-h-[420px] overflow-hidden rounded-[28px] border border-line bg-sand shadow-card lg:h-[calc(100dvh_-_100px)] lg:min-h-[540px]">
               <NaverMap
-                vendors={filtered}
+                vendors={baseFiltered}
                 selectedId={selectedId}
                 onSelect={handleSelect}
                 userPos={userPos}
@@ -1317,6 +1397,7 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
                 onLocate={handleLocate}
                 locating={geoStatus === 'locating'}
                 onSearchInBounds={handleSearchInBounds}
+                onBoundsChange={handleMapBoundsChange}
                 keepView={boundsFilter !== null}
                 preserveView={preserveMapView}
               />

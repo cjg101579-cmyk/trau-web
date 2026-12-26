@@ -29,6 +29,12 @@ interface NaverMapProps {
   locating: boolean;
   /** '현 지도에서 검색' 버튼 클릭 — 사용자가 움직인 현재 지도 영역으로 검색합니다 */
   onSearchInBounds: (bounds: MapBounds) => void;
+  /**
+   * 지금 화면에 보이는 지도 영역(확대·축소·이동할 때마다 갱신) — 목록 탭으로 넘어갈 때
+   * 화면에 보이는 핀 그대로 목록을 맞추고 `목록 N` 개수를 표시하는 데 씁니다.
+   * 지도 인스턴스가 없을 때는 null.
+   */
+  onBoundsChange?: (bounds: MapBounds | null) => void;
   /** 결과가 바뀌어도 지도를 결과 전체에 자동으로 맞추지 않고 보던 영역을 유지할지 ('현 지도에서 검색' 결과) */
   keepView?: boolean;
   /** 업종만 바꾼 경우처럼 보고 있던 지도 중심·줌을 그대로 둘지 (핀·클러스터만 새로 고침) */
@@ -134,6 +140,7 @@ export default function NaverMap({
   onLocate,
   locating,
   onSearchInBounds,
+  onBoundsChange,
   keepView = false,
   preserveView = false,
 }: NaverMapProps) {
@@ -145,8 +152,13 @@ export default function NaverMap({
   const clusterMarkersRef = useRef<NaverMarker[]>([]);
   const userOverlayRef = useRef<{ circle: NaverMaps; marker: NaverMarker } | null>(null);
   const onSelectRef = useRef(onSelect);
+  const onBoundsChangeRef = useRef(onBoundsChange);
   const selectedIdRef = useRef(selectedId);
   const refreshClustersRef = useRef<(() => void) | null>(null);
+  /** 숨겨진 동안 미뤄 둔 지도 맞춤 — 다시 보일 때 실제 크기로 실행합니다 */
+  const pendingFitRef = useRef<(() => void) | null>(null);
+  /** 지금 보이는 지도 영역 보고(ResizeObserver 에서도 호출) */
+  const reportBoundsRef = useRef<(() => void) | null>(null);
   /** 프로그램에 의한 지도 이동(검색 결과 맞춤·선택 매장으로 이동 등) 중에는 사용자 이동으로 보지 않습니다 */
   const suppressMoveUntilRef = useRef(0);
   const userMovedRef = useRef(false);
@@ -161,8 +173,9 @@ export default function NaverMap({
 
   useEffect(() => {
     onSelectRef.current = onSelect;
+    onBoundsChangeRef.current = onBoundsChange;
     selectedIdRef.current = selectedId;
-  }, [onSelect, selectedId]);
+  }, [onSelect, onBoundsChange, selectedId]);
 
   /*
    * 1) 지도 초기화
@@ -207,7 +220,8 @@ export default function NaverMap({
       const map = new naver.maps.Map(el, {
         center: new naver.maps.LatLng(36.4, 127.8),
         zoom: 7,
-        minZoom: 5,
+        // 네이버 지도 JS API v3 는 최소 줌 6 이상을 요구합니다 (5 이하 설정 시 경고·렌더 문제).
+        minZoom: 6,
         maxZoom: 19,
         // 줌 컨트롤은 작은 +/- 버튼(SMALL)으로 오른쪽 위에 둡니다.
         // (기본 LARGE 세로 슬라이더는 오른쪽 하단을 크게 가려 내 위치 버튼과 겹침)
@@ -281,6 +295,23 @@ export default function NaverMap({
         } catch {
           // noop
         }
+        // 숨겨졌다 다시 보일 때: 숨겨진 동안 미뤄 둔 지도 맞춤을 이제 실제 크기로 적용하고,
+        // 바뀐 화면 크기 기준으로 핀·클러스터를 다시 그립니다.
+        const pendingFit = pendingFitRef.current;
+        if (pendingFit) {
+          pendingFitRef.current = null;
+          try {
+            pendingFit();
+          } catch {
+            // noop
+          }
+        }
+        try {
+          refreshClustersRef.current?.();
+          reportBoundsRef.current?.();
+        } catch {
+          // noop
+        }
       });
     });
     resizeObserver.observe(container);
@@ -306,6 +337,8 @@ export default function NaverMap({
       markersRef.current.clear();
       clusterMarkersRef.current = [];
       userOverlayRef.current = null;
+      // 지도가 없어지면 보이는 영역도 없는 것으로 알립니다.
+      onBoundsChangeRef.current?.(null);
     };
   }, [naverKeyId, naverKeyParam, attempt]);
 
@@ -345,6 +378,17 @@ export default function NaverMap({
       }
     });
     markersRef.current.clear();
+
+    /** 지금 화면에 보이는 지도 영역을 Explorer 에 알립니다 (드래그·확대·축소·프로그램 이동 모두 포함). */
+    const reportBounds = () => {
+      try {
+        const b = map.getBounds();
+        if (!b) return;
+        onBoundsChangeRef.current?.({ south: b.south(), west: b.west(), north: b.north(), east: b.east() });
+      } catch {
+        // noop
+      }
+    };
 
     const points = vendors
       .filter((vendor): vendor is Vendor & { lat: number; lng: number } => vendor.lat !== null && vendor.lng !== null)
@@ -475,6 +519,8 @@ export default function NaverMap({
     });
     const idleListener = naver.maps.Event.addListener(map, 'idle', () => {
       refreshClusters();
+      // 이동·확대·축소가 끝날 때마다 지금 보이는 영역을 항상 알립니다.
+      reportBounds();
       const dragged = userDraggedRef.current;
       const moved = userMovedRef.current;
       userDraggedRef.current = false;
@@ -488,8 +534,12 @@ export default function NaverMap({
       setPendingBounds({ south: b.south(), west: b.west(), north: b.north(), east: b.east() });
     });
     refreshClustersRef.current = refreshClusters;
+    reportBoundsRef.current = reportBounds;
     refreshClusters();
+    reportBounds();
 
+    /** 결과에 맞춰 지도 중심·줌을 정합니다 (지도가 보일 때만 실행) */
+    const applyPositioning = () => {
     if (nearbyActive && userPos) {
       markProgrammaticMove();
       map.setZoom(13);
@@ -527,7 +577,11 @@ export default function NaverMap({
         const lngs = fitPoints.map((point) => point.lng);
         const sw = new naver.maps.LatLng(Math.min(...lats), Math.min(...lngs));
         const ne = new naver.maps.LatLng(Math.max(...lats), Math.max(...lngs));
-        map.fitBounds(new naver.maps.LatLngBounds(sw, ne));
+        // 가장자리 핀이 화면 경계에 딱 붙어 잘리지 않도록 여백을 둡니다.
+        map.fitBounds(new naver.maps.LatLngBounds(sw, ne), 24);
+        // 대한민국 전체처럼 넓은 범위는 최소 줌(6) 아래로 내려가지 않게 보정합니다.
+        const fittedZoom = map.getZoom();
+        if (typeof fittedZoom === 'number' && fittedZoom < 6) map.setZoom(6);
         // 대표 지역만으로 맞춘 경우(멀리 튄 매장 제외) 범위가 동네 단위로 좁으면 최소 줌 14까지 당겨
         // 개별 3색 핀이 더 잘 보이게 합니다.
         const latSpan = Math.max(...lats) - Math.min(...lats);
@@ -537,16 +591,28 @@ export default function NaverMap({
         }
       }
     }
+    };
+
+    // 숨겨진(크기 0) 상태에서 맞추면 엉뚱한 줌·위치가 되므로, 보이게 될 때 실제 크기로 맞춥니다.
+    const containerEl = containerRef.current;
+    const containerVisible = !!containerEl && containerEl.clientWidth > 0 && containerEl.clientHeight > 0;
+    if (containerVisible) applyPositioning();
+    else pendingFitRef.current = applyPositioning;
 
     // fitBounds/setCenter 직후 바뀐 줌·중심을 바로 반영 (idle 이벤트가 늦거나 오지 않을 때 대비)
     hasPositionedRef.current = true;
     requestAnimationFrame(() => {
-      if (active) refreshClusters();
+      if (active) {
+        refreshClusters();
+        reportBounds();
+      }
     });
 
     return () => {
       active = false;
       if (refreshClustersRef.current === refreshClusters) refreshClustersRef.current = null;
+      if (reportBoundsRef.current === reportBounds) reportBoundsRef.current = null;
+      if (pendingFitRef.current === applyPositioning) pendingFitRef.current = null;
       try {
         naver.maps.Event.removeListener(idleListener);
         naver.maps.Event.removeListener(dragStartListener);
