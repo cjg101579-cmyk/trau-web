@@ -10,7 +10,7 @@ import { IconArrowUpRight, IconCheck, IconExternalLink, IconInfo } from './icons
 
 export type ContactRequestType = 'join' | 'edit' | 'general';
 
-/** 입점·제휴 문의 세부 유형 — 신규 입점 / 제휴 문의 / 쿠폰 등록 */
+/** 입점·제휴 문의 세부 유형 — 신규 입점 / 쿠폰 등록 / 제휴 문의 */
 export type JoinInquiryType = 'new' | 'partner' | 'coupon';
 
 /** 다른 쿠폰과 중복 사용 가능 여부 — '' = 아직 선택 안 함 */
@@ -145,8 +145,8 @@ const GENERAL_TOPICS = ['매장 정보', '추천 결과', '이용 불편', '계�
 
 const JOIN_INQUIRY_TYPES: { value: JoinInquiryType; label: string }[] = [
   { value: 'new', label: '신규 입점' },
-  { value: 'partner', label: '제휴 문의' },
   { value: 'coupon', label: '쿠폰 등록' },
+  { value: 'partner', label: '제휴 문의' },
 ];
 const JOIN_INQUIRY_LABEL: Record<JoinInquiryType, string> = {
   new: '신규 입점',
@@ -178,7 +178,7 @@ type CouponOffer = 'none' | 'yes';
 type CouponDiscountType = 'amount' | 'percent' | 'gift';
 
 interface JoinFields {
-  /** 문의 유형 — 신규 입점(기본) / 제휴 문의 / 쿠폰 등록 */
+  /** 문의 유형 — 신규 입점(기본) / 쿠폰 등록 / 제휴 문의 */
   inquiryType: JoinInquiryType;
   /** 쿠폰 등록 — 등록된 매장 검색으로 선택한 매장 id·이름 */
   vendorId: string;
@@ -1448,7 +1448,7 @@ export default function ContactForm({ contactEmail, web3formsKey = '', vendors =
             </p>
 
             <div className="mt-5 space-y-4">
-              {/* 문의 유형 — 신규 입점(기본) · 제휴 문의 · 쿠폰 등록 */}
+              {/* 문의 유형 — 신규 입점(기본) · 쿠폰 등록 · 제휴 문의 */}
               <div>
                 <span className={fieldLabel} id="join-inquiry-type-label">
                   문의 유형 {requiredMark}
