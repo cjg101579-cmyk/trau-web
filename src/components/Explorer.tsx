@@ -12,6 +12,7 @@ import {
   shortSigunguName,
 } from '@/lib/regions';
 import { distanceToVendor } from '@/lib/geo';
+import { phoneticSearchTerms } from '@/lib/phonetics';
 import { vendorPath } from '@/lib/format';
 import { loadFavorites, writeFavorite } from '@/lib/favorites';
 import { preloadNaverMaps } from '@/lib/naverMaps';
@@ -390,6 +391,8 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
         // 매장명·시도(약칭 포함)·시군구(접미사 제외 포함)·업종·주소·전화번호를
         // ① 띄어쓴 그대로와 ② 공백을 모두 지운 문자열 두 가지로 비교합니다.
         // 예: "제이케이옴므" ↔ "제이케이 옴므", "리젠트 옴므" ↔ "리젠트옴므 은평점", "강남맞춤" ↔ "강남구 … 맞춤정장"
+        // 매장명 속 영문 이니셜과 한글 글자 이름도 서로 찾을 수 있게 발음 표기를 덧붙입니다.
+        // (예: "에이치" → HK테일러, "jk" → 제이케이 옴므)
         const category = CATEGORY_BY_ID[vendor.category];
         const haystack = [
           vendor.name,
@@ -404,6 +407,7 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
           vendor.subCategory,
           vendor.address,
           vendor.phone,
+          ...phoneticSearchTerms(vendor.name),
         ]
           .join(' ')
           .toLowerCase();
