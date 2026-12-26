@@ -6,8 +6,10 @@ import {
   COUPONS_UPDATED_EVENT,
   couponToVendorCoupon,
   fetchActiveCoupons,
+  hydrateCouponClaims,
   type SupabaseCoupon,
 } from '@/lib/coupons';
+import { useAuth } from './AuthProvider';
 
 /** 활성 쿠폰을 잠깐 기억해 두는 sessionStorage 키 (페이지 이동 때 깜빡임 방지) */
 const CACHE_KEY = 'atp:active-coupons-cache:v1';
@@ -63,6 +65,8 @@ function writeCache(coupons: SupabaseCoupon[]): void {
 /**
  * 매장 제휴 쿠폰(활성)을 사이트 전체에서 공유하는 프로바이더.
  * - 앱을 열 때 Supabase public.coupons 의 활성 쿠폰을 한 번 읽어 모두에게 나눠 줍니다.
+ * - 로그인한 사용자는 public.coupon_claims 에서 본인이 받은 쿠폰·쿠폰 코드를 내려받아
+ *   localStorage 와 합칩니다 (폰 ↔ PC 동기화, /coupons · /vendor/[id] 어디서든).
  * - 테이블이 아직 없거나 네트워크가 실패해도 빈 목록으로 조용히 동작합니다 (사이트는 절대 에러 없음).
  * - 관리자 페이지에서 쿠폰을 바꾸면 COUPONS_UPDATED_EVENT 로 바로 다시 읽습니다.
  */
@@ -73,6 +77,10 @@ export default function CouponsProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState<string | null>(null);
   const requestSeq = useRef(0);
   const mountedRef = useRef(true);
+  const { user } = useAuth();
+  /** 서버(public.coupon_claims)에서 내 받은 쿠폰을 내려받아 둔 사용자 id — 로그인·기기 이동 때 폰 ↔ PC 동기화 */
+  const hydratedUserIdRef = useRef<string | null>(null);
+  const lastHydrateAtRef = useRef(0);
 
   const reload = useCallback(async () => {
     const seq = ++requestSeq.current;
@@ -89,6 +97,34 @@ export default function CouponsProvider({ children }: { children: ReactNode }) {
     }
     setLoading(false);
   }, []);
+
+  // 로그인한 사용자가 바뀌면(로그인 직후 포함) 서버의 내 쿠폰 기록을 localStorage 로 합칩니다.
+  // 테이블이 아직 없거나 실패해도 조용히 지나갑니다 — localStorage 만으로 그대로 동작.
+  useEffect(() => {
+    const userId = user?.id ?? null;
+    if (!userId) {
+      hydratedUserIdRef.current = null;
+      return;
+    }
+    if (hydratedUserIdRef.current === userId) return;
+    hydratedUserIdRef.current = userId;
+    lastHydrateAtRef.current = Date.now();
+    void hydrateCouponClaims(userId);
+  }, [user?.id]);
+
+  // 다른 기기(폰 ↔ PC)에서 받거나 사용 완료한 쿠폰을, 이 화면으로 돌아왔을 때 다시 맞춥니다.
+  useEffect(() => {
+    const userId = user?.id;
+    if (!userId) return;
+    const onFocus = () => {
+      const now = Date.now();
+      if (now - lastHydrateAtRef.current < 15000) return;
+      lastHydrateAtRef.current = now;
+      void hydrateCouponClaims(userId);
+    };
+    window.addEventListener('focus', onFocus);
+    return () => window.removeEventListener('focus', onFocus);
+  }, [user?.id]);
 
   useEffect(() => {
     mountedRef.current = true;

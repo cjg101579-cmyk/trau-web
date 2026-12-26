@@ -260,7 +260,15 @@ export default function VendorActions({ vendor, isFavorite, onToggleFavorite, on
       setClaimedCoupons((prev) => ({ ...prev, [coupon.id]: existing }));
       return 'already';
     }
-    const claimed = claimCoupon(user.id, coupon.id);
+    // 발급 당시 매장명·쿠폰명 스냅샷을 함께 저장 — 나중에 쿠폰이 중지·삭제돼도 티켓이 남고,
+    // public.coupon_claims 에 올려 /admin 사용 현황(정산)에 잡히게 합니다.
+    const claimed = claimCoupon(user.id, coupon.id, {
+      vendorId: vendor.id,
+      vendorName: vendor.name,
+      couponTitle: coupon.title,
+      userName: user.nickname,
+      userEmail: user.email,
+    });
     setClaimedCoupons((prev) => ({ ...prev, [coupon.id]: claimed }));
     return 'claimed';
   };

@@ -8,10 +8,15 @@
  *    - 테이블이 아직 없거나(relation "public.coupons" does not exist) 네트워크가 실패해도
  *      사이트가 절대 에러 없이 동작하도록 항상 안전한 빈 배열로 폴백합니다.
  *
- * 2) 사용자별 받은 쿠폰(발급·사용 완료) — 브라우저 localStorage 전용, 서버 전송 없음.
- *    - 키: `atp:coupons:${userId}` (사용자마다 분리)
+ * 2) 사용자별 받은 쿠폰(발급·사용 완료) — 브라우저 localStorage + Supabase `public.coupon_claims` 동기화.
+ *    - 키: `atp:coupons:${userId}` (사용자마다 분리) — 화면은 항상 localStorage 로 즉시 반응(빠름)
+ *    - 발급·사용 완료 때마다 `public.coupon_claims` 에도 기록해 폰 ↔ PC 가 같고,
+ *      /admin '사용 현황' 에서 매장별 정산(발급·사용 건수·쿠폰 코드)을 확인할 수 있습니다.
+ *    - `public.coupon_claims` 테이블이 아직 없거나 네트워크가 실패해도 localStorage 만으로 조용히 동작합니다.
  *    - 쿠폰 상태가 바뀌면 window 에 `trau:coupons-changed` 이벤트를 보내
  *      헤더 프로필의 '받은 쿠폰' 배지와 /coupons 화면이 바로 갱신됩니다.
+ *    - 받은 쿠폰에는 발급 당시 매장명·쿠폰명 스냅샷이 있어, 관리자가 쿠폰을 중지·삭제해도
+ *      이미 받은 티켓은 /coupons 에서 그대로 보입니다(제휴 쿠폰 배지).
  */
 import { getCouponById, type VendorCoupon } from '@/config/coupons';
 import { getSupabase } from './supabase';
@@ -326,13 +331,27 @@ export function notifyCouponsUpdated(): void {
 
 /* ───────────────────────── 사용자별 받은 쿠폰 (localStorage) ───────────────────────── */
 
-/** localStorage 에 저장되는 받은 쿠폰 1건 */
+/** localStorage 에 저장되는 받은 쿠폰 1건 (쿠폰 정의가 사라져도 보이도록 스냅샷 포함) */
 export interface ClaimedCoupon {
   couponId: string;
   /** 받은 시각 (ISO) */
   claimedAt: string;
   /** 사용 완료 시각 (ISO) — null 이면 아직 사용 전 (1회용) */
   usedAt: string | null;
+  /** 매장에서 보여 주는 고유 코드 (예: ATP-8K4M9Q) */
+  couponCode?: string;
+  /** 만료 시각 (ISO, 발급일로부터 3개월 마지막 날 23:59:59) */
+  expiresAt?: string;
+  /** 발급 당시 매장 id 스냅샷 */
+  vendorId?: string;
+  /** 발급 당시 매장명 스냅샷 */
+  vendorName?: string;
+  /** 발급 당시 쿠폰 제목 스냅샷 */
+  couponTitle?: string;
+  /** 발급 당시 카카오 닉네임 스냅샷 (정산 확인용) */
+  userName?: string;
+  /** 발급 당시 이메일 스냅샷 (없으면 null) */
+  userEmail?: string | null;
 }
 
 /** 받은 쿠폰 + 쿠폰 정의(config)를 합친 화면용 모델 */
@@ -342,6 +361,8 @@ export interface ClaimedCouponView extends ClaimedCoupon {
   expiresAt: string;
   /** 현재 시각이 유효기간(마지막 날)을 지났는지 */
   expired: boolean;
+  /** 쿠폰 정의가 중지·삭제되어 발급 당시 스냅샷으로 보여 주는 중인지 */
+  snapshotOnly?: boolean;
 }
 
 /** 쿠폰 id → 정의 찾기 (기본: 코드 고정 쿠폰) */
@@ -407,7 +428,15 @@ function readRaw(userId: string): ClaimedCoupon[] {
       if (typeof record.couponId !== 'string' || !record.couponId) continue;
       const claimedAt = typeof record.claimedAt === 'string' && record.claimedAt ? record.claimedAt : new Date().toISOString();
       const usedAt = typeof record.usedAt === 'string' && record.usedAt ? record.usedAt : null;
-      result.push({ couponId: record.couponId, claimedAt, usedAt });
+      const claimed: ClaimedCoupon = { couponId: record.couponId, claimedAt, usedAt };
+      if (typeof record.couponCode === 'string' && record.couponCode) claimed.couponCode = record.couponCode;
+      if (typeof record.expiresAt === 'string' && record.expiresAt) claimed.expiresAt = record.expiresAt;
+      if (typeof record.vendorId === 'string' && record.vendorId) claimed.vendorId = record.vendorId;
+      if (typeof record.vendorName === 'string' && record.vendorName) claimed.vendorName = record.vendorName;
+      if (typeof record.couponTitle === 'string' && record.couponTitle) claimed.couponTitle = record.couponTitle;
+      if (typeof record.userName === 'string' && record.userName) claimed.userName = record.userName;
+      if (typeof record.userEmail === 'string' && record.userEmail) claimed.userEmail = record.userEmail;
+      result.push(claimed);
     }
     return result;
   } catch {
@@ -431,8 +460,11 @@ export function getClaimedCoupons(userId: string): ClaimedCoupon[] {
 }
 
 /**
- * 받은 쿠폰을 쿠폰 정의·발급일 기준 만료일과 함께 — 정의가 사라진 쿠폰은 제외.
+ * 받은 쿠폰을 쿠폰 정의·발급일 기준 만료일과 함께.
  * lookup 을 넘기면 Supabase 활성 쿠폰까지 함께 찾습니다 (기본: 코드 고정 쿠폰).
+ *
+ * 쿠폰 정의가 사라졌을 때(관리자가 중지·삭제)에도 이미 받은 쿠폰은 사라지면 안 되므로
+ * 발급 당시 스냅샷(매장명·쿠폰명·코드·발급일)으로 티켓을 그대로 보여 줍니다 (badge '제휴 쿠폰').
  */
 export function getClaimedCouponViews(
   userId: string,
@@ -442,13 +474,30 @@ export function getClaimedCouponViews(
   const views: ClaimedCouponView[] = [];
   for (const claimed of getClaimedCoupons(userId)) {
     const coupon = lookup(claimed.couponId);
-    if (!coupon) continue;
     const expiry = getCouponExpiryDate(claimed.claimedAt);
+    const expiresAt = claimed.expiresAt ?? (expiry ?? new Date(claimed.claimedAt)).toISOString();
+    const expired = isCouponExpired(claimed.claimedAt, now);
+    if (coupon) {
+      views.push({ ...claimed, coupon, expiresAt, expired });
+      continue;
+    }
+    const vendorName = (claimed.vendorName ?? '').trim() || '제휴 매장';
+    const title = (claimed.couponTitle ?? '').trim() || '제휴 쿠폰';
     views.push({
       ...claimed,
-      coupon,
-      expiresAt: (expiry ?? new Date(claimed.claimedAt)).toISOString(),
-      expired: isCouponExpired(claimed.claimedAt, now),
+      coupon: {
+        id: claimed.couponId,
+        vendorId: claimed.vendorId ?? '',
+        vendorName,
+        title,
+        badge: '제휴 쿠폰',
+        maxDiscount: '',
+        minPurchase: '',
+        condition: '',
+      },
+      expiresAt,
+      expired,
+      snapshotOnly: true,
     });
   }
   return views;
@@ -460,19 +509,63 @@ export function getClaimedCoupon(userId: string, couponId: string): ClaimedCoupo
   return readRaw(userId).find((item) => item.couponId === couponId) ?? null;
 }
 
-/** 쿠폰 받기 — 이미 받은 쿠폰이면 새로 만들지 않고 그대로 돌려줍니다. */
-export function claimCoupon(userId: string, couponId: string): ClaimedCoupon | null {
+/** 쿠폰 발급 때 함께 저장하는 스냅샷 (정산·삭제된 쿠폰 표시용) */
+export interface ClaimCouponContext {
+  vendorId?: string;
+  vendorName?: string;
+  couponTitle?: string;
+  userName?: string | null;
+  userEmail?: string | null;
+}
+
+function contextFields(context?: ClaimCouponContext): Partial<ClaimedCoupon> {
+  const fields: Partial<ClaimedCoupon> = {};
+  if (context?.vendorId) fields.vendorId = context.vendorId;
+  if (context?.vendorName) fields.vendorName = context.vendorName;
+  if (context?.couponTitle) fields.couponTitle = context.couponTitle;
+  if (context?.userName) fields.userName = context.userName;
+  if (context?.userEmail) fields.userEmail = context.userEmail;
+  return fields;
+}
+
+/**
+ * 쿠폰 받기 — 이미 받은 쿠폰이면 새로 만들지 않고 그대로 돌려줍니다.
+ * localStorage 에 즉시 저장(화면 빠름)하고, public.coupon_claims 에도 조용히 올립니다.
+ */
+export function claimCoupon(userId: string, couponId: string, context?: ClaimCouponContext): ClaimedCoupon | null {
   if (!userId || !couponId) return null;
   const list = readRaw(userId);
   const existing = list.find((item) => item.couponId === couponId);
-  if (existing) return existing;
+  if (existing) {
+    const enriched: ClaimedCoupon = {
+      ...existing,
+      ...contextFields(context),
+      couponCode: existing.couponCode ?? generateCouponCode(),
+      expiresAt: existing.expiresAt ?? getCouponExpiryIso(existing.claimedAt),
+    };
+    const changed = JSON.stringify(enriched) !== JSON.stringify(existing);
+    if (changed) {
+      upsertLocalClaim(userId, enriched);
+      // 예전에 로컬에만 있던 발급 건이면 이 기회에 서버에도 올려 둡니다
+      if (enriched.vendorId && enriched.vendorName && enriched.couponTitle) {
+        void pushClaimToServer(userId, enriched);
+      }
+    }
+    return enriched;
+  }
+  const claimedAt = new Date().toISOString();
   const claimed: ClaimedCoupon = {
     couponId,
-    claimedAt: new Date().toISOString(),
+    claimedAt,
     usedAt: null,
+    couponCode: generateCouponCode(),
+    expiresAt: getCouponExpiryIso(claimedAt),
+    ...contextFields(context),
   };
   writeRaw(userId, [...list, claimed]);
   notifyChanged();
+  // 서버 기록은 화면을 막지 않도록 뒤에서 조용히 (실패해도 localStorage 로 계속 동작)
+  void pushClaimToServer(userId, claimed);
   return claimed;
 }
 
@@ -480,6 +573,7 @@ export function claimCoupon(userId: string, couponId: string): ClaimedCoupon | n
  * 사용 완료 처리 — 1회용.
  * 이미 사용 완료된 쿠폰은 usedAt 을 바꾸지 않고 그대로 돌려줍니다 (되돌릴 수 없음).
  * 유효기간(발급일 + 3개월)이 지난 쿠폰도 사용 완료로 바꿀 수 없습니다.
+ * public.coupon_claims 에도 used_at 을 기록해 /admin 사용 현황에 바로 잡힙니다.
  */
 export function redeemCoupon(userId: string, couponId: string): ClaimedCoupon | null {
   if (!userId || !couponId) return null;
@@ -489,20 +583,403 @@ export function redeemCoupon(userId: string, couponId: string): ClaimedCoupon | 
   const current = list[index];
   if (current.usedAt) return current;
   if (isCouponExpired(current.claimedAt)) return current;
-  const redeemed: ClaimedCoupon = { ...current, usedAt: new Date().toISOString() };
+  const usedAt = new Date().toISOString();
+  const redeemed: ClaimedCoupon = { ...current, usedAt };
   const next = [...list];
   next[index] = redeemed;
   writeRaw(userId, next);
   notifyChanged();
+  void redeemClaimOnServer(userId, couponId, usedAt);
   return redeemed;
 }
 
-/** 받은 쿠폰 수 (프로필 배지 · /coupons 제목 옆 숫자) — 정의가 사라진 쿠폰은 제외 */
-export function countClaimedCoupons(userId: string, lookup: CouponLookup = getCouponById): number {
-  return readRaw(userId).filter((item) => lookup(item.couponId)).length;
+/** 받은 쿠폰 수 (프로필 배지 · /coupons 제목 옆 숫자) — 쿠폰이 삭제돼도 스냅샷으로 보이므로 모두 셉니다 */
+export function countClaimedCoupons(userId: string, _lookup: CouponLookup = getCouponById): number {
+  return readRaw(userId).length;
 }
 
-/** 아직 사용하지 않은 쿠폰 수 — 정의가 사라진 쿠폰은 제외 */
-export function countUnusedCoupons(userId: string, lookup: CouponLookup = getCouponById): number {
-  return readRaw(userId).filter((item) => !item.usedAt && lookup(item.couponId)).length;
+/** 아직 사용하지 않은 쿠폰 수 — 쿠폰이 삭제돼도 스냅샷으로 보이므로 모두 셉니다 */
+export function countUnusedCoupons(userId: string, _lookup: CouponLookup = getCouponById): number {
+  return readRaw(userId).filter((item) => !item.usedAt).length;
+}
+
+/* ───────────────────────── 발급·사용 추적 (Supabase public.coupon_claims) ───────────────────────── */
+
+/** 매장에서 보여 주는 쿠폰 코드 접두어 */
+export const COUPON_CODE_PREFIX = 'ATP-';
+/** 쿠폰 코드 글자 — 헷갈리는 O·0·I·1 은 뺍니다 */
+export const COUPON_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+/** 쿠폰 코드 본문 길이 (ATP- 뒤 6자) */
+export const COUPON_CODE_LENGTH = 6;
+
+/** `ATP-8K4M9Q` 같은 짧은 고유 코드를 만듭니다 (O/0/I/1 제외). */
+export function generateCouponCode(): string {
+  const alphabet = COUPON_CODE_ALPHABET;
+  const bytes = new Uint8Array(COUPON_CODE_LENGTH);
+  const cryptoApi = typeof globalThis !== 'undefined' ? globalThis.crypto : undefined;
+  if (cryptoApi && typeof cryptoApi.getRandomValues === 'function') {
+    cryptoApi.getRandomValues(bytes);
+  } else {
+    for (let i = 0; i < bytes.length; i += 1) bytes[i] = Math.floor(Math.random() * 256);
+  }
+  let body = '';
+  for (let i = 0; i < COUPON_CODE_LENGTH; i += 1) body += alphabet[bytes[i] % alphabet.length];
+  return `${COUPON_CODE_PREFIX}${body}`;
+}
+
+/** 발급일 + 3개월, 마지막 날 23:59:59.999 (기기 로컬) → ISO — public.coupon_claims.expires_at */
+export function getCouponExpiryIso(claimedAt: string): string {
+  const expiry = getCouponExpiryDate(claimedAt);
+  if (!expiry) return new Date(claimedAt).toISOString();
+  const endOfDay = new Date(expiry.getFullYear(), expiry.getMonth(), expiry.getDate(), 23, 59, 59, 999);
+  return endOfDay.toISOString();
+}
+
+/** public.coupon_claims 테이블 1행 */
+export interface CouponClaimRow {
+  id: string;
+  user_id: string;
+  user_name: string | null;
+  user_email: string | null;
+  coupon_id: string;
+  vendor_id: string;
+  vendor_name: string;
+  coupon_title: string;
+  coupon_code: string;
+  claimed_at: string;
+  expires_at: string;
+  used_at: string | null;
+}
+
+export interface CouponClaimsFetchResult {
+  claims: CouponClaimRow[];
+  /** public.coupon_claims 테이블이 아직 없을 때 true */
+  tableMissing: boolean;
+  error: string | null;
+}
+
+/** public.coupon_claims 테이블이 아직 없는지 판별합니다 (public.coupons 용 isCouponsTableMissing 과 같은 규칙). */
+export function isCouponClaimsTableMissing(error: SupabaseErrorLike): boolean {
+  if (!error) return false;
+  const code = (error.code ?? '').trim();
+  const message = (error.message ?? '').toLowerCase();
+  if (code === 'PGRST205' || code === '42P01') {
+    if (!message || message.includes('coupon_claims')) return true;
+  }
+  if (message.includes('coupon_claims') && (message.includes('does not exist') || message.includes('could not find'))) {
+    return true;
+  }
+  return false;
+}
+
+function normalizeClaimRow(row: unknown): CouponClaimRow | null {
+  if (!row || typeof row !== 'object') return null;
+  const record = row as Record<string, unknown>;
+  const text = (value: unknown): string => (typeof value === 'string' ? value : '');
+  if (!text(record.coupon_id) || !text(record.user_id)) return null;
+  return {
+    id: text(record.id),
+    user_id: text(record.user_id),
+    user_name: typeof record.user_name === 'string' ? record.user_name : null,
+    user_email: typeof record.user_email === 'string' ? record.user_email : null,
+    coupon_id: text(record.coupon_id),
+    vendor_id: text(record.vendor_id),
+    vendor_name: text(record.vendor_name),
+    coupon_title: text(record.coupon_title),
+    coupon_code: text(record.coupon_code),
+    claimed_at: text(record.claimed_at),
+    expires_at: text(record.expires_at),
+    used_at: typeof record.used_at === 'string' && record.used_at ? record.used_at : null,
+  };
+}
+
+function normalizeClaimRows(data: unknown): CouponClaimRow[] {
+  if (!Array.isArray(data)) return [];
+  const list: CouponClaimRow[] = [];
+  for (const row of data) {
+    const normalized = normalizeClaimRow(row);
+    if (normalized) list.push(normalized);
+  }
+  return list;
+}
+
+/** 내가 받은 쿠폰 기록 (로그인 사용자 본인 것만) — 폰 ↔ PC 동기화용 */
+export async function fetchMyCouponClaims(userId: string): Promise<CouponClaimsFetchResult> {
+  if (!userId) return { claims: [], tableMissing: false, error: null };
+  try {
+    const { data, error } = await getSupabase()
+      .from('coupon_claims')
+      .select('*')
+      .eq('user_id', userId)
+      .order('claimed_at', { ascending: false });
+    if (error) {
+      return { claims: [], tableMissing: isCouponClaimsTableMissing(error), error: error.message || '쿠폰 기록을 불러오지 못했어요.' };
+    }
+    return { claims: normalizeClaimRows(data), tableMissing: false, error: null };
+  } catch (cause) {
+    return {
+      claims: [],
+      tableMissing: false,
+      error: cause instanceof Error ? cause.message : '쿠폰 기록을 불러오지 못했어요.',
+    };
+  }
+}
+
+/** 관리자: 전체 발급·사용 기록 (RLS: cjg1015@nate.com 만 전체 읽기 허용) */
+export async function fetchAllCouponClaims(): Promise<CouponClaimsFetchResult> {
+  try {
+    const { data, error } = await getSupabase()
+      .from('coupon_claims')
+      .select('*')
+      .order('claimed_at', { ascending: false });
+    if (error) {
+      return { claims: [], tableMissing: isCouponClaimsTableMissing(error), error: error.message || '쿠폰 기록을 불러오지 못했어요.' };
+    }
+    return { claims: normalizeClaimRows(data), tableMissing: false, error: null };
+  } catch (cause) {
+    return {
+      claims: [],
+      tableMissing: false,
+      error: cause instanceof Error ? cause.message : '쿠폰 기록을 불러오지 못했어요.',
+    };
+  }
+}
+
+function claimRowToLocal(row: CouponClaimRow): ClaimedCoupon {
+  const claim: ClaimedCoupon = {
+    couponId: row.coupon_id,
+    claimedAt: row.claimed_at,
+    usedAt: row.used_at,
+    couponCode: row.coupon_code,
+    expiresAt: row.expires_at,
+    vendorId: row.vendor_id,
+    vendorName: row.vendor_name,
+    couponTitle: row.coupon_title,
+  };
+  if (row.user_name) claim.userName = row.user_name;
+  if (row.user_email) claim.userEmail = row.user_email;
+  return claim;
+}
+
+/** 기존 기록에 서버 기록을 겹칩니다 — 비어 있는 서버 값이 로컬 값을 지우지 않게 */
+function mergeClaim(existing: ClaimedCoupon | undefined, incoming: ClaimedCoupon): ClaimedCoupon {
+  if (!existing) return incoming;
+  const merged: ClaimedCoupon = { ...existing };
+  if (incoming.couponCode) merged.couponCode = incoming.couponCode;
+  if (incoming.claimedAt) merged.claimedAt = incoming.claimedAt;
+  if (incoming.usedAt) merged.usedAt = incoming.usedAt;
+  if (incoming.expiresAt) merged.expiresAt = incoming.expiresAt;
+  if (incoming.vendorId) merged.vendorId = incoming.vendorId;
+  if (incoming.vendorName) merged.vendorName = incoming.vendorName;
+  if (incoming.couponTitle) merged.couponTitle = incoming.couponTitle;
+  if (incoming.userName) merged.userName = incoming.userName;
+  if (incoming.userEmail) merged.userEmail = incoming.userEmail;
+  return merged;
+}
+
+function upsertLocalClaim(userId: string, claim: ClaimedCoupon): void {
+  const list = readRaw(userId);
+  const index = list.findIndex((item) => item.couponId === claim.couponId);
+  const next = [...list];
+  if (index >= 0) next[index] = mergeClaim(next[index], claim);
+  else next.push(claim);
+  writeRaw(userId, next);
+  notifyChanged();
+}
+
+async function fetchSingleClaim(userId: string, couponId: string): Promise<CouponClaimRow | null> {
+  try {
+    const { data, error } = await getSupabase()
+      .from('coupon_claims')
+      .select('*')
+      .eq('user_id', userId)
+      .eq('coupon_id', couponId)
+      .maybeSingle();
+    if (error) return null;
+    return normalizeClaimRow(data);
+  } catch {
+    return null;
+  }
+}
+
+const inFlightClaims = new Set<string>();
+
+/**
+ * 발급 기록 1건을 public.coupon_claims 에 올립니다.
+ * - 이미 있으면(다른 기기에서 받음, 23505) 서버 행을 가져와 로컬에 맞춰 폰 ↔ PC 코드를 같게 합니다.
+ * - 테이블이 없거나 실패하면 조용히 null — localStorage 로 계속 동작합니다.
+ */
+async function pushClaimToServer(
+  userId: string,
+  claim: ClaimedCoupon,
+): Promise<{ tableMissing: boolean; error: string | null }> {
+  if (!userId || !claim.couponId) return { tableMissing: false, error: null };
+  if (!claim.vendorId || !claim.vendorName || !claim.couponTitle) return { tableMissing: false, error: null };
+  const key = `${userId}:${claim.couponId}`;
+  if (inFlightClaims.has(key)) return { tableMissing: false, error: null };
+  inFlightClaims.add(key);
+  try {
+    let code = claim.couponCode || generateCouponCode();
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      const payload = {
+        user_id: userId,
+        user_name: claim.userName ?? null,
+        user_email: claim.userEmail ?? null,
+        coupon_id: claim.couponId,
+        vendor_id: claim.vendorId,
+        vendor_name: claim.vendorName,
+        coupon_title: claim.couponTitle,
+        coupon_code: code,
+        claimed_at: claim.claimedAt,
+        expires_at: claim.expiresAt ?? getCouponExpiryIso(claim.claimedAt),
+        // RLS: insert 는 used_at is null 만 허용 — 사용 완료 건은 아래에서 update 로 기록
+        used_at: null,
+      };
+      const { data, error } = await getSupabase().from('coupon_claims').insert(payload).select();
+      if (!error) {
+        const row = Array.isArray(data) ? normalizeClaimRow(data[0]) : null;
+        if (row) upsertLocalClaim(userId, { ...claimRowToLocal(row), usedAt: claim.usedAt });
+        if (claim.usedAt) await redeemClaimOnServer(userId, claim.couponId, claim.usedAt);
+        return { tableMissing: false, error: null };
+      }
+      const errorRecord = error as { code?: string | null; message?: string | null; details?: string | null };
+      const detail = `${errorRecord.message ?? ''} ${errorRecord.details ?? ''}`.toLowerCase();
+      if (errorRecord.code === '23505' && detail.includes('coupon_code')) {
+        // 코드가 우연히 겹침 — 새 코드로 한 번 더 시도
+        code = generateCouponCode();
+        const local = readRaw(userId).find((item) => item.couponId === claim.couponId);
+        if (local) upsertLocalClaim(userId, { ...local, couponCode: code });
+        continue;
+      }
+      if (errorRecord.code === '23505') {
+        // 한 사용자당 쿠폰 1장 — 이미 받은 기록이니 서버 행을 그대로 가져와 맞춥니다
+        const existing = await fetchSingleClaim(userId, claim.couponId);
+        if (existing) upsertLocalClaim(userId, claimRowToLocal(existing));
+        return { tableMissing: false, error: null };
+      }
+      if (isCouponClaimsTableMissing(error)) return { tableMissing: true, error: null };
+      return { tableMissing: false, error: error.message ?? '발급 기록을 저장하지 못했어요.' };
+    }
+    return { tableMissing: false, error: null };
+  } catch (cause) {
+    return { tableMissing: false, error: cause instanceof Error ? cause.message : null };
+  } finally {
+    inFlightClaims.delete(key);
+  }
+}
+
+/** 사용 완료 시각을 public.coupon_claims 에 기록 (used_at is null 인 내 행만, 1회용) */
+async function redeemClaimOnServer(
+  userId: string,
+  couponId: string,
+  usedAt: string,
+): Promise<{ tableMissing: boolean; error: string | null }> {
+  if (!userId || !couponId) return { tableMissing: false, error: null };
+  try {
+    const { data, error } = await getSupabase()
+      .from('coupon_claims')
+      .update({ used_at: usedAt })
+      .eq('user_id', userId)
+      .eq('coupon_id', couponId)
+      .is('used_at', null)
+      .select();
+    if (error) {
+      if (isCouponClaimsTableMissing(error)) return { tableMissing: true, error: null };
+      return { tableMissing: false, error: error.message ?? null };
+    }
+    if (Array.isArray(data) && data.length > 0) {
+      const row = normalizeClaimRow(data[0]);
+      if (row) upsertLocalClaim(userId, claimRowToLocal(row));
+      return { tableMissing: false, error: null };
+    }
+    // 바뀐 행 0개 — 다른 기기에서 이미 사용했거나, 아직 서버에 발급 행이 없는 경우
+    const existing = await fetchSingleClaim(userId, couponId);
+    if (existing) {
+      upsertLocalClaim(userId, claimRowToLocal(existing));
+      return { tableMissing: false, error: null };
+    }
+    const local = readRaw(userId).find((item) => item.couponId === couponId);
+    if (local && local.vendorId && local.vendorName && local.couponTitle) {
+      await pushClaimToServer(userId, { ...local, usedAt });
+    }
+    return { tableMissing: false, error: null };
+  } catch (cause) {
+    return { tableMissing: false, error: cause instanceof Error ? cause.message : null };
+  }
+}
+
+export interface CouponClaimsHydrateResult {
+  tableMissing: boolean;
+  error: string | null;
+  /** 서버에서 새로/업데이트해 합친 건수 */
+  merged: number;
+  /** 로컬에만 있어 서버로 올린 건수 */
+  pushed: number;
+}
+
+/**
+ * 로그인 사용자의 받은 쿠폰을 서버(public.coupon_claims)에서 내려받아 localStorage 와 합칩니다.
+ * - 폰 ↔ PC 어느 기기에서 봐도 같은 쿠폰·같은 쿠폰 코드가 보입니다.
+ * - 로컬에만 있던 과거 발급 건(스냅샷이 있는 것)은 서버로 올려 현황에 잡히게 합니다.
+ * - 테이블이 없어도 절대 throw 하지 않습니다.
+ */
+export async function hydrateCouponClaims(userId: string): Promise<CouponClaimsHydrateResult> {
+  if (!userId) return { tableMissing: false, error: null, merged: 0, pushed: 0 };
+  const result = await fetchMyCouponClaims(userId);
+  if (result.error) {
+    return { tableMissing: result.tableMissing, error: result.tableMissing ? null : result.error, merged: 0, pushed: 0 };
+  }
+  const next = new Map<string, ClaimedCoupon>();
+  for (const item of readRaw(userId)) next.set(item.couponId, item);
+  const remoteIds = new Set<string>();
+  let changed = false;
+  let merged = 0;
+  for (const row of result.claims) {
+    remoteIds.add(row.coupon_id);
+    const existing = next.get(row.coupon_id);
+    const combined = mergeClaim(existing, claimRowToLocal(row));
+    if (!existing || JSON.stringify(existing) !== JSON.stringify(combined)) {
+      next.set(row.coupon_id, combined);
+      changed = true;
+      merged += 1;
+    }
+  }
+  const toPush: ClaimedCoupon[] = [];
+  for (const claim of next.values()) {
+    if (remoteIds.has(claim.couponId)) continue;
+    if (!claim.vendorId || !claim.vendorName || !claim.couponTitle) continue;
+    let ready = claim;
+    if (!claim.couponCode) {
+      ready = { ...claim, couponCode: generateCouponCode(), expiresAt: claim.expiresAt ?? getCouponExpiryIso(claim.claimedAt) };
+      next.set(claim.couponId, ready);
+      changed = true;
+    }
+    toPush.push(ready);
+  }
+  if (changed) {
+    writeRaw(userId, [...next.values()]);
+    notifyChanged();
+  }
+  let pushed = 0;
+  for (const claim of toPush) {
+    const pushResult = await pushClaimToServer(userId, claim);
+    if (pushResult.error === null && !pushResult.tableMissing) pushed += 1;
+  }
+  return { tableMissing: false, error: null, merged, pushed };
+}
+
+/** 쿠폰 코드가 없는 예전 발급 건에 코드를 채워 넣습니다 (화면에 코드를 항상 보여 주기 위해). */
+export function ensureCouponCodes(userId: string): void {
+  if (!userId) return;
+  const list = readRaw(userId);
+  let changed = false;
+  const next = list.map((item) => {
+    if (item.couponCode) return item;
+    changed = true;
+    return { ...item, couponCode: generateCouponCode(), expiresAt: item.expiresAt ?? getCouponExpiryIso(item.claimedAt) };
+  });
+  if (changed) {
+    writeRaw(userId, next);
+    notifyChanged();
+  }
 }

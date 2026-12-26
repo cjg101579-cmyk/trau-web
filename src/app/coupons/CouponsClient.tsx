@@ -11,6 +11,7 @@ import { useCoupons } from '@/components/CouponsProvider';
 import { IconArrowLeft, IconCheck, IconTicket } from '@/components/icons';
 import {
   COUPONS_CHANGED_EVENT,
+  ensureCouponCodes,
   getClaimedCouponViews,
   redeemCoupon,
   type ClaimedCouponView,
@@ -68,6 +69,8 @@ export default function CouponsClient() {
   const cancelButtonRef = useRef<HTMLButtonElement>(null);
 
   const refresh = useCallback(() => {
+    // 예전에 받은 쿠폰에도 매장에서 보여 줄 쿠폰 코드(ATP-XXXXXX)를 빠짐없이 채웁니다
+    if (user) ensureCouponCodes(user.id);
     setClaimed(user ? getClaimedCouponViews(user.id, new Date(), getCouponDefinition) : []);
     setSyncedUserId(user ? user.id : null);
   }, [user, getCouponDefinition]);
@@ -156,6 +159,7 @@ export default function CouponsClient() {
         </div>
         <p className="mt-2 max-w-xl text-[13.5px] leading-relaxed text-ink/60">
           제휴 매장에서 받은 쿠폰을 이곳에서 한눈에 확인할 수 있어요.
+          <br className="sm:hidden" /> 매장을 방문하면 <strong className="font-semibold text-ink/75">쿠폰 코드</strong>를 보여 주세요.
         </p>
 
         {hasCoupons ? (
@@ -166,6 +170,8 @@ export default function CouponsClient() {
                 const used = Boolean(item.usedAt);
                 const expired = item.expired && !used;
                 const inactive = used || expired;
+                /** 쿠폰이 중지·삭제되어 발급 당시 스냅샷으로 보여 주는 티켓 */
+                const snapshotOnly = Boolean(item.snapshotOnly);
                 return (
                   <li key={item.couponId}>
                     <article
@@ -213,20 +219,61 @@ export default function CouponsClient() {
                           {coupon.title}
                         </p>
 
+                        {snapshotOnly ? (
+                          <p
+                            data-testid="coupon-snapshot-note"
+                            className="mt-2.5 rounded-xl border border-line bg-sand/40 px-3 py-2 text-[11.5px] leading-relaxed text-ink/60"
+                          >
+                            지금은 새로 받을 수 없는 쿠폰이에요. 이미 받은 쿠폰은 유효기간까지 그대로 사용할 수 있어요.
+                          </p>
+                        ) : null}
+
                         <dl className="mt-3.5 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 text-[12.5px] leading-relaxed">
-                          <dt className="text-ink/45">{coupon.benefitLabel ?? '최대 할인'}</dt>
-                          <dd className={`font-semibold ${inactive ? 'text-ink/50' : 'text-[#7A4E00]'}`}>{coupon.maxDiscount}</dd>
-                          <dt className="text-ink/45">최소 이용 금액</dt>
-                          <dd className="text-ink/80">{coupon.minPurchase}</dd>
+                          {!snapshotOnly ? (
+                            <>
+                              <dt className="text-ink/45">{coupon.benefitLabel ?? '최대 할인'}</dt>
+                              <dd className={`font-semibold ${inactive ? 'text-ink/50' : 'text-[#7A4E00]'}`}>
+                                {coupon.maxDiscount}
+                              </dd>
+                              <dt className="text-ink/45">최소 이용 금액</dt>
+                              <dd className="text-ink/80">{coupon.minPurchase}</dd>
+                            </>
+                          ) : null}
                           <dt className="text-ink/45">유효기간</dt>
                           <dd className="tabular-nums text-ink/80">
                             {formatExpiry(item.expiresAt)}까지 (발급일로부터 3개월)
                           </dd>
-                          <dt className="text-ink/45">조건</dt>
-                          <dd className="text-ink/80">{coupon.condition}</dd>
+                          {!snapshotOnly ? (
+                            <>
+                              <dt className="text-ink/45">조건</dt>
+                              <dd className="text-ink/80">{coupon.condition}</dd>
+                            </>
+                          ) : null}
                           <dt className="text-ink/45">발급일</dt>
                           <dd className="tabular-nums text-ink/80">{formatDate(item.claimedAt)}</dd>
                         </dl>
+
+                        {/* 쿠폰 코드 — 매장에서 이 코드를 보여 주면 관리자 '사용 현황'의 정산 기록과 맞출 수 있어요 */}
+                        <div
+                          data-testid="coupon-code-box"
+                          className={`mt-4 flex items-center justify-between gap-3 rounded-2xl border border-dashed px-3.5 py-3 ${
+                            inactive ? 'border-line bg-sand/40' : 'border-[#D4A017]/60 bg-[#FFF8E6]'
+                          }`}
+                        >
+                          <span
+                            className={`text-[11.5px] font-semibold ${inactive ? 'text-ink/45' : 'text-brass-ink'}`}
+                          >
+                            쿠폰 코드
+                          </span>
+                          <span
+                            data-testid="coupon-code"
+                            className={`font-mono text-[17px] font-bold tracking-[0.14em] tabular-nums ${
+                              inactive ? 'text-ink/45' : 'text-[#3D1C02]'
+                            }`}
+                          >
+                            {item.couponCode ?? '—'}
+                          </span>
+                        </div>
 
                         {/* 절취선 */}
                         <div className="relative my-4 border-t border-dashed border-[#D4A017]/55">
@@ -381,6 +428,14 @@ export default function CouponsClient() {
                 <p className="mt-2 text-[12px] font-medium text-brass-ink">
                   {pendingRedeem.coupon.vendorName} · {pendingRedeem.coupon.badge}
                 </p>
+                {pendingRedeem.couponCode ? (
+                  <p
+                    data-testid="redeem-modal-code"
+                    className="mt-1.5 font-mono text-[16px] font-bold tracking-[0.14em] tabular-nums text-ink"
+                  >
+                    {pendingRedeem.couponCode}
+                  </p>
+                ) : null}
                 <div className="mt-5 grid grid-cols-2 gap-2">
                   <button
                     ref={cancelButtonRef}
