@@ -30,7 +30,6 @@ import type {
   CategoryChipMeta,
   CategoryFilter,
   CategoryId,
-  HallType,
   MapBounds,
   NaverMapRuntimeConfig,
   UserPosition,
@@ -66,14 +65,6 @@ function hasResultsUrlAnchor(params: URLSearchParams): boolean {
 
 /** 홈 검색 목록의 스크롤 위치를 기억하는 sessionStorage 키 (매장 상세 → 이전 복원용) */
 const EXPLORER_SCROLL_KEY = 'atp:explorer-scroll';
-
-/** 예식장 카테고리 보조 필터 — 전체 · 일반 예식장 · 호텔 예식장 */
-type HallTypeFilter = 'all' | HallType;
-const HALL_TYPE_FILTERS: { value: HallTypeFilter; label: string }[] = [
-  { value: 'all', label: '전체' },
-  { value: '일반 예식장', label: '일반 예식장' },
-  { value: '호텔 예식장', label: '호텔 예식장' },
-];
 
 /** 목록 정렬 — 추천순(기본, 기존 순서 그대로) · 가까운순 · 이름순 */
 type VendorSort = 'recommended' | 'distance' | 'name';
@@ -117,8 +108,6 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
     [applyToCategoryMap, staticVendorsByCategory],
   );
   const [category, setCategory] = useState<CategoryFilter>(initialCategory);
-  /** 예식장 카테고리 안에서 `일반 예식장` · `호텔 예식장` 만 골라 보는 보조 필터 */
-  const [hallTypeFilter, setHallTypeFilter] = useState<HallTypeFilter>('all');
   /** 지도 화면을 보는 중에 업종만 바꿀 때 지도 중심·줌을 그대로 유지하기 위한 신호 (NaverMap 에 전달) */
   const [preserveMapView, setPreserveMapView] = useState(false);
   /** 추천 마법사에서 넘어온 복수 카테고리(/?cats=suit,makeup) — 설정되면 업종 드롭다운 대신 이 카테고리들만 보여 줍니다 */
@@ -456,9 +445,6 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
   const baseFiltered = useMemo(() => {
     let list = categoryVendors.filter((vendor) => {
       if (favOnly && (!user || !favorites.has(vendor.id))) return false;
-      if (category === 'hall' && !multiCats && hallTypeFilter !== 'all' && vendor.hallType !== hallTypeFilter) {
-        return false;
-      }
       if (queryTokens.length > 0 && directRegionMatchIds) {
         // 지역 이름에 직접 맞는 검색어면 그 지역 매장만 남깁니다.
         if (!directRegionMatchIds.has(vendor.id)) return false;
@@ -506,7 +492,7 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
       list = [...list].sort((a, b) => a.name.localeCompare(b.name, 'ko'));
     }
     return list;
-  }, [categoryVendors, category, multiCats, hallTypeFilter, favOnly, favorites, user, queryTokens, directRegionMatchIds, sort, userPos]);
+  }, [categoryVendors, category, multiCats, favOnly, favorites, user, queryTokens, directRegionMatchIds, sort, userPos]);
   baseFilteredRef.current = baseFiltered;
 
   /** 목록에 실제로 보여 주는 매장 — 지도 영역 필터가 켜져 있으면 그 영역 안의 매장만 */
@@ -637,7 +623,6 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
   const resetFilters = useCallback(() => {
     setQuery('');
     setMultiCats(null);
-    setHallTypeFilter('all');
     setPreserveMapView(false);
     setFavOnly(false);
     setNearby(false);
@@ -662,7 +647,6 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
   const goHome = useCallback(() => {
     setQuery('');
     setMultiCats(null);
-    setHallTypeFilter('all');
     setPreserveMapView(false);
     setFavOnly(false);
     setNearby(false);
@@ -953,8 +937,6 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
       setCategory(next);
       // 업종 드롭다운에서 직접 고르면 추천 마법사의 복수 카테고리 필터는 해제합니다.
       setMultiCats(null);
-      // 예식장을 벗어나면 예식장 종류 보조 필터는 초기화합니다.
-      if (next !== 'hall') setHallTypeFilter('all');
       // 업종을 고르면 결과 화면(목록+지도)을 열고(이미 결과 화면이면 그대로 머묽니다) —
       // 결과 화면에서 업종을 바꿔도 선택 매장이 해제되며 첫 화면으로 튕기지 않습니다.
       if (!isLanding && next !== 'all') setEntered(true);
@@ -1233,38 +1215,6 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
 
             {/* 목록: 모바일 목록 탭에서는 항상 표시, 데스크톱에서는 선택한 매장이 없을 때만 표시 */}
             <div className={selectedVendor ? 'lg:hidden' : undefined}>
-                {category === 'hall' && !multiCats && (
-                  <div
-                    data-testid="hall-type-filter"
-                    role="group"
-                    aria-label="예식장 종류"
-                    className="mb-2.5 inline-flex max-w-full items-center gap-1 rounded-full border border-line bg-white/85 p-1 shadow-[0_1px_2px_rgba(61,28,2,0.04)]"
-                  >
-                    {HALL_TYPE_FILTERS.map((option) => {
-                      const active = hallTypeFilter === option.value;
-                      return (
-                        <button
-                          key={option.value}
-                          type="button"
-                          onClick={() => {
-                            blurActiveTextInput();
-                            // 데스크톱(지도가 옆에 보이는 화면)에서는 보던 지도 범위를 유지한 채 핀만 거릅니다.
-                            const isDesktopLayout = typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches;
-                            setPreserveMapView(isDesktopLayout || mobileView === 'map');
-                            setHallTypeFilter(option.value);
-                          }}
-                          aria-pressed={active}
-                          data-hall-type={option.value}
-                          className={`inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-full px-3 text-[12px] font-semibold transition ${
-                            active ? 'bg-[#8A6400] text-white' : 'text-ink/60 hover:text-ink'
-                          }`}
-                        >
-                          {option.label}
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
                 {multiCats && (
                   <div className="mb-2.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 rounded-2xl border border-line bg-white/80 px-3 py-2">
                     <p className="text-[12px] leading-snug text-ink/65">
