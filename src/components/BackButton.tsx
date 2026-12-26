@@ -9,6 +9,13 @@ interface BackButtonProps {
   /** 뒤로 갈 기록이 없을 때 안전하게 이동할 경로 (기본: 지도 첫 화면) */
   fallbackHref?: string;
   className?: string;
+  /**
+   * 기본 뒤로가기보다 먼저 실행할 처리(선택).
+   * true를 반환하면 그 버튼이 이미 되돌린 것으로 보고 기본 이동(히스토리 뒤로가기·fallback)을 하지 않습니다.
+   * 예: 홈 첫 화면에서 검색해 결과 화면이 된 경우처럼 히스토리에 직전 화면이 없을 때
+   *     검색 상태를 지우고 첫 화면으로 직접 되돌립니다.
+   */
+  onBeforeBack?: () => boolean;
 }
 
 /**
@@ -24,7 +31,7 @@ interface BackButtonProps {
  * - 진입 시 이전 화면의 스크롤 위치가 남아 상단이 헤더에 가려지는 일이 없도록
  *   해시 이동이 없으면 맨 위로 맞춥니다.
  */
-export default function BackButton({ fallbackHref = '/', className = '' }: BackButtonProps) {
+export default function BackButton({ fallbackHref = '/', className = '', onBeforeBack }: BackButtonProps) {
   const router = useRouter();
   const fallbackTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -38,6 +45,7 @@ export default function BackButton({ fallbackHref = '/', className = '' }: BackB
   }, []);
 
   const handleBack = useCallback(() => {
+    if (onBeforeBack?.()) return;
     if (typeof window === 'undefined') {
       router.push(fallbackHref);
       return;
@@ -72,7 +80,7 @@ export default function BackButton({ fallbackHref = '/', className = '' }: BackB
     } else {
       router.push(fallbackHref);
     }
-  }, [router, fallbackHref]);
+  }, [router, fallbackHref, onBeforeBack]);
 
   return (
     <button

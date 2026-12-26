@@ -18,6 +18,7 @@ import { preloadNaverMaps } from '@/lib/naverMaps';
 import {
   clearExplorerState,
   consumeBackNavigationFlag,
+  getPreviousUrl,
   readExplorerState,
   replaceUrlSilently,
   writeExplorerState,
@@ -33,6 +34,7 @@ import type {
   UserPosition,
   Vendor,
 } from '@/lib/types';
+import BackButton from './BackButton';
 import EmptyState from './EmptyState';
 import { currentLoginPath, useAuth } from './AuthProvider';
 import { KakaoBubbleIcon } from './AuthButton';
@@ -559,6 +561,22 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
 
+  /**
+   * 결과 화면(목록·지도)의 `← 이전`.
+   * - 다른 페이지(/recommend 등)에서 넘어왔으면 기본 동작대로 브라우저 히스토리로 그 화면에 돌아갑니다.
+   * - 홈 첫 화면에서 검색·내 위치·찜 목록·공유 링크로 결과 화면에 들어온 경우처럼
+   *   히스토리의 직전 화면이 없거나 직전 화면이 같은 홈(/)이면, 검색어·필터를 지우고 첫 화면으로 되돌립니다.
+   */
+  const handleResultsBack = useCallback(() => {
+    const prev = getPreviousUrl();
+    const prevPath = prev ? prev.split(/[?#]/)[0] : null;
+    if (!prev || prevPath === '/') {
+      goHome();
+      return true;
+    }
+    return false;
+  }, [goHome]);
+
   /** 검색창을 직접 비워 첫 화면으로 돌아가는 경우를 처리 */
   const handleQueryChange = useCallback(
     (value: string) => {
@@ -780,6 +798,12 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
           결과 화면에서는 상단에 기본 크기로. 같은 DOM을 유지해 입력 중 포커스가 끊기지 않습니다.
         */}
         <div className={isLanding ? 'w-full max-w-2xl' : 'mb-4 max-w-3xl'}>
+          {/* 결과 화면(검색·내 위치·찜·공유 링크)에서만 검색창 위에 `← 이전` — 다른 하위 페이지와 같은 모양·간격 */}
+          {!isLanding && (
+            <div className="mb-4">
+              <BackButton fallbackHref="/" onBeforeBack={handleResultsBack} />
+            </div>
+          )}
           {/* 첫 화면: 검색창 위에 브랜드 로고(커플 아이콘 + All That Planner)를 크게 한 번 */}
           {isLanding && (
             <div className="mb-7 flex flex-col items-center justify-center sm:mb-9">
