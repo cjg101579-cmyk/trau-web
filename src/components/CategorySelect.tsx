@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { blurActiveTextInput } from '@/lib/format';
 import type { CategoryChipMeta, CategoryFilter } from '@/lib/types';
 import { IconCheck, IconChevronDown } from './icons';
@@ -14,6 +14,10 @@ interface CategorySelectProps {
 }
 
 const FALLBACK_DOT = '#3D1C02';
+/** 드롭다운 메뉴가 화면 끝에 닿지 않게 남기는 여유 (px) — iPhone 하단 브라우저 바까지 고려 */
+const MENU_VIEWPORT_MARGIN = 16;
+const MENU_TRIGGER_GAP = 8;
+const MENU_MIN_HEIGHT = 120;
 
 /**
  * 검색창 알약 왼쪽 앞쪽의 업종 선택 드롭다운.
@@ -26,6 +30,8 @@ export default function CategorySelect({ options, value, onChange, size = 'defau
   const rootRef = useRef<HTMLDivElement | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
+  /** 화면 아래 공간이 좁으면 위로 펼치거나(maxHeight 로 스크롤) — 하단 항목이 잘리지 않게 */
+  const [placement, setPlacement] = useState<{ up: boolean; maxHeight: number | null }>({ up: false, maxHeight: null });
 
   const current = options.find((option) => option.id === value) ?? options[0];
   const hero = size === 'hero';
@@ -61,6 +67,50 @@ export default function CategorySelect({ options, value, onChange, size = 'defau
       menu.querySelector<HTMLButtonElement>('[aria-checked="true"]') ?? menu.querySelector<HTMLButtonElement>('button');
     target?.focus({ preventScroll: true });
   }, [open]);
+
+  /**
+   * 트리거 아래(또는 위) 실제 보이는 공간을 재어 메뉴 위치를 정합니다.
+   * - iPhone Safari 는 하단 브라우저 바 영역까지 window.innerHeight 에 포함하므로 visualViewport.height 를 우선 사용
+   * - 아래 공간이 부족하면: 위 공간이 더 넓으면 위로 펼치고, 아니면 maxHeight + overflow-y-auto 로 제한
+   */
+  const measurePlacement = useCallback(() => {
+    const trigger = triggerRef.current;
+    if (!trigger) return;
+    const rect = trigger.getBoundingClientRect();
+    const vv = typeof window !== 'undefined' ? window.visualViewport : null;
+    const viewportTop = vv ? vv.offsetTop : 0;
+    const viewportBottom = vv ? vv.offsetTop + vv.height : window.innerHeight;
+    const spaceBelow = viewportBottom - rect.bottom - MENU_TRIGGER_GAP - MENU_VIEWPORT_MARGIN;
+    const spaceAbove = rect.top - viewportTop - MENU_TRIGGER_GAP - MENU_VIEWPORT_MARGIN;
+    const menu = menuRef.current;
+    const needed = menu ? menu.scrollHeight : options.length * 32 + 12;
+    if (needed <= spaceBelow) {
+      setPlacement({ up: false, maxHeight: null });
+    } else if (needed <= spaceAbove && spaceAbove > spaceBelow) {
+      setPlacement({ up: true, maxHeight: null });
+    } else if (spaceBelow >= spaceAbove) {
+      setPlacement({ up: false, maxHeight: Math.max(MENU_MIN_HEIGHT, Math.floor(spaceBelow)) });
+    } else {
+      setPlacement({ up: true, maxHeight: Math.max(MENU_MIN_HEIGHT, Math.floor(spaceAbove)) });
+    }
+  }, [options.length]);
+
+  /* 메뉴가 그려진 직후(페인트 전) 위치를 재고, 열려 있는 동안 화면 크기·회전·주소창 변화에도 다시 맞춥니다 */
+  useLayoutEffect(() => {
+    if (!open) return;
+    measurePlacement();
+    const raf = requestAnimationFrame(measurePlacement);
+    const onResize = () => measurePlacement();
+    window.addEventListener('resize', onResize);
+    window.visualViewport?.addEventListener('resize', onResize);
+    window.visualViewport?.addEventListener('scroll', onResize);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('resize', onResize);
+      window.visualViewport?.removeEventListener('resize', onResize);
+      window.visualViewport?.removeEventListener('scroll', onResize);
+    };
+  }, [open, measurePlacement]);
 
   if (!current) return null;
 
@@ -147,7 +197,12 @@ export default function CategorySelect({ options, value, onChange, size = 'defau
                 : (currentIndex - 1 + items.length) % items.length;
             items[nextIndex]?.focus();
           }}
-          className="animate-fade-in absolute left-0 top-[calc(100%+8px)] z-50 min-w-[240px] rounded-2xl border border-line bg-white p-1.5 shadow-lift"
+          data-testid="category-select-menu"
+          data-placement={placement.up ? 'up' : 'down'}
+          className={`animate-fade-in absolute left-0 z-50 min-w-[240px] rounded-2xl border border-line bg-white p-1.5 shadow-lift ${
+            placement.up ? 'bottom-[calc(100%+8px)]' : 'top-[calc(100%+8px)]'
+          } ${placement.maxHeight ? 'overscroll-contain overflow-y-auto' : ''}`}
+          style={placement.maxHeight ? { maxHeight: placement.maxHeight } : undefined}
         >
           {options.map((option) => {
             const selected = option.id === value;
@@ -159,7 +214,7 @@ export default function CategorySelect({ options, value, onChange, size = 'defau
                 aria-checked={selected}
                 data-category-id={option.id}
                 onClick={() => handleSelect(option.id)}
-                className={`flex w-full touch-manipulation items-center gap-2 rounded-xl px-2.5 py-2.5 text-left text-[13px] transition ${
+                className={`flex w-full touch-manipulation items-center gap-2 rounded-xl px-2.5 py-2 text-left text-[13px] leading-tight transition ${
                   selected
                     ? 'bg-ivory font-semibold text-ink'
                     : 'font-medium text-ink/75 hover:bg-ivory/60 hover:text-ink'

@@ -1,9 +1,13 @@
 import type { Metadata } from 'next';
 import BackButton from '@/components/BackButton';
+import type { AdminVendorOption } from '@/components/AdminVendorSearchInput';
 import Footer from '@/components/Footer';
 import SiteHeader from '@/components/SiteHeader';
 import ContactForm from '@/components/ContactForm';
+import { CATEGORIES, CATEGORY_BY_ID } from '@/config/categories';
 import { getContactEmail, WEB3FORMS_KEY } from '@/lib/env';
+import { shortRegion } from '@/lib/summary';
+import { getVendorsByCategory } from '@/lib/vendors';
 
 export const metadata: Metadata = {
   description: '결혼 준비, 어디가 좋을지 어디가 좋은지',
@@ -12,6 +16,16 @@ export const metadata: Metadata = {
 
 export default function ContactPage() {
   const contactEmail = getContactEmail();
+  // 입점·제휴 문의 → '쿠폰 등록'에서 이미 등록된 매장만 고를 수 있도록 전체 매장 검색 목록을 넘깁니다 (발음 검색 포함)
+  const vendors: AdminVendorOption[] = CATEGORIES.flatMap((category) =>
+    getVendorsByCategory(category.id).map((vendor) => ({
+      id: vendor.id,
+      name: vendor.name,
+      region: shortRegion(vendor),
+      address: vendor.address,
+      category: CATEGORY_BY_ID[vendor.category]?.label ?? '',
+    })),
+  );
 
   return (
     <div className="flex min-h-dvh flex-col bg-ivory">
@@ -25,7 +39,7 @@ export default function ContactPage() {
         </p>
 
         <div className="mt-5">
-          <ContactForm contactEmail={contactEmail} web3formsKey={WEB3FORMS_KEY} />
+          <ContactForm contactEmail={contactEmail} web3formsKey={WEB3FORMS_KEY} vendors={vendors} />
         </div>
       </main>
       <Footer />

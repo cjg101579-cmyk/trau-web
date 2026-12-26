@@ -10,6 +10,7 @@ import { telHref } from '@/lib/format';
 import { shareVendor } from '@/lib/share';
 import type { Vendor } from '@/lib/types';
 import { currentLoginPath, useAuth } from './AuthProvider';
+import CouponStackingBadge from './CouponStackingBadge';
 import { useCoupons } from './CouponsProvider';
 import { useFavoritesStore } from './FavoritesProvider';
 import { IconCheck, IconClose, IconExternalLink, IconHeart, IconHeartFilled, IconInstagramCamera, IconNavigation, IconPhone, IconShare, IconTicket } from './icons';
@@ -392,6 +393,9 @@ export default function VendorActions({ vendor, isFavorite, onToggleFavorite, on
             <span className="text-[11.5px] text-ink/55">
               {singleCoupon.summary ?? `${singleCoupon.badge} · ${singleCoupon.maxDiscount}`} · 발급일로부터 3개월
             </span>
+            <span className="mt-1 flex justify-center">
+              <CouponStackingBadge allowStacking={singleCoupon.allowStacking} testId="coupon-offer-stacking-badge" />
+            </span>
           </p>
         )}
         {singleCoupon && singleClaimed && !singleUsed ? (
@@ -591,6 +595,7 @@ export default function VendorActions({ vendor, isFavorite, onToggleFavorite, on
                             >
                               {coupon.badge}
                             </span>
+                            <CouponStackingBadge allowStacking={coupon.allowStacking} testId="coupon-sheet-stacking-badge" />
                           </div>
                           <p
                             className={`mt-2 break-words text-[14.5px] font-bold leading-snug ${

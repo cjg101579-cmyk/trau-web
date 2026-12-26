@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import AdminVendorSearchInput, { type AdminVendorOption } from '@/components/AdminVendorSearchInput';
+import CouponStackingBadge from '@/components/CouponStackingBadge';
 import {
   IconCheck,
   IconClose,
@@ -38,6 +39,8 @@ interface FormState {
   minSpend: string;
   maxDiscount: string;
   conditions: string;
+  /** 다른 쿠폰과 중복 사용 가능 여부 (기본 false = 중복 사용 불가) */
+  allowStacking: boolean;
 }
 
 const EMPTY_FORM: FormState = {
@@ -50,6 +53,7 @@ const EMPTY_FORM: FormState = {
   minSpend: '',
   maxDiscount: '',
   conditions: '',
+  allowStacking: false,
 };
 
 const BENEFIT_OPTIONS: { value: CouponBenefitType; label: string }[] = [
@@ -145,6 +149,7 @@ function formToInput(form: FormState, isActive: boolean): CouponInput {
     max_discount: form.benefitType === 'percent' ? positiveInt(form.maxDiscount) : null,
     conditions: form.conditions.trim() ? form.conditions.trim() : null,
     is_active: isActive,
+    allow_stacking: form.allowStacking,
   };
 }
 
@@ -240,6 +245,7 @@ export default function AdminCouponsPanel({ vendors, email }: AdminCouponsPanelP
       minSpend: coupon.min_spend != null ? String(coupon.min_spend) : '',
       maxDiscount: coupon.max_discount != null ? String(coupon.max_discount) : '',
       conditions: coupon.conditions ?? '',
+      allowStacking: coupon.allow_stacking === true,
     });
     setVendorQuery(coupon.vendor_name);
     setFormError('');
@@ -291,12 +297,13 @@ export default function AdminCouponsPanel({ vendors, email }: AdminCouponsPanelP
     }
 
     const saved = result.coupon;
+    const stackingNote = result.allowStackingUnsupported ? ' (중복 사용 설정은 Supabase SQL 실행 후 반영)' : '';
     if (editingId) {
       setCoupons((list) => list.map((item) => (item.id === saved.id ? saved : item)));
-      showToast('쿠폰을 수정했어요.');
+      showToast(`쿠폰을 수정했어요.${stackingNote}`);
     } else {
       setCoupons((list) => [saved, ...list]);
-      showToast('쿠폰을 등록했어요.');
+      showToast(`쿠폰을 등록했어요.${stackingNote}`);
     }
     notifyCouponsUpdated();
     resetForm();
@@ -623,7 +630,50 @@ export default function AdminCouponsPanel({ vendors, email }: AdminCouponsPanelP
               </p>
             </div>
 
-            {/* 6) 상세 조건 */}
+            {/* 6) 다른 쿠폰과 중복 사용 가능 여부 — 기본 OFF(중복 사용 불가) */}
+            <div>
+              <span className={fieldLabel} id="admin-stacking-label">
+                다른 쿠폰과 중복 사용
+              </span>
+              <div className="mt-1.5 flex items-center justify-between gap-3 rounded-2xl border border-line bg-white px-3.5 py-3">
+                <div className="min-w-0">
+                  <p
+                    data-testid="allow-stacking-state"
+                    className={`text-[13px] font-semibold ${form.allowStacking ? 'text-emerald-800' : 'text-ink/75'}`}
+                  >
+                    {form.allowStacking ? '중복 사용 가능' : '중복 사용 불가'}
+                  </p>
+                  <p className="mt-0.5 text-[11.5px] leading-relaxed text-ink/50">
+                    {form.allowStacking
+                      ? '같은 매장의 다른 쿠폰과 함께 사용할 수 있어요.'
+                      : '기본값 — 같은 매장의 다른 쿠폰과 함께 사용할 수 없어요.'}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={form.allowStacking}
+                  aria-labelledby="admin-stacking-label"
+                  data-testid="allow-stacking-toggle"
+                  onClick={() => setForm((prev) => ({ ...prev, allowStacking: !prev.allowStacking }))}
+                  className="inline-flex shrink-0 items-center rounded-full px-1 py-1 transition disabled:opacity-50"
+                >
+                  <span
+                    className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition ${
+                      form.allowStacking ? 'border-emerald-600 bg-emerald-600' : 'border-line-strong bg-ink/10'
+                    }`}
+                  >
+                    <span
+                      className={`absolute top-1/2 h-4 w-4 -translate-y-1/2 rounded-full bg-white shadow transition-all ${
+                        form.allowStacking ? 'left-[22px]' : 'left-[3px]'
+                      }`}
+                    />
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            {/* 7) 상세 조건 */}
             <label className={fieldLabel}>
               상세 조건
               <span className="ml-1 text-[11.5px] font-normal text-ink/45">선택</span>
@@ -637,7 +687,7 @@ export default function AdminCouponsPanel({ vendors, email }: AdminCouponsPanelP
               />
             </label>
 
-            {/* 7) 유효기간 고정 안내 */}
+            {/* 8) 유효기간 고정 안내 */}
             <p className="flex items-start gap-1.5 rounded-2xl border border-line bg-ivory/50 px-3.5 py-3 text-[12px] leading-relaxed text-brass-ink">
               <IconInfo className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brass" />
               <span>
@@ -747,9 +797,12 @@ export default function AdminCouponsPanel({ vendors, email }: AdminCouponsPanelP
                         </span>
                       </div>
 
-                      <p className={`mt-2 text-[13px] font-medium ${active ? 'text-[#7A4E00]' : 'text-ink/45'}`}>
-                        {benefit.summary}
-                      </p>
+                      <div className="mt-2 flex flex-wrap items-center gap-2">
+                        <p className={`text-[13px] font-medium ${active ? 'text-[#7A4E00]' : 'text-ink/45'}`}>
+                          {benefit.summary}
+                        </p>
+                        <CouponStackingBadge allowStacking={coupon.allow_stacking} testId="admin-coupon-stacking-badge" />
+                      </div>
 
                       <dl className="mt-2.5 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-[12px] leading-relaxed">
                         <dt className="text-ink/45">최소 이용 금액</dt>

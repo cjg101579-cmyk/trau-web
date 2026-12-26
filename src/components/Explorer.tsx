@@ -995,7 +995,7 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
       <main
         className={
           isLanding
-            ? 'animate-fade-in flex flex-1 items-center justify-center px-4 sm:px-6'
+            ? 'animate-fade-in flex flex-1 items-center justify-center px-4 pb-28 sm:px-6 sm:pb-20'
             : 'mx-auto w-full max-w-[1520px] flex-1 px-4 pb-8 pt-5 sm:px-6 sm:pt-6 lg:px-8'
         }
       >

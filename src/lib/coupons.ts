@@ -50,6 +50,8 @@ export interface SupabaseCoupon {
   max_discount: number | null;
   conditions: string | null;
   is_active: boolean;
+  /** 다른 쿠폰과 중복 사용 가능 여부 (컬럼이 없으면 false 로 읽습니다) */
+  allow_stacking: boolean;
   created_at: string;
   updated_at: string;
 }
@@ -66,6 +68,8 @@ export interface CouponInput {
   max_discount: number | null;
   conditions: string | null;
   is_active: boolean;
+  /** 다른 쿠폰과 중복 사용 가능 여부 — allow_stacking 컬럼이 생기기 전에는 자동으로 빼고 저장합니다 */
+  allow_stacking?: boolean;
 }
 
 export interface CouponsFetchResult {
@@ -79,6 +83,8 @@ export interface CouponMutationResult {
   coupon: SupabaseCoupon | null;
   tableMissing: boolean;
   error: string | null;
+  /** allow_stacking 컬럼이 아직 없어서 중복 사용 설정만 빼고 저장했을 때 true */
+  allowStackingUnsupported?: boolean;
 }
 
 type SupabaseErrorLike = { code?: string | null; message?: string | null } | null | undefined;
@@ -173,6 +179,7 @@ export function couponToVendorCoupon(coupon: SupabaseCoupon): VendorCoupon {
     benefitLabel: benefit.benefitLabel,
     minPurchase: typeof minSpend === 'number' && minSpend > 0 ? `${formatWon(minSpend)} 이상` : '제한 없음',
     condition: conditions || '별도 조건 없음',
+    allowStacking: coupon.allow_stacking === true,
   };
 }
 
@@ -201,6 +208,7 @@ function normalizeCouponRow(row: unknown): SupabaseCoupon | null {
     max_discount: numOrNull(record.max_discount),
     conditions: typeof record.conditions === 'string' ? record.conditions : null,
     is_active: record.is_active !== false,
+    allow_stacking: record.allow_stacking === true,
     created_at: typeof record.created_at === 'string' ? record.created_at : '',
     updated_at: typeof record.updated_at === 'string' ? record.updated_at : '',
   };
@@ -277,14 +285,39 @@ function describeMutationError(error: SupabaseErrorLike): { tableMissing: boolea
   return { tableMissing: false, error: '저장하지 못했어요. 잠시 후 다시 시도해 주세요.' };
 }
 
+/** allow_stacking 컬럼이 아직 없을 때 나는 오류인지 (PGRST204 / schema cache) */
+function isMissingStackingColumnError(error: SupabaseErrorLike): boolean {
+  if (!error) return false;
+  const code = (error.code ?? '').trim();
+  const message = (error.message ?? '').toLowerCase();
+  if (!message.includes('allow_stacking')) return false;
+  return code === 'PGRST204' || message.includes('schema cache') || message.includes('does not exist');
+}
+
+/** allow_stacking 컬럼이 아직 없으면 그 필드만 빼고 다시 보냅니다 */
+function withoutStacking(input: Partial<CouponInput>): Partial<CouponInput> {
+  const next: Partial<CouponInput> = { ...input };
+  delete next.allow_stacking;
+  return next;
+}
+
 export async function createCoupon(input: CouponInput): Promise<CouponMutationResult> {
   try {
-    const { data, error } = await getSupabase().from('coupons').insert(input).select().single();
+    const supabase = getSupabase();
+    let payload: CouponInput = input;
+    let { data, error } = await supabase.from('coupons').insert(payload).select().single();
+    let allowStackingUnsupported = false;
+    if (error && payload.allow_stacking !== undefined && isMissingStackingColumnError(error)) {
+      // Supabase SQL(coupon_enhancements.sql) 실행 전 — 중복 사용 설정만 빼고 저장
+      payload = withoutStacking(payload) as CouponInput;
+      allowStackingUnsupported = true;
+      ({ data, error } = await supabase.from('coupons').insert(payload).select().single());
+    }
     if (error) {
       const described = describeMutationError(error);
       return { coupon: null, ...described };
     }
-    return { coupon: normalizeCouponRow(data), tableMissing: false, error: null };
+    return { coupon: normalizeCouponRow(data), tableMissing: false, error: null, allowStackingUnsupported };
   } catch {
     return { coupon: null, tableMissing: false, error: '저장하지 못했어요. 잠시 후 다시 시도해 주세요.' };
   }
@@ -292,12 +325,20 @@ export async function createCoupon(input: CouponInput): Promise<CouponMutationRe
 
 export async function updateCoupon(id: string, input: Partial<CouponInput>): Promise<CouponMutationResult> {
   try {
-    const { data, error } = await getSupabase().from('coupons').update(input).eq('id', id).select().single();
+    const supabase = getSupabase();
+    let payload = input;
+    let { data, error } = await supabase.from('coupons').update(payload).eq('id', id).select().single();
+    let allowStackingUnsupported = false;
+    if (error && payload.allow_stacking !== undefined && isMissingStackingColumnError(error)) {
+      payload = withoutStacking(payload);
+      allowStackingUnsupported = true;
+      ({ data, error } = await supabase.from('coupons').update(payload).eq('id', id).select().single());
+    }
     if (error) {
       const described = describeMutationError(error);
       return { coupon: null, ...described };
     }
-    return { coupon: normalizeCouponRow(data), tableMissing: false, error: null };
+    return { coupon: normalizeCouponRow(data), tableMissing: false, error: null, allowStackingUnsupported };
   } catch {
     return { coupon: null, tableMissing: false, error: '수정하지 못했어요. 잠시 후 다시 시도해 주세요.' };
   }
@@ -352,6 +393,8 @@ export interface ClaimedCoupon {
   userName?: string;
   /** 발급 당시 이메일 스냅샷 (없으면 null) */
   userEmail?: string | null;
+  /** 고객이 받은 쿠폰함에서 '목록에서 숨기기'를 누른 시각 (ISO) — null/없음이면 표시 중 */
+  hiddenAt?: string | null;
 }
 
 /** 받은 쿠폰 + 쿠폰 정의(config)를 합친 화면용 모델 */
@@ -436,6 +479,7 @@ function readRaw(userId: string): ClaimedCoupon[] {
       if (typeof record.couponTitle === 'string' && record.couponTitle) claimed.couponTitle = record.couponTitle;
       if (typeof record.userName === 'string' && record.userName) claimed.userName = record.userName;
       if (typeof record.userEmail === 'string' && record.userEmail) claimed.userEmail = record.userEmail;
+      if (typeof record.hiddenAt === 'string' && record.hiddenAt) claimed.hiddenAt = record.hiddenAt;
       result.push(claimed);
     }
     return result;
@@ -473,6 +517,8 @@ export function getClaimedCouponViews(
 ): ClaimedCouponView[] {
   const views: ClaimedCouponView[] = [];
   for (const claimed of getClaimedCoupons(userId)) {
+    // 목록에서 숨긴 쿠폰은 /coupons·배지에서 빠집니다 (기록·정산·리뷰 자격·중복 발급 방지는 그대로)
+    if (claimed.hiddenAt) continue;
     const coupon = lookup(claimed.couponId);
     const expiry = getCouponExpiryDate(claimed.claimedAt);
     const expiresAt = claimed.expiresAt ?? (expiry ?? new Date(claimed.claimedAt)).toISOString();
@@ -593,14 +639,38 @@ export function redeemCoupon(userId: string, couponId: string): ClaimedCoupon | 
   return redeemed;
 }
 
-/** 받은 쿠폰 수 (프로필 배지 · /coupons 제목 옆 숫자) — 쿠폰이 삭제돼도 스냅샷으로 보이므로 모두 셉니다 */
-export function countClaimedCoupons(userId: string, _lookup: CouponLookup = getCouponById): number {
-  return readRaw(userId).length;
+/**
+ * 받은 쿠폰을 목록에서 숨깁니다(소프트 숨김).
+ * - localStorage 에 hiddenAt 을 남겨 /coupons 와 헤더 배지에서 즉시 빠지고,
+ * - public.coupon_claims.hidden_by_user_at 에도 기록해 폰 ↔ PC 가 같습니다.
+ * - 행 자체는 지우지 않아(삭제 요청 없음) 정산·리뷰 자격·중복 발급 방지는 그대로 유지됩니다.
+ * - 아직 SQL(coupon_enhancements.sql) 실행 전이거나 네트워크가 실패해도 localStorage 숨김으로 계속 동작합니다.
+ */
+export function hideCoupon(userId: string, couponId: string): ClaimedCoupon | null {
+  if (!userId || !couponId) return null;
+  const list = readRaw(userId);
+  const index = list.findIndex((item) => item.couponId === couponId);
+  if (index < 0) return null;
+  const current = list[index];
+  if (current.hiddenAt) return current;
+  const hiddenAt = new Date().toISOString();
+  const hidden: ClaimedCoupon = { ...current, hiddenAt };
+  const next = [...list];
+  next[index] = hidden;
+  writeRaw(userId, next);
+  notifyChanged();
+  void hideClaimOnServer(userId, couponId, hiddenAt);
+  return hidden;
 }
 
-/** 아직 사용하지 않은 쿠폰 수 — 쿠폰이 삭제돼도 스냅샷으로 보이므로 모두 셉니다 */
+/** 받은 쿠폰 수 (프로필 배지 · /coupons 제목 옆 숫자) — 목록에서 숨긴 쿠폰은 세지 않습니다 */
+export function countClaimedCoupons(userId: string, _lookup: CouponLookup = getCouponById): number {
+  return readRaw(userId).filter((item) => !item.hiddenAt).length;
+}
+
+/** 아직 사용하지 않은 쿠폰 수 — 목록에서 숨긴 쿠폰은 세지 않습니다 */
 export function countUnusedCoupons(userId: string, _lookup: CouponLookup = getCouponById): number {
-  return readRaw(userId).filter((item) => !item.usedAt).length;
+  return readRaw(userId).filter((item) => !item.usedAt && !item.hiddenAt).length;
 }
 
 /* ───────────────────────── 발급·사용 추적 (Supabase public.coupon_claims) ───────────────────────── */
@@ -649,6 +719,8 @@ export interface CouponClaimRow {
   claimed_at: string;
   expires_at: string;
   used_at: string | null;
+  /** 고객이 받은 쿠폰함에서 숨긴 시각 (컬럼이 없으면 null) */
+  hidden_by_user_at?: string | null;
 }
 
 export interface CouponClaimsFetchResult {
@@ -690,6 +762,8 @@ function normalizeClaimRow(row: unknown): CouponClaimRow | null {
     claimed_at: text(record.claimed_at),
     expires_at: text(record.expires_at),
     used_at: typeof record.used_at === 'string' && record.used_at ? record.used_at : null,
+    hidden_by_user_at:
+      typeof record.hidden_by_user_at === 'string' && record.hidden_by_user_at ? record.hidden_by_user_at : null,
   };
 }
 
@@ -758,6 +832,7 @@ function claimRowToLocal(row: CouponClaimRow): ClaimedCoupon {
   };
   if (row.user_name) claim.userName = row.user_name;
   if (row.user_email) claim.userEmail = row.user_email;
+  if (row.hidden_by_user_at) claim.hiddenAt = row.hidden_by_user_at;
   return claim;
 }
 
@@ -774,6 +849,7 @@ function mergeClaim(existing: ClaimedCoupon | undefined, incoming: ClaimedCoupon
   if (incoming.couponTitle) merged.couponTitle = incoming.couponTitle;
   if (incoming.userName) merged.userName = incoming.userName;
   if (incoming.userEmail) merged.userEmail = incoming.userEmail;
+  if (incoming.hiddenAt) merged.hiddenAt = incoming.hiddenAt;
   return merged;
 }
 
@@ -838,8 +914,9 @@ async function pushClaimToServer(
       const { data, error } = await getSupabase().from('coupon_claims').insert(payload).select();
       if (!error) {
         const row = Array.isArray(data) ? normalizeClaimRow(data[0]) : null;
-        if (row) upsertLocalClaim(userId, { ...claimRowToLocal(row), usedAt: claim.usedAt });
+        if (row) upsertLocalClaim(userId, { ...claimRowToLocal(row), usedAt: claim.usedAt, hiddenAt: claim.hiddenAt ?? null });
         if (claim.usedAt) await redeemClaimOnServer(userId, claim.couponId, claim.usedAt);
+        if (claim.hiddenAt) await hideClaimOnServer(userId, claim.couponId, claim.hiddenAt);
         return { tableMissing: false, error: null };
       }
       const errorRecord = error as { code?: string | null; message?: string | null; details?: string | null };
@@ -854,7 +931,12 @@ async function pushClaimToServer(
       if (errorRecord.code === '23505') {
         // 한 사용자당 쿠폰 1장 — 이미 받은 기록이니 서버 행을 그대로 가져와 맞춥니다
         const existing = await fetchSingleClaim(userId, claim.couponId);
-        if (existing) upsertLocalClaim(userId, claimRowToLocal(existing));
+        if (existing) {
+          upsertLocalClaim(userId, claimRowToLocal(existing));
+          if (claim.hiddenAt && !existing.hidden_by_user_at) {
+            await hideClaimOnServer(userId, claim.couponId, claim.hiddenAt);
+          }
+        }
         return { tableMissing: false, error: null };
       }
       if (isCouponClaimsTableMissing(error)) return { tableMissing: true, error: null };
@@ -908,6 +990,49 @@ async function redeemClaimOnServer(
   }
 }
 
+/** hidden_by_user_at 컬럼이 아직 없을 때 나는 오류인지 (PGRST204 / schema cache) */
+function isMissingHiddenColumnError(error: SupabaseErrorLike): boolean {
+  if (!error) return false;
+  const code = (error.code ?? '').trim();
+  const message = (error.message ?? '').toLowerCase();
+  if (code === 'PGRST204' && message.includes('hidden_by_user_at')) return true;
+  return message.includes('hidden_by_user_at') && (message.includes('schema cache') || message.includes('does not exist'));
+}
+
+/**
+ * 숨김 시각을 public.coupon_claims 에 기록 (hidden_by_user_at is null 인 내 행만, 한 방향).
+ * - SQL(coupon_enhancements.sql) 실행 전이면 컬럼이 없어 조용히 건너뜁니다 (localStorage 숨김으로 동작).
+ * - DELETE 는 하지 않습니다.
+ */
+async function hideClaimOnServer(
+  userId: string,
+  couponId: string,
+  hiddenAt: string,
+): Promise<{ tableMissing: boolean; columnMissing: boolean; error: string | null }> {
+  if (!userId || !couponId) return { tableMissing: false, columnMissing: false, error: null };
+  try {
+    const { data, error } = await getSupabase()
+      .from('coupon_claims')
+      .update({ hidden_by_user_at: hiddenAt })
+      .eq('user_id', userId)
+      .eq('coupon_id', couponId)
+      .is('hidden_by_user_at', null)
+      .select();
+    if (error) {
+      if (isCouponClaimsTableMissing(error)) return { tableMissing: true, columnMissing: false, error: null };
+      if (isMissingHiddenColumnError(error)) return { tableMissing: false, columnMissing: true, error: null };
+      return { tableMissing: false, columnMissing: false, error: error.message ?? null };
+    }
+    if (Array.isArray(data) && data.length > 0) {
+      const row = normalizeClaimRow(data[0]);
+      if (row) upsertLocalClaim(userId, claimRowToLocal(row));
+    }
+    return { tableMissing: false, columnMissing: false, error: null };
+  } catch (cause) {
+    return { tableMissing: false, columnMissing: false, error: cause instanceof Error ? cause.message : null };
+  }
+}
+
 export interface CouponClaimsHydrateResult {
   tableMissing: boolean;
   error: string | null;
@@ -932,12 +1057,17 @@ export async function hydrateCouponClaims(userId: string): Promise<CouponClaimsH
   const next = new Map<string, ClaimedCoupon>();
   for (const item of readRaw(userId)) next.set(item.couponId, item);
   const remoteIds = new Set<string>();
+  const toHideOnServer: { couponId: string; hiddenAt: string }[] = [];
   let changed = false;
   let merged = 0;
   for (const row of result.claims) {
     remoteIds.add(row.coupon_id);
     const existing = next.get(row.coupon_id);
     const combined = mergeClaim(existing, claimRowToLocal(row));
+    if (combined.hiddenAt && !row.hidden_by_user_at) {
+      // 다른 기기에서 로컬로만 숨긴 상태 — 서버에도 숨김 시각을 남깁니다
+      toHideOnServer.push({ couponId: row.coupon_id, hiddenAt: combined.hiddenAt });
+    }
     if (!existing || JSON.stringify(existing) !== JSON.stringify(combined)) {
       next.set(row.coupon_id, combined);
       changed = true;
@@ -959,6 +1089,9 @@ export async function hydrateCouponClaims(userId: string): Promise<CouponClaimsH
   if (changed) {
     writeRaw(userId, [...next.values()]);
     notifyChanged();
+  }
+  for (const target of toHideOnServer) {
+    await hideClaimOnServer(userId, target.couponId, target.hiddenAt);
   }
   let pushed = 0;
   for (const claim of toPush) {

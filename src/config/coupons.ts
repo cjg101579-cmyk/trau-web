@@ -23,6 +23,8 @@ export interface VendorCoupon {
   benefitLabel?: string;
   minPurchase: string;
   condition: string;
+  /** 다른 쿠폰과 중복 사용 가능 여부 — 없으면 false(중복 사용 불가) */
+  allowStacking?: boolean;
 }
 
 export const VENDOR_COUPONS: readonly VendorCoupon[] = [];

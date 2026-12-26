@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { IconCheck, IconSearch } from '@/components/icons';
 import { compactSearchText, vendorSearchHaystack } from '@/lib/phonetics';
 
@@ -27,6 +27,8 @@ interface AdminVendorSearchInputProps {
   hint?: string;
   inputId?: string;
   testIdPrefix?: string;
+  /** 검색 결과가 없을 때 안내 문구 아래에 함께 보여 줄 내용 (예: '신규 입점으로 신청해 주세요' 버튼) */
+  noResultsExtra?: ReactNode;
 }
 
 /**
@@ -46,6 +48,7 @@ export default function AdminVendorSearchInput({
   hint,
   inputId = 'admin-vendor-search',
   testIdPrefix = 'vendor',
+  noResultsExtra,
 }: AdminVendorSearchInputProps) {
   const [open, setOpen] = useState(false);
   const [highlight, setHighlight] = useState(0);
@@ -161,7 +164,8 @@ export default function AdminVendorSearchInput({
         >
           {results.length === 0 ? (
             <li className="px-3 py-3 text-[12.5px] text-ink/55">
-              검색 결과가 없어요. 매장명이나 지역을 다르게 입력해 보세요.
+              <p>검색 결과가 없어요. 매장명이나 지역을 다르게 입력해 보세요.</p>
+              {noResultsExtra ? <div className="mt-2">{noResultsExtra}</div> : null}
             </li>
           ) : (
             results.map((vendor, index) => (

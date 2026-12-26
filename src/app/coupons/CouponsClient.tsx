@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import BackButton from '@/components/BackButton';
+import CouponStackingBadge from '@/components/CouponStackingBadge';
 import Footer from '@/components/Footer';
 import SiteHeader from '@/components/SiteHeader';
 import { useAuth } from '@/components/AuthProvider';
@@ -13,6 +14,7 @@ import {
   COUPONS_CHANGED_EVENT,
   ensureCouponCodes,
   getClaimedCouponViews,
+  hideCoupon,
   redeemCoupon,
   type ClaimedCouponView,
 } from '@/lib/coupons';
@@ -65,6 +67,8 @@ export default function CouponsClient() {
   const [syncedUserId, setSyncedUserId] = useState<string | null | undefined>(undefined);
   /** '사용 완료 처리' 확인 모달을 열어 둔 쿠폰 */
   const [pendingRedeem, setPendingRedeem] = useState<ClaimedCouponView | null>(null);
+  /** '목록에서 숨기기' 1단계 인라인 확인을 열어 둔 쿠폰 id */
+  const [pendingHide, setPendingHide] = useState<string | null>(null);
   const [notice, setNotice] = useState('');
   const cancelButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -133,6 +137,15 @@ export default function CouponsClient() {
     setPendingRedeem(null);
     refresh();
     if (result?.usedAt) setNotice('쿠폰을 사용 완료 처리했어요.');
+  };
+
+  /** 인라인 확인 후 '목록에서 숨기기' — 행은 그대로 두고 hiddenAt 만 남깁니다 (삭제 요청 없음) */
+  const handleConfirmHide = (couponId: string) => {
+    if (!user) return;
+    const result = hideCoupon(user.id, couponId);
+    setPendingHide(null);
+    refresh();
+    if (result?.hiddenAt) setNotice('받은 쿠폰 목록에서 숨겼어요.');
   };
 
   const listReady = !loading && !couponsLoading && !(user && syncedUserId !== user.id);
@@ -215,9 +228,14 @@ export default function CouponsClient() {
                       </div>
 
                       <div className="px-5 pb-5 pt-4">
-                        <p className={`text-[16.5px] font-bold leading-snug ${inactive ? 'text-ink/55' : 'text-ink'}`}>
-                          {coupon.title}
-                        </p>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <p className={`min-w-0 text-[16.5px] font-bold leading-snug ${inactive ? 'text-ink/55' : 'text-ink'}`}>
+                            {coupon.title}
+                          </p>
+                          {!snapshotOnly ? (
+                            <CouponStackingBadge allowStacking={coupon.allowStacking} testId="coupon-ticket-stacking-badge" />
+                          ) : null}
+                        </div>
 
                         {snapshotOnly ? (
                           <p
@@ -315,6 +333,48 @@ export default function CouponsClient() {
                             사용 완료 처리
                           </button>
                         )}
+
+                        {/* 목록에서 숨기기 — 1단계 인라인 확인. 기록·정산·리뷰 자격은 그대로 남습니다 */}
+                        <div className="mt-2 flex justify-end">
+                          {pendingHide === item.couponId ? (
+                            <div
+                              data-testid="coupon-hide-confirm-box"
+                              className="flex w-full flex-col items-end gap-2 rounded-2xl border border-line bg-sand/40 px-3.5 py-2.5 sm:flex-row sm:items-center sm:justify-between"
+                            >
+                              <span className="text-[11.5px] leading-relaxed text-ink/65">
+                                이 쿠폰을 목록에서 숨길까요? 사용 기록·정산에는 그대로 남아요.
+                              </span>
+                              <span className="flex shrink-0 items-center gap-1.5">
+                                <button
+                                  type="button"
+                                  data-testid="coupon-hide-cancel"
+                                  onClick={() => setPendingHide(null)}
+                                  className="inline-flex h-8 items-center justify-center rounded-full border border-line-strong bg-white px-3 text-[11.5px] font-medium text-ink transition hover:border-brass/50 hover:text-brass-ink"
+                                >
+                                  취소
+                                </button>
+                                <button
+                                  type="button"
+                                  data-testid="coupon-hide-confirm"
+                                  onClick={() => handleConfirmHide(item.couponId)}
+                                  className="inline-flex h-8 items-center justify-center rounded-full bg-ink px-3 text-[11.5px] font-semibold text-ivory transition hover:bg-ink-soft active:scale-[0.98]"
+                                >
+                                  목록에서 숨기기
+                                </button>
+                              </span>
+                            </div>
+                          ) : (
+                            <button
+                              type="button"
+                              data-testid="coupon-hide-button"
+                              onClick={() => setPendingHide(item.couponId)}
+                              aria-label={`${coupon.vendorName} 쿠폰을 목록에서 숨기기`}
+                              className="inline-flex h-8 items-center rounded-full px-2 text-[11.5px] font-medium text-ink/45 transition hover:bg-ink/5 hover:text-ink/75"
+                            >
+                              삭제
+                            </button>
+                          )}
+                        </div>
                       </div>
                     </article>
                   </li>
