@@ -271,7 +271,7 @@ export default function AuthButton({ siteName = 'All That Planner' }: AuthButton
         aria-haspopup="menu"
         aria-expanded={menuOpen}
         aria-label={`내 프로필 — ${user.nickname}`}
-        className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full border border-line-strong bg-white/80 py-1 pl-1 pr-1.5 text-[12.5px] font-medium text-ink/85 transition hover:border-brass/50 hover:text-ink sm:h-10 sm:gap-2 sm:pr-3 sm:text-[13px]"
+        className="inline-flex h-9 shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-line-strong bg-white/80 py-1 pl-1 pr-1.5 text-[12.5px] font-medium text-ink/85 transition hover:border-brass/50 hover:text-ink sm:h-10 sm:gap-2 sm:pr-3 sm:text-[13px]"
       >
         {user.avatarUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -289,7 +289,7 @@ export default function AuthButton({ siteName = 'All That Planner' }: AuthButton
             {initial}
           </span>
         )}
-        <span className="hidden max-w-[84px] truncate text-ink/85 sm:inline">{displayName}</span>
+        <span className="max-w-[76px] truncate text-ink/85 sm:max-w-[140px]">{displayName}</span>
         <svg
           viewBox="0 0 24 24"
           fill="none"
@@ -298,7 +298,7 @@ export default function AuthButton({ siteName = 'All That Planner' }: AuthButton
           strokeLinecap="round"
           strokeLinejoin="round"
           aria-hidden="true"
-          className={`hidden h-3.5 w-3.5 text-ink/50 transition sm:block ${menuOpen ? 'rotate-180' : ''}`}
+          className={`h-3.5 w-3.5 shrink-0 text-ink/50 transition ${menuOpen ? 'rotate-180' : ''}`}
         >
           <path d="m6 9 6 6 6-6" />
         </svg>

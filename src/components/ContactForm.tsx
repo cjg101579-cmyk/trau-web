@@ -283,7 +283,7 @@ function replacePhoto(selected: File[]): { photo: PhotoAttachment | null; inputE
 }
 
 const EMPTY_JOIN: JoinFields = {
-  inquiryType: 'coupon',
+  inquiryType: 'new',
   vendorId: '',
   vendorName: '',
   name: '',
@@ -1465,7 +1465,7 @@ export default function ContactForm({ contactEmail, web3formsKey = '', vendors =
               아래에서 문의 유형을 고르고 필요한 내용을 적어 주세요.
             </p>
 
-            {/* 문의 유형 — 신규 입점 · 쿠폰 등록(기본) · 제휴 문의 */}
+            {/* 문의 유형 — 신규 입점(기본) · 쿠폰 등록 · 제휴 문의 */}
             <div>
               <span className={fieldLabel} id="join-inquiry-type-label">
                 문의 유형 {requiredMark}
