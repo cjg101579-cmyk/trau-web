@@ -1569,23 +1569,6 @@
     "blogUrl": "https://blog.naver.com/bobobo02"
   },
   {
-    "id": "2094227087",
-    "category": "makeup",
-    "sido": "부산광역시",
-    "sigungu": "금정구",
-    "name": "레브제이",
-    "address": "부산광역시 금정구 장전온천천로 85-1 3층",
-    "phone": "0507-1349-2585",
-    "naver_map_url": "https://map.naver.com/p/entry/place/2094227087",
-    "naver_place_id": "2094227087",
-    "lat": 35.2326933,
-    "lng": 129.0888915,
-    "sub_category": "메이크업",
-    "group": "광역시",
-    "order": 120,
-    "instagramUrl": "https://www.instagram.com/__reve_j_makeup/"
-  },
-  {
     "id": "37578233",
     "category": "makeup",
     "sido": "부산광역시",
@@ -3723,22 +3706,6 @@
     "instagramUrl": "https://www.instagram.com/yoon_seul_hanbok_makeup/"
   },
   {
-    "id": "1972449351",
-    "category": "makeup",
-    "sido": "강원특별자치도",
-    "sigungu": "영월군",
-    "name": "지연미용실",
-    "address": "강원특별자치도 영월군 한반도면 쌍용로 81",
-    "phone": "033-372-4020",
-    "naver_map_url": "https://map.naver.com/p/entry/place/1972449351",
-    "naver_place_id": "1972449351",
-    "lat": 37.1825172,
-    "lng": 128.3200755,
-    "sub_category": "미용실",
-    "group": "중소도시",
-    "order": 313
-  },
-  {
     "id": "1862511839",
     "category": "makeup",
     "sido": "강원특별자치도",
@@ -4407,24 +4374,6 @@
     "blogUrl": "https://blog.naver.com/zhdtld"
   },
   {
-    "id": "1090257542",
-    "category": "makeup",
-    "sido": "경상북도",
-    "sigungu": "안동시",
-    "name": "임선영웨딩",
-    "address": "경상북도 안동시 관광단지로 346-122 2층 임선영웨딩",
-    "phone": "054-823-5711",
-    "naver_map_url": "https://map.naver.com/p/entry/place/1090257542",
-    "naver_place_id": "1090257542",
-    "lat": 36.5677641,
-    "lng": 128.7780064,
-    "sub_category": "웨딩메이크업",
-    "group": "중소도시",
-    "order": 379,
-    "instagramUrl": "https://www.instagram.com/limseonyoung_wedding/",
-    "blogUrl": "https://blog.naver.com/lsy7362"
-  },
-  {
     "id": "2043068237",
     "category": "makeup",
     "sido": "경상북도",
@@ -4440,23 +4389,6 @@
     "group": "중소도시",
     "order": 380,
     "instagramUrl": "https://www.instagram.com/makeup_cho/"
-  },
-  {
-    "id": "2070361136",
-    "category": "makeup",
-    "sido": "경상북도",
-    "sigungu": "칠곡군",
-    "name": "드뮤어뷰티",
-    "address": "경상북도 칠곡군 석적읍 유학로 86-4 1층 드뮤어뷰티",
-    "phone": "0507-1441-2776",
-    "naver_map_url": "https://map.naver.com/p/entry/place/2070361136",
-    "naver_place_id": "2070361136",
-    "lat": 36.0755931,
-    "lng": 128.4178664,
-    "sub_category": "메이크업",
-    "group": "중소도시",
-    "order": 382,
-    "instagramUrl": "https://www.instagram.com/demure2776/"
   },
   {
     "id": "36508208",

@@ -1510,25 +1510,6 @@
     "blogUrl": "https://blog.naver.com/aone3060"
   },
   {
-    "id": "1287968278",
-    "category": "studio",
-    "sido": "서울특별시",
-    "sigungu": "영등포구",
-    "name": "선셋리플웨딩",
-    "address": "서울특별시 영등포구 양평로14길 11",
-    "phone": "0507-1470-1072",
-    "naver_map_url": "https://map.naver.com/p/entry/place/1287968278",
-    "naver_place_id": "1287968278",
-    "lat": 37.5363606,
-    "lng": 126.8996069,
-    "sub_category": "사진,스튜디오",
-    "group": "서울",
-    "order": 144,
-    "instagramUrl": "https://www.instagram.com/sunsetripples_official/",
-    "homepageUrl": "https://sunset-ripples-wedding.com/",
-    "blogUrl": "https://blog.naver.com/sunsetripples"
-  },
-  {
     "id": "1216159674",
     "category": "studio",
     "sido": "서울특별시",
@@ -5558,24 +5539,6 @@
     "homepageUrl": "https://smartstore.naver.com/familydaejin"
   },
   {
-    "id": "1419996110",
-    "category": "studio",
-    "sido": "경기도",
-    "sigungu": "이천시",
-    "name": "빛을그리다",
-    "address": "경기도 이천시 경충대로 2570",
-    "phone": "0507-1324-4291",
-    "naver_map_url": "https://map.naver.com/p/entry/place/1419996110",
-    "naver_place_id": "1419996110",
-    "lat": 37.274968,
-    "lng": 127.4475938,
-    "sub_category": "사진,스튜디오",
-    "group": "중소도시",
-    "order": 462,
-    "instagramUrl": "https://www.instagram.com/greada_icheon/",
-    "blogUrl": "https://blog.naver.com/greada_icheon"
-  },
-  {
     "id": "1873732895",
     "category": "studio",
     "sido": "경기도",
@@ -6148,24 +6111,6 @@
     "order": 519,
     "instagramUrl": "https://www.instagram.com/sawolofficial_/",
     "homepageUrl": "https://sawolstudio.myportfolio.com/"
-  },
-  {
-    "id": "1310830421",
-    "category": "studio",
-    "sido": "충청남도",
-    "sigungu": "당진시",
-    "name": "사월애 스튜디오",
-    "address": "충청남도 당진시 남부로 122 별관 3층(우리옷다옴 3층)",
-    "phone": "0507-1331-4148",
-    "naver_map_url": "https://map.naver.com/p/entry/place/1310830421",
-    "naver_place_id": "1310830421",
-    "lat": 36.8842732,
-    "lng": 126.6301679,
-    "sub_category": "사진,스튜디오",
-    "group": "중소도시",
-    "order": 520,
-    "instagramUrl": "https://www.instagram.com/studio_sawolae/",
-    "blogUrl": "https://blog.naver.com/sawolae_studio"
   },
   {
     "id": "2002019338",
@@ -6781,24 +6726,6 @@
     "order": 570,
     "instagramUrl": "https://www.instagram.com/jsk___studio/",
     "blogUrl": "https://blog.naver.com/jskstuido"
-  },
-  {
-    "id": "1672286768",
-    "category": "studio",
-    "sido": "전라남도",
-    "sigungu": "장성군",
-    "name": "위니모스튜디오",
-    "address": "전남광주통합특별시 장성군 진원면 동서로 502 위니모스튜디오",
-    "phone": "0507-1395-3016",
-    "naver_map_url": "https://map.naver.com/p/entry/place/1672286768",
-    "naver_place_id": "1672286768",
-    "lat": 35.2459088,
-    "lng": 126.8610712,
-    "sub_category": "사진,스튜디오",
-    "group": "중소도시",
-    "order": 571,
-    "instagramUrl": "https://www.instagram.com/weneedamoment/",
-    "blogUrl": "https://blog.naver.com/weneedamoment"
   },
   {
     "id": "1641396173",

@@ -179,22 +179,6 @@
     "blogUrl": "https://blog.naver.com/kimsieun0522"
   },
   {
-    "id": "1038346015",
-    "category": "hanbok",
-    "sido": "서울특별시",
-    "sigungu": "도봉구",
-    "name": "태능한복의상실",
-    "address": "서울특별시 도봉구 방학로10길 50",
-    "phone": "0507-1309-3443",
-    "naver_map_url": "https://map.naver.com/p/entry/place/1038346015",
-    "naver_place_id": "1038346015",
-    "lat": 37.6642614,
-    "lng": 127.0341235,
-    "sub_category": "한복",
-    "group": "서울",
-    "order": 16
-  },
-  {
     "id": "1782057696",
     "category": "hanbok",
     "sido": "서울특별시",
@@ -246,22 +230,6 @@
     "group": "서울",
     "order": 21,
     "blogUrl": "https://blog.naver.com/gomj3924"
-  },
-  {
-    "id": "1936666074",
-    "category": "hanbok",
-    "sido": "서울특별시",
-    "sigungu": "성동구",
-    "name": "영희한복",
-    "address": "서울특별시 성동구 성덕정15길 4-13 영희한복",
-    "phone": "02-499-5117",
-    "naver_map_url": "https://map.naver.com/p/entry/place/1936666074",
-    "naver_place_id": "1936666074",
-    "lat": 37.5380418,
-    "lng": 127.0542079,
-    "sub_category": "한복",
-    "group": "서울",
-    "order": 23
   },
   {
     "id": "13355081",
@@ -478,23 +446,6 @@
     "order": 47
   },
   {
-    "id": "37495435",
-    "category": "hanbok",
-    "sido": "부산광역시",
-    "sigungu": "사상구",
-    "name": "모란한복",
-    "address": "부산광역시 사상구 학장로 319",
-    "phone": "051-313-1125",
-    "naver_map_url": "https://map.naver.com/p/entry/place/37495435",
-    "naver_place_id": "37495435",
-    "lat": 35.1490877,
-    "lng": 128.9996628,
-    "sub_category": "한복",
-    "group": "광역시",
-    "order": 48,
-    "blogUrl": "https://blog.naver.com/moran2014"
-  },
-  {
     "id": "867736642",
     "category": "hanbok",
     "sido": "부산광역시",
@@ -529,22 +480,6 @@
     "instagramUrl": "https://www.instagram.com/lilahanbok/",
     "homepageUrl": "http://www.lilacompany.com",
     "blogUrl": "https://blog.naver.com/lila8333"
-  },
-  {
-    "id": "2068279649",
-    "category": "hanbok",
-    "sido": "대구광역시",
-    "sigungu": "동구",
-    "name": "우리옷다올",
-    "address": "대구광역시 동구 대현로 132 1층",
-    "phone": "0507-1382-6686",
-    "naver_map_url": "https://map.naver.com/p/entry/place/2068279649",
-    "naver_place_id": "2068279649",
-    "lat": 35.8812841,
-    "lng": 128.6133113,
-    "sub_category": "한복",
-    "group": "광역시",
-    "order": 56
   },
   {
     "id": "21783218",
@@ -739,25 +674,6 @@
     "homepageUrl": "http://조은나래.itpage.kr"
   },
   {
-    "id": "1429484994",
-    "category": "hanbok",
-    "sido": "경기도",
-    "sigungu": "성남시",
-    "name": "이정민한복",
-    "address": "경기도 성남시 분당구 운중로 131 401호 이정민한복",
-    "phone": "0507-1301-7618",
-    "naver_map_url": "https://map.naver.com/p/entry/place/1429484994",
-    "naver_place_id": "1429484994",
-    "lat": 37.3919511,
-    "lng": 127.0777527,
-    "sub_category": "한복",
-    "group": "중소도시",
-    "order": 80,
-    "instagramUrl": "https://www.instagram.com/hanbok_rheejungmin/",
-    "homepageUrl": "http://www.rheejungmin-hanbok.co.kr",
-    "blogUrl": "https://blog.naver.com/duskqueen"
-  },
-  {
     "id": "33061021",
     "category": "hanbok",
     "sido": "경기도",
@@ -793,38 +709,6 @@
     "instagramUrl": "https://www.instagram.com/byungchanjun/",
     "homepageUrl": "https://hanbok-hs.tistory.com/92",
     "blogUrl": "https://blog.naver.com/chan1090"
-  },
-  {
-    "id": "1112644068",
-    "category": "hanbok",
-    "sido": "경기도",
-    "sigungu": "시흥시",
-    "name": "다현한복",
-    "address": "경기도 시흥시 호현로 1-1 2층",
-    "phone": "0507-1312-0157",
-    "naver_map_url": "https://map.naver.com/p/entry/place/1112644068",
-    "naver_place_id": "1112644068",
-    "lat": 37.4417762,
-    "lng": 126.782886,
-    "sub_category": "한복제작",
-    "group": "중소도시",
-    "order": 85
-  },
-  {
-    "id": "18604293",
-    "category": "hanbok",
-    "sido": "경기도",
-    "sigungu": "안양시",
-    "name": "한복문",
-    "address": "경기도 안양시 만안구 안양로 274-1 2층",
-    "phone": "031-466-3079",
-    "naver_map_url": "https://map.naver.com/p/entry/place/18604293",
-    "naver_place_id": "18604293",
-    "lat": 37.3971766,
-    "lng": 126.9230628,
-    "sub_category": "한복",
-    "group": "중소도시",
-    "order": 86
   },
   {
     "id": "12889706",
@@ -1017,22 +901,6 @@
     "group": "중소도시",
     "order": 115,
     "instagramUrl": "https://www.instagram.com/hwangjunga_bukgu/"
-  },
-  {
-    "id": "981969774",
-    "category": "hanbok",
-    "sido": "경상남도",
-    "sigungu": "진주시",
-    "name": "이성자한복 진주점",
-    "address": "경상남도 진주시 진주대로 980 1층",
-    "phone": "0507-1442-2350",
-    "naver_map_url": "https://map.naver.com/p/entry/place/981969774",
-    "naver_place_id": "981969774",
-    "lat": 35.1873712,
-    "lng": 128.0871182,
-    "sub_category": "한복제작",
-    "group": "중소도시",
-    "order": 117
   },
   {
     "id": "21355624",
