@@ -178,7 +178,7 @@ type CouponOffer = 'none' | 'yes';
 type CouponDiscountType = 'amount' | 'percent' | 'gift';
 
 interface JoinFields {
-  /** 문의 유형 — 신규 입점(기본) / 쿠폰 등록 / 제휴 문의 */
+  /** 문의 유형 — 쿠폰 등록(기본) / 신규 입점(현재 일시 중지) / 제휴 문의 */
   inquiryType: JoinInquiryType;
   /** 쿠폰 등록 — 등록된 매장 검색으로 선택한 매장 id·이름 */
   vendorId: string;
@@ -283,7 +283,7 @@ function replacePhoto(selected: File[]): { photo: PhotoAttachment | null; inputE
 }
 
 const EMPTY_JOIN: JoinFields = {
-  inquiryType: 'new',
+  inquiryType: 'coupon',
   vendorId: '',
   vendorName: '',
   name: '',
@@ -730,12 +730,17 @@ export default function ContactForm({ contactEmail, web3formsKey = '', vendors =
     updateTabPhotoState('join', (prev) => ({ ...prev, photos: prev.photos.slice(0, 1), inputError: '' }));
   };
 
-  /** 쿠폰 등록에서 '등록된 매장이 안 보여요' → 신규 입점으로 바로 전환 */
-  const switchToNewInquiry = () => {
-    updateJoin('inquiryType', 'new');
+  /** 입점·제휴 문의 세부 유형 전환 — 유형을 바꾸면 고른 매장·검색어를 비우고 사업자등록증은 1장만 남깁니다 */
+  const selectJoinInquiryType = (next: JoinInquiryType) => {
+    updateJoin('inquiryType', next);
     setVendorQuery('');
     setJoin((prev) => ({ ...prev, vendorId: '', vendorName: '' }));
-    trimJoinPhotosToOne();
+    if (next !== 'partner') trimJoinPhotosToOne();
+  };
+
+  /** 쿠폰 등록에서 '등록된 매장이 안 보여요' → 신규 입점 화면으로 전환 (현재는 안내 카드가 덮은 상태) */
+  const switchToNewInquiry = () => {
+    selectJoinInquiryType('new');
   };
 
   const updateTabPhotoState = (
@@ -797,6 +802,11 @@ export default function ContactForm({ contactEmail, web3formsKey = '', vendors =
    * - 키가 없거나 전송에 실패하면 요약 정리 화면으로 넘겨 이메일 보내기·내용 복사하기로 폴백합니다.
    */
   const submitRequest = async (kind: ContactRequestType, options: { skipPhotos?: boolean } = {}) => {
+    // 신규 입점은 현재 일시 중지 — 화면·코드 어느 쪽으로 불려도 접수하지 않습니다
+    if (kind === 'join' && join.inquiryType === 'new') {
+      notify('현재 신규 입점은 불가능합니다. 신규 입점 재개 시 추후 공지하겠습니다.');
+      return;
+    }
     setError('');
     setFeedback('');
     setSubmitError('');
@@ -864,6 +874,11 @@ export default function ContactForm({ contactEmail, web3formsKey = '', vendors =
   const handleJoinSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (submitting) return;
+    // 신규 입점은 현재 일시 중지 — 폼을 직접 제출해도 접수되지 않습니다
+    if (join.inquiryType === 'new') {
+      notify('현재 신규 입점은 불가능합니다. 신규 입점 재개 시 추후 공지하겠습니다.');
+      return;
+    }
     const couponRequired = joinCouponRequired(join);
     const hasCoupon = joinHasCoupon(join);
     if (join.inquiryType === 'coupon') {
@@ -968,6 +983,9 @@ export default function ContactForm({ contactEmail, web3formsKey = '', vendors =
   };
 
   const requiredMark = <span className="ml-0.5 text-[#B4532A]" aria-hidden="true">*</span>;
+
+  /** 신규 입점 중지 상태 — 실제 신규 입점 폼은 흐리게 남겨 두고 그 위에 안내 카드를 덮습니다 */
+  const newInquiryPaused = join.inquiryType === 'new';
 
   /** 제출 버튼 문구 — 사진이 있으면 업로드 중임을 함께 알려 줍니다 */
   const submitButtonLabel = (photoCount: number) =>
@@ -1447,41 +1465,44 @@ export default function ContactForm({ contactEmail, web3formsKey = '', vendors =
               아래에서 문의 유형을 고르고 필요한 내용을 적어 주세요.
             </p>
 
-            <div className="mt-5 space-y-4">
-              {/* 문의 유형 — 신규 입점(기본) · 쿠폰 등록 · 제휴 문의 */}
-              <div>
-                <span className={fieldLabel} id="join-inquiry-type-label">
-                  문의 유형 {requiredMark}
-                </span>
-                <div
-                  role="radiogroup"
-                  aria-labelledby="join-inquiry-type-label"
-                  className="mt-1.5 grid grid-cols-3 gap-1 rounded-full border border-line bg-white p-1"
-                >
-                  {JOIN_INQUIRY_TYPES.map((option) => {
-                    const active = join.inquiryType === option.value;
-                    return (
-                      <button
-                        key={option.value}
-                        type="button"
-                        role="radio"
-                        aria-checked={active}
-                        data-testid={`join-inquiry-${option.value}`}
-                        onClick={() => {
-                          updateJoin('inquiryType', option.value);
-                          setVendorQuery('');
-                          setJoin((prev) => ({ ...prev, vendorId: '', vendorName: '' }));
-                          if (option.value !== 'partner') trimJoinPhotosToOne();
-                        }}
-                        className={`inline-flex h-10 items-center justify-center rounded-full px-1 text-[13px] font-semibold transition ${
-                          active ? 'bg-ink text-ivory' : 'text-ink/60 hover:text-ink'
-                        }`}
-                      >
-                        {option.label}
-                      </button>
-                    );
-                  })}
-                </div>
+            {/* 문의 유형 — 신규 입점 · 쿠폰 등록(기본) · 제휴 문의 */}
+            <div>
+              <span className={fieldLabel} id="join-inquiry-type-label">
+                문의 유형 {requiredMark}
+              </span>
+              <div
+                role="radiogroup"
+                aria-labelledby="join-inquiry-type-label"
+                className="mt-1.5 grid grid-cols-3 gap-1 rounded-full border border-line bg-white p-1"
+              >
+                {JOIN_INQUIRY_TYPES.map((option) => {
+                  const active = join.inquiryType === option.value;
+                  return (
+                    <button
+                      key={option.value}
+                      type="button"
+                      role="radio"
+                      aria-checked={active}
+                      data-testid={`join-inquiry-${option.value}`}
+                      onClick={() => selectJoinInquiryType(option.value)}
+                      className={`inline-flex h-10 items-center justify-center rounded-full px-1 text-[13px] font-semibold transition ${
+                        active ? 'bg-ink text-ivory' : 'text-ink/60 hover:text-ink'
+                      }`}
+                    >
+                      {option.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="relative mt-3">
+              <div
+                data-testid="join-inquiry-body"
+                aria-hidden={newInquiryPaused || undefined}
+                inert={newInquiryPaused ? true : undefined}
+                className={newInquiryPaused ? 'pointer-events-none select-none opacity-60 blur-[2.5px]' : undefined}
+              >
                 <p
                   data-testid="join-inquiry-desc"
                   className="mt-2 rounded-2xl border border-line bg-ivory/60 px-3.5 py-2.5 text-[11.5px] leading-relaxed text-brass-ink"
@@ -1492,304 +1513,332 @@ export default function ContactForm({ contactEmail, web3formsKey = '', vendors =
                       ? '쿠폰 등록은 올 댓 플래너에 이미 등록된 매장만 이용할 수 있어요. 매장을 검색해 고르고, 사업자등록증 사진과 쿠폰 정보를 꼭 적어 주세요.'
                       : '제휴·협업 제안은 자유롭게 적어 주세요. 쿠폰 등록과 사진 첨부는 선택이에요.'}
                 </p>
-              </div>
-
-              {join.inquiryType === 'coupon' ? (
-                /* 쿠폰 등록 — 등록된 매장만: 발음 검색(jk → 제이케이 옴므)으로 찾아 선택 */
-                <div>
-                  <AdminVendorSearchInput
-                    vendors={vendors}
-                    query={vendorQuery}
-                    onQueryChange={(value) => {
-                      setVendorQuery(value);
-                      setJoin((prev) =>
-                        prev.vendorId && prev.vendorName !== value ? { ...prev, vendorId: '', vendorName: '' } : prev,
-                      );
-                      if (error) setError('');
-                    }}
-                    onSelect={(vendor) => {
-                      setJoin((prev) => ({ ...prev, vendorId: vendor.id, vendorName: vendor.name }));
-                      setVendorQuery(vendor.name);
-                      if (error) setError('');
-                    }}
-                    selectedId={join.vendorId || undefined}
-                    selectedName={join.vendorName}
-                    label="매장 검색 *"
-                    placeholder="매장명·지역 검색 (예: 제이케이, jk)"
-                    hint={`등록된 매장 ${vendors.length.toLocaleString('ko-KR')}곳 중에서 매장명·지역·발음으로 찾아 주세요.`}
-                    inputId="join-coupon-vendor-search"
-                    testIdPrefix="join-vendor"
-                    noResultsExtra={
+                <div className="mt-4 space-y-4">
+                {join.inquiryType === 'coupon' ? (
+                  /* 쿠폰 등록 — 등록된 매장만: 발음 검색(jk → 제이케이 옴므)으로 찾아 선택 */
+                  <div>
+                    <AdminVendorSearchInput
+                      vendors={vendors}
+                      query={vendorQuery}
+                      onQueryChange={(value) => {
+                        setVendorQuery(value);
+                        setJoin((prev) =>
+                          prev.vendorId && prev.vendorName !== value ? { ...prev, vendorId: '', vendorName: '' } : prev,
+                        );
+                        if (error) setError('');
+                      }}
+                      onSelect={(vendor) => {
+                        setJoin((prev) => ({ ...prev, vendorId: vendor.id, vendorName: vendor.name }));
+                        setVendorQuery(vendor.name);
+                        if (error) setError('');
+                      }}
+                      selectedId={join.vendorId || undefined}
+                      selectedName={join.vendorName}
+                      label="매장 검색 *"
+                      placeholder="매장명·지역 검색 (예: 제이케이, jk)"
+                      hint={`등록된 매장 ${vendors.length.toLocaleString('ko-KR')}곳 중에서 매장명·지역·발음으로 찾아 주세요.`}
+                      inputId="join-coupon-vendor-search"
+                      testIdPrefix="join-vendor"
+                      noResultsExtra={
+                        <button
+                          type="button"
+                          data-testid="join-vendor-noresult-switch"
+                          onClick={switchToNewInquiry}
+                          className="font-semibold text-brass-ink underline underline-offset-2 hover:text-ink"
+                        >
+                          신규 입점으로 신청해 주세요
+                        </button>
+                      }
+                    />
+                    <p className="mt-2 text-[11.5px] leading-relaxed text-ink/55">
+                      등록된 매장이 안 보이나요?{' '}
                       <button
                         type="button"
-                        data-testid="join-vendor-noresult-switch"
+                        data-testid="join-switch-to-new"
                         onClick={switchToNewInquiry}
                         className="font-semibold text-brass-ink underline underline-offset-2 hover:text-ink"
                       >
-                        신규 입점으로 신청해 주세요
+                        신규 입점으로 신청해 주세요.
                       </button>
-                    }
-                  />
-                  <p className="mt-2 text-[11.5px] leading-relaxed text-ink/55">
-                    등록된 매장이 안 보이나요?{' '}
-                    <button
-                      type="button"
-                      data-testid="join-switch-to-new"
-                      onClick={switchToNewInquiry}
-                      className="font-semibold text-brass-ink underline underline-offset-2 hover:text-ink"
-                    >
-                      신규 입점으로 신청해 주세요.
-                    </button>
-                  </p>
-                </div>
-              ) : (
-                <>
-                  <div className="grid gap-4 sm:grid-cols-2">
+                    </p>
+                  </div>
+                ) : (
+                  <>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <label className={fieldLabel}>
+                        매장명 {requiredMark}
+                        <input
+                          type="text"
+                          data-testid="join-name"
+                          value={join.name}
+                          onChange={(e) => updateJoin('name', e.target.value)}
+                          required
+                          placeholder="예: 리저브스튜디오 강남점"
+                          autoComplete="organization"
+                          className={inputCls}
+                        />
+                      </label>
+                      <label className={fieldLabel}>
+                        카테고리
+                        <select
+                          data-testid="join-category"
+                          value={join.category}
+                          onChange={(e) => updateJoin('category', e.target.value)}
+                          className={selectCls}
+                          style={{ backgroundImage: selectArrowBg }}
+                        >
+                          <option value="">선택해 주세요</option>
+                          {JOIN_CATEGORIES.map((item) => (
+                            <option key={item} value={item}>
+                              {item}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    </div>
+
                     <label className={fieldLabel}>
-                      매장명 {requiredMark}
+                      지역·주소
                       <input
                         type="text"
-                        data-testid="join-name"
-                        value={join.name}
-                        onChange={(e) => updateJoin('name', e.target.value)}
-                        required
-                        placeholder="예: 리저브스튜디오 강남점"
-                        autoComplete="organization"
+                        data-testid="join-region"
+                        value={join.region}
+                        onChange={(e) => updateJoin('region', e.target.value)}
+                        placeholder="예: 서울 강남구 봉은사로49길 47"
+                        autoComplete="street-address"
                         className={inputCls}
                       />
                     </label>
-                    <label className={fieldLabel}>
-                      카테고리
-                      <select
-                        data-testid="join-category"
-                        value={join.category}
-                        onChange={(e) => updateJoin('category', e.target.value)}
-                        className={selectCls}
-                        style={{ backgroundImage: selectArrowBg }}
-                      >
-                        <option value="">선택해 주세요</option>
-                        {JOIN_CATEGORIES.map((item) => (
-                          <option key={item} value={item}>
-                            {item}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                  </div>
 
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <label className={fieldLabel}>
+                        전화번호
+                        <input
+                          type="tel"
+                          inputMode="tel"
+                          data-testid="join-phone"
+                          value={join.phone}
+                          onChange={(e) => updateJoin('phone', e.target.value)}
+                          placeholder="예: 02-549-9711"
+                          autoComplete="tel"
+                          className={inputCls}
+                        />
+                      </label>
+                      <label className={fieldLabel}>
+                        담당자 연락처 {requiredMark}
+                        <input
+                          type="text"
+                          data-testid="join-contact"
+                          value={join.contact}
+                          onChange={(e) => updateJoin('contact', e.target.value)}
+                          required
+                          placeholder="전화번호 또는 이메일"
+                          className={inputCls}
+                        />
+                      </label>
+                    </div>
+
+                    <fieldset>
+                      <legend className={fieldLabel}>
+                        온라인 채널 <span className="ml-1 text-[11.5px] font-normal text-ink/45">선택</span>
+                      </legend>
+                      <p className="mt-1 text-[11.5px] leading-relaxed text-ink/45">
+                        둘 다 적지 않아도 돼요. 있는 것만 알려 주세요.
+                      </p>
+                      <div className="mt-3 space-y-4">
+                        <div className="grid gap-4 sm:grid-cols-2">
+                          <label className={fieldLabel}>
+                            인스타그램
+                            <input
+                              type="text"
+                              inputMode="url"
+                              name="instagram"
+                              data-testid="contact-instagram"
+                              value={join.instagram}
+                              onChange={(e) => updateJoin('instagram', e.target.value)}
+                              placeholder="예: https://www.instagram.com/..."
+                              autoComplete="url"
+                              className={inputCls}
+                            />
+                          </label>
+                          <label className={fieldLabel}>
+                            홈페이지
+                            <input
+                              type="text"
+                              inputMode="url"
+                              name="homepage"
+                              data-testid="contact-homepage"
+                              value={join.homepage}
+                              onChange={(e) => updateJoin('homepage', e.target.value)}
+                              placeholder="예: https://www...."
+                              autoComplete="url"
+                              className={inputCls}
+                            />
+                          </label>
+                        </div>
+                      </div>
+                    </fieldset>
+                  </>
+                )}
+
+                {join.inquiryType === 'coupon' ? (
                   <label className={fieldLabel}>
-                    지역·주소
+                    담당자 연락처 {requiredMark}
                     <input
                       type="text"
-                      data-testid="join-region"
-                      value={join.region}
-                      onChange={(e) => updateJoin('region', e.target.value)}
-                      placeholder="예: 서울 강남구 봉은사로49길 47"
-                      autoComplete="street-address"
+                      data-testid="join-contact"
+                      value={join.contact}
+                      onChange={(e) => updateJoin('contact', e.target.value)}
+                      required
+                      placeholder="전화번호 또는 이메일"
                       className={inputCls}
                     />
                   </label>
+                ) : null}
 
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <label className={fieldLabel}>
-                      전화번호
-                      <input
-                        type="tel"
-                        inputMode="tel"
-                        data-testid="join-phone"
-                        value={join.phone}
-                        onChange={(e) => updateJoin('phone', e.target.value)}
-                        placeholder="예: 02-549-9711"
-                        autoComplete="tel"
-                        className={inputCls}
-                      />
-                    </label>
-                    <label className={fieldLabel}>
-                      담당자 연락처 {requiredMark}
-                      <input
-                        type="text"
-                        data-testid="join-contact"
-                        value={join.contact}
-                        onChange={(e) => updateJoin('contact', e.target.value)}
-                        required
-                        placeholder="전화번호 또는 이메일"
-                        className={inputCls}
-                      />
-                    </label>
-                  </div>
-
-                  <fieldset>
-                    <legend className={fieldLabel}>
-                      온라인 채널 <span className="ml-1 text-[11.5px] font-normal text-ink/45">선택</span>
-                    </legend>
-                    <p className="mt-1 text-[11.5px] leading-relaxed text-ink/45">
-                      둘 다 적지 않아도 돼요. 있는 것만 알려 주세요.
-                    </p>
-                    <div className="mt-3 space-y-4">
-                      <div className="grid gap-4 sm:grid-cols-2">
-                        <label className={fieldLabel}>
-                          인스타그램
-                          <input
-                            type="text"
-                            inputMode="url"
-                            name="instagram"
-                            data-testid="contact-instagram"
-                            value={join.instagram}
-                            onChange={(e) => updateJoin('instagram', e.target.value)}
-                            placeholder="예: https://www.instagram.com/..."
-                            autoComplete="url"
-                            className={inputCls}
-                          />
-                        </label>
-                        <label className={fieldLabel}>
-                          홈페이지
-                          <input
-                            type="text"
-                            inputMode="url"
-                            name="homepage"
-                            data-testid="contact-homepage"
-                            value={join.homepage}
-                            onChange={(e) => updateJoin('homepage', e.target.value)}
-                            placeholder="예: https://www...."
-                            autoComplete="url"
-                            className={inputCls}
-                          />
-                        </label>
-                      </div>
+                {join.inquiryType !== 'partner' ? (
+                  <div
+                    data-testid="join-coupon-required"
+                    className="space-y-3 rounded-2xl border border-[#D4A017]/45 bg-white p-3.5"
+                  >
+                    <div>
+                      <p className="text-[13px] font-semibold text-ink">고객 혜택 쿠폰 {requiredMark}</p>
+                      <p className="mt-1 text-[11.5px] leading-relaxed text-ink/55">
+                        {join.inquiryType === 'new'
+                          ? '신규 입점은 고객 혜택 쿠폰 1건 이상 등록이 필수예요.'
+                          : '쿠폰 등록은 쿠폰 정보 1건이 필수예요.'}
+                      </p>
                     </div>
-                  </fieldset>
-                </>
-              )}
+                    {renderCouponFields(true)}
+                  </div>
+                ) : (
+                  <div>
+                    <span className={fieldLabel} id="join-coupon-label">
+                      쿠폰 증정
+                    </span>
+                    <div
+                      role="radiogroup"
+                      aria-labelledby="join-coupon-label"
+                      className="mt-1.5 grid grid-cols-2 gap-1 rounded-full border border-line bg-white p-1"
+                    >
+                      {([
+                        { value: 'none', label: '없음' },
+                        { value: 'yes', label: '있음' },
+                      ] as const).map((option) => (
+                        <button
+                          key={option.value}
+                          type="button"
+                          role="radio"
+                          aria-checked={join.coupon === option.value}
+                          data-testid={`join-coupon-${option.value}`}
+                          onClick={() => updateJoin('coupon', option.value)}
+                          className={`inline-flex h-10 items-center justify-center rounded-full px-2 text-[13.5px] font-semibold transition ${
+                            join.coupon === option.value ? 'bg-ink text-ivory' : 'text-ink/60 hover:text-ink'
+                          }`}
+                        >
+                          {option.label}
+                        </button>
+                      ))}
+                    </div>
+                    <p className="mt-1.5 text-[11.5px] leading-relaxed text-ink/45">
+                      제휴 문의는 쿠폰 등록이 선택이에요. 나중에 쿠폰만 따로 등록하셔도 돼요.
+                    </p>
 
-              {join.inquiryType === 'coupon' ? (
+                    {join.coupon === 'yes' && (
+                      <div className="mt-3 space-y-3 rounded-2xl border border-line bg-white p-3.5">
+                        {renderCouponFields(false)}
+                      </div>
+                    )}
+                  </div>
+                )}
+
                 <label className={fieldLabel}>
-                  담당자 연락처 {requiredMark}
-                  <input
-                    type="text"
-                    data-testid="join-contact"
-                    value={join.contact}
-                    onChange={(e) => updateJoin('contact', e.target.value)}
-                    required
-                    placeholder="전화번호 또는 이메일"
-                    className={inputCls}
+                  소개·요청 내용
+                  <textarea
+                    data-testid="join-message"
+                    value={join.message}
+                    onChange={(e) => updateJoin('message', e.target.value)}
+                    rows={5}
+                    placeholder="매장 소개, 입점을 원하는 이유, 궁금한 점 등을 자유롭게 적어 주세요."
+                    className={`${inputCls} resize-y`}
                   />
                 </label>
-              ) : null}
 
-              {join.inquiryType !== 'partner' ? (
-                <div
-                  data-testid="join-coupon-required"
-                  className="space-y-3 rounded-2xl border border-[#D4A017]/45 bg-white p-3.5"
+                <PhotoAttachmentField
+                  kind="join"
+                  photos={photoState.join.photos}
+                  inputError={photoState.join.inputError}
+                  onSelect={handlePhotoChange}
+                  onRemove={removePhoto}
+                  title={join.inquiryType === 'partner' ? undefined : '사업자등록증 사진'}
+                  required={join.inquiryType !== 'partner'}
+                  guidance={join.inquiryType === 'partner' ? undefined : BUSINESS_LICENSE_GUIDANCE}
+                  maxPhotos={join.inquiryType === 'partner' ? MAX_PHOTOS : 1}
+                  helperText={
+                    join.inquiryType === 'partner'
+                      ? undefined
+                      : '첨부한 사진은 확인용 메일에 링크로 전송됩니다.'
+                  }
+                />
+                </div>
+
+              {error && (
+                <p
+                  role="alert"
+                  data-testid="join-form-error"
+                  className="mt-3 rounded-2xl bg-brass-wash/70 px-4 py-3 text-[12.5px] font-medium leading-relaxed text-brass-ink"
                 >
-                  <div>
-                    <p className="text-[13px] font-semibold text-ink">고객 혜택 쿠폰 {requiredMark}</p>
-                    <p className="mt-1 text-[11.5px] leading-relaxed text-ink/55">
-                      {join.inquiryType === 'new'
-                        ? '신규 입점은 고객 혜택 쿠폰 1건 이상 등록이 필수예요.'
-                        : '쿠폰 등록은 쿠폰 정보 1건이 필수예요.'}
-                    </p>
-                  </div>
-                  {renderCouponFields(true)}
-                </div>
-              ) : (
-                <div>
-                  <span className={fieldLabel} id="join-coupon-label">
-                    쿠폰 증정
-                  </span>
-                  <div
-                    role="radiogroup"
-                    aria-labelledby="join-coupon-label"
-                    className="mt-1.5 grid grid-cols-2 gap-1 rounded-full border border-line bg-white p-1"
-                  >
-                    {([
-                      { value: 'none', label: '없음' },
-                      { value: 'yes', label: '있음' },
-                    ] as const).map((option) => (
-                      <button
-                        key={option.value}
-                        type="button"
-                        role="radio"
-                        aria-checked={join.coupon === option.value}
-                        data-testid={`join-coupon-${option.value}`}
-                        onClick={() => updateJoin('coupon', option.value)}
-                        className={`inline-flex h-10 items-center justify-center rounded-full px-2 text-[13.5px] font-semibold transition ${
-                          join.coupon === option.value ? 'bg-ink text-ivory' : 'text-ink/60 hover:text-ink'
-                        }`}
-                      >
-                        {option.label}
-                      </button>
-                    ))}
-                  </div>
-                  <p className="mt-1.5 text-[11.5px] leading-relaxed text-ink/45">
-                    제휴 문의는 쿠폰 등록이 선택이에요. 나중에 쿠폰만 따로 등록하셔도 돼요.
-                  </p>
-
-                  {join.coupon === 'yes' && (
-                    <div className="mt-3 space-y-3 rounded-2xl border border-line bg-white p-3.5">
-                      {renderCouponFields(false)}
-                    </div>
-                  )}
-                </div>
+                  {error}
+                </p>
               )}
 
-              <label className={fieldLabel}>
-                소개·요청 내용
-                <textarea
-                  data-testid="join-message"
-                  value={join.message}
-                  onChange={(e) => updateJoin('message', e.target.value)}
-                  rows={5}
-                  placeholder="매장 소개, 입점을 원하는 이유, 궁금한 점 등을 자유롭게 적어 주세요."
-                  className={`${inputCls} resize-y`}
-                />
-              </label>
-
-              <PhotoAttachmentField
+              <PhotoUploadErrorNotice
                 kind="join"
-                photos={photoState.join.photos}
-                inputError={photoState.join.inputError}
-                onSelect={handlePhotoChange}
-                onRemove={removePhoto}
-                title={join.inquiryType === 'partner' ? undefined : '사업자등록증 사진'}
-                required={join.inquiryType !== 'partner'}
-                guidance={join.inquiryType === 'partner' ? undefined : BUSINESS_LICENSE_GUIDANCE}
-                maxPhotos={join.inquiryType === 'partner' ? MAX_PHOTOS : 1}
-                helperText={
-                  join.inquiryType === 'partner'
-                    ? undefined
-                    : '첨부한 사진은 확인용 메일에 링크로 전송됩니다.'
-                }
+                message={photoState.join.uploadError}
+                submitting={submitting}
+                onSkip={() => void submitRequest('join', { skipPhotos: true })}
+                onRetry={() => void submitRequest('join')}
               />
+
+              <button type="submit" disabled={submitting} className={`${primaryBtn} mt-5 disabled:cursor-wait disabled:opacity-60`}>
+                {submitButtonLabel(photoState.join.photos.length)}
+                {!submitting && <IconArrowUpRight className="h-4 w-4" />}
+              </button>
+              {!directSubmitAvailable && (
+                <p className="mt-2.5 flex items-start justify-center gap-1.5 text-center text-[11.5px] leading-relaxed text-ink/45">
+                  <IconInfo className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brass" />
+                  입력한 내용은 서버에 저장되지 않고, 이 브라우저에서 이메일·복사용 내용으로만 정리됩니다.
+                </p>
+              )}
+              </div>
+
+              {newInquiryPaused && (
+                <div className="absolute inset-0 z-10 flex items-start justify-center">
+                  <div
+                    data-testid="join-new-paused-card"
+                    className="sticky top-20 w-full max-w-sm rounded-2xl border border-ink/10 bg-[#FAF4E1]/75 p-6 text-center shadow-card backdrop-blur-[2px]"
+                  >
+                    <span className="mx-auto grid h-11 w-11 place-items-center rounded-full bg-brass-wash text-brass-ink">
+                      <IconInfo className="h-5 w-5" />
+                    </span>
+                    <h3 className="mt-3 font-serif text-[19px] font-semibold leading-snug text-ink sm:text-[21px]">
+                      현재 신규 입점은 불가능합니다
+                    </h3>
+                    <p className="mt-2 text-[13px] leading-relaxed text-ink/65">
+                      신규 입점 재개 시 추후 공지하겠습니다.
+                    </p>
+                    <button
+                      type="button"
+                      data-testid="join-new-paused-to-coupon"
+                      onClick={() => selectJoinInquiryType('coupon')}
+                      className="mt-5 inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full bg-ink px-5 text-[13.5px] font-semibold text-ivory transition hover:bg-ink-soft active:scale-[0.99] sm:w-auto"
+                    >
+                      이미 등록된 매장 → 쿠폰 등록하기
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
-
-            {error && (
-              <p
-                role="alert"
-                data-testid="join-form-error"
-                className="mt-3 rounded-2xl bg-brass-wash/70 px-4 py-3 text-[12.5px] font-medium leading-relaxed text-brass-ink"
-              >
-                {error}
-              </p>
-            )}
-
-            <PhotoUploadErrorNotice
-              kind="join"
-              message={photoState.join.uploadError}
-              submitting={submitting}
-              onSkip={() => void submitRequest('join', { skipPhotos: true })}
-              onRetry={() => void submitRequest('join')}
-            />
-
-            <button type="submit" disabled={submitting} className={`${primaryBtn} mt-5 disabled:cursor-wait disabled:opacity-60`}>
-              {submitButtonLabel(photoState.join.photos.length)}
-              {!submitting && <IconArrowUpRight className="h-4 w-4" />}
-            </button>
-            {!directSubmitAvailable && (
-              <p className="mt-2.5 flex items-start justify-center gap-1.5 text-center text-[11.5px] leading-relaxed text-ink/45">
-                <IconInfo className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brass" />
-                입력한 내용은 서버에 저장되지 않고, 이 브라우저에서 이메일·복사용 내용으로만 정리됩니다.
-              </p>
-            )}
           </form>
         ) : (
           <form onSubmit={handleEditSubmit} noValidate>

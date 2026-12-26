@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { blurActiveTextInput } from '@/lib/format';
 import type { CategoryChipMeta, CategoryFilter } from '@/lib/types';
 import { IconCheck, IconChevronDown } from './icons';
@@ -14,12 +14,8 @@ interface CategorySelectProps {
 }
 
 const FALLBACK_DOT = '#3D1C02';
-/** 드롭다운 메뉴가 화면 끝에 닿지 않게 남기는 여유 (px) — iPhone 하단 브라우저 바까지 고려 */
-const MENU_VIEWPORT_MARGIN = 16;
-const MENU_TRIGGER_GAP = 8;
-const MENU_MIN_HEIGHT = 120;
 
-/** 사용자가 어디에 있든 업종 메뉴는 항상 아래로 펼칩니다 */
+/** 업종 메뉴는 측정 없이 항상 아래로 펼칩니다 — iOS Safari 의 visualViewport·주소창 변화에 영향받지 않는 순수 CSS */
 
 /**
  * 검색창 알약 왼쪽 앞쪽의 업종 선택 드롭다운.
@@ -32,8 +28,6 @@ export default function CategorySelect({ options, value, onChange, size = 'defau
   const rootRef = useRef<HTMLDivElement | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
-  /** 메뉴는 항상 아래로 펼치고, 아래 공간이 모자랄 때만 maxHeight 로 제한해 스크롤합니다 */
-  const [maxHeight, setMaxHeight] = useState<number | null>(null);
 
   const current = options.find((option) => option.id === value) ?? options[0];
   const hero = size === 'hero';
@@ -69,41 +63,6 @@ export default function CategorySelect({ options, value, onChange, size = 'defau
       menu.querySelector<HTMLButtonElement>('[aria-checked="true"]') ?? menu.querySelector<HTMLButtonElement>('button');
     target?.focus({ preventScroll: true });
   }, [open]);
-
-  /**
-   * 트리거 아래 실제 보이는 공간을 재어 메뉴 높이 상한만 정합니다.
-   * - 업종 메뉴는 항상 아래로 펼칩니다 (위로 뒤집지 않음).
-   * - iPhone Safari 는 하단 브라우저 바 영역까지 window.innerHeight 에 포함하므로 visualViewport.height 를 우선 사용
-   * - 아래 공간이 모자랄 때만 maxHeight + overflow-y-auto 로 제한해 화면 밖으로 잘리지 않게 합니다.
-   */
-  const measurePlacement = useCallback(() => {
-    const trigger = triggerRef.current;
-    if (!trigger) return;
-    const rect = trigger.getBoundingClientRect();
-    const vv = typeof window !== 'undefined' ? window.visualViewport : null;
-    const viewportBottom = vv ? vv.offsetTop + vv.height : window.innerHeight;
-    const spaceBelow = viewportBottom - rect.bottom - MENU_TRIGGER_GAP - MENU_VIEWPORT_MARGIN;
-    const menu = menuRef.current;
-    const needed = menu ? menu.scrollHeight : options.length * 32 + 12;
-    setMaxHeight(needed <= spaceBelow ? null : Math.max(MENU_MIN_HEIGHT, Math.floor(spaceBelow)));
-  }, [options.length]);
-
-  /* 메뉴가 그려진 직후(페인트 전) 위치를 재고, 열려 있는 동안 화면 크기·회전·주소창 변화에도 다시 맞춥니다 */
-  useLayoutEffect(() => {
-    if (!open) return;
-    measurePlacement();
-    const raf = requestAnimationFrame(measurePlacement);
-    const onResize = () => measurePlacement();
-    window.addEventListener('resize', onResize);
-    window.visualViewport?.addEventListener('resize', onResize);
-    window.visualViewport?.addEventListener('scroll', onResize);
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener('resize', onResize);
-      window.visualViewport?.removeEventListener('resize', onResize);
-      window.visualViewport?.removeEventListener('scroll', onResize);
-    };
-  }, [open, measurePlacement]);
 
   if (!current) return null;
 
@@ -192,10 +151,7 @@ export default function CategorySelect({ options, value, onChange, size = 'defau
           }}
           data-testid="category-select-menu"
           data-placement="down"
-          className={`animate-fade-in absolute left-0 top-full z-50 mt-2 min-w-[240px] rounded-2xl border border-line bg-white p-1.5 shadow-lift ${
-            maxHeight ? 'overscroll-contain overflow-y-auto' : ''
-          }`}
-          style={maxHeight ? { maxHeight } : undefined}
+          className="animate-fade-in absolute left-0 top-full z-50 mt-2 min-w-[240px] rounded-2xl border border-line bg-white p-1.5 shadow-lift"
         >
           {options.map((option) => {
             const selected = option.id === value;

@@ -2,7 +2,7 @@ import Link from 'next/link';
 
 const FOOTER_LINKS = [
   { href: '/contact?tab=partner', label: '입점·제휴 문의' },
-  { href: '/contact?tab=general', label: '일반 문의' },
+  { href: '/contact?tab=general', label: '고객센터' },
 ] as const;
 
 /**
@@ -12,16 +12,16 @@ const FOOTER_LINKS = [
 function FooterContent({ className = '' }: { className?: string }) {
   return (
     <div
-      className={`mx-auto flex w-full max-w-[1520px] flex-col items-center gap-x-4 gap-y-1.5 text-[11px] leading-relaxed text-ink/45 sm:flex-row sm:justify-center ${className}`}
+      className={`mx-auto flex w-full max-w-[1520px] flex-col items-center gap-x-4 gap-y-1.5 text-[12px] leading-relaxed text-ink/55 sm:flex-row sm:justify-center ${className}`}
     >
       <nav
         aria-label="사이트 안내 링크"
-        className="flex flex-wrap items-center justify-center gap-x-1 gap-y-1 text-[12px] font-medium text-ink/60"
+        className="flex flex-wrap items-center justify-center gap-x-1 gap-y-1 text-[13px] font-medium text-ink/75 sm:text-[13.5px]"
       >
         {FOOTER_LINKS.map((item, index) => (
           <span key={item.href} className="inline-flex items-center">
             {index > 0 && (
-              <span aria-hidden="true" className="mx-2 text-ink/25">
+              <span aria-hidden="true" className="mx-2 text-ink/30">
                 ·
               </span>
             )}
@@ -32,7 +32,7 @@ function FooterContent({ className = '' }: { className?: string }) {
         ))}
       </nav>
       <span aria-hidden="true" className="hidden h-3 w-px bg-line-strong sm:block" />
-      <p className="text-center text-[11px] text-ink/40">© 2026 All That Planner. All rights reserved.</p>
+      <p className="text-center text-xs text-ink/55">© 2026 All That Planner. All rights reserved.</p>
     </div>
   );
 }
