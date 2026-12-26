@@ -88,7 +88,7 @@ function countText(value: number): string {
   }
 }
 
-/** 제목 자동 추천 — 예: `[예약 고객] 제이케이 옴므 계약 시 10% 할인` */
+/** 제목 자동 추천 — 예: `제이케이 옴므 10% 할인` */
 function suggestCouponTitle(form: FormState): string | null {
   const vendor = form.vendorName.trim();
   if (!vendor) return null;
@@ -96,19 +96,19 @@ function suggestCouponTitle(form: FormState): string | null {
   if (form.benefitType === 'gift') {
     const gift = form.giftLabel.trim();
     if (!gift) return null;
-    benefit = `방문 시 ${gift} 증정`;
+    benefit = `${gift} 증정`;
   } else if (form.benefitType === 'percent') {
     const value = positiveInt(form.discountValue);
     if (!value) return null;
-    benefit = `계약 시 ${formatNumber(value)}% 할인`;
+    benefit = `${formatNumber(value)}% 할인`;
   } else {
     const value = positiveInt(form.discountValue);
     if (!value) return null;
-    benefit = `계약 시 ${formatWon(value)} 할인`;
+    benefit = `${formatWon(value)} 할인`;
   }
   const minSpend = positiveInt(form.minSpend);
   const tail = minSpend ? ` (${formatWon(minSpend)} 이상 이용 시)` : '';
-  return `[예약 고객] ${vendor} ${benefit}${tail}`;
+  return `${vendor} ${benefit}${tail}`;
 }
 
 function validateForm(form: FormState): string | null {
@@ -615,7 +615,7 @@ export default function AdminCouponsPanel({ vendors, email }: AdminCouponsPanelP
                 data-testid="title-input"
                 value={form.title}
                 onChange={(event) => setForm((prev) => ({ ...prev, title: event.target.value }))}
-                placeholder="예: [예약 고객] 맞춤정장 계약 시 10% 할인"
+                placeholder="예: 맞춤정장 10% 할인"
                 className={inputCls}
               />
               <p className="mt-1.5 text-[11.5px] leading-relaxed text-ink/45">
