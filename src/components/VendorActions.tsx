@@ -13,7 +13,7 @@ import { currentLoginPath, useAuth } from './AuthProvider';
 import CouponStackingBadge from './CouponStackingBadge';
 import { useCoupons } from './CouponsProvider';
 import { useFavoritesStore } from './FavoritesProvider';
-import { IconCheck, IconClose, IconExternalLink, IconHeart, IconHeartFilled, IconInstagramCamera, IconNavigation, IconPhone, IconShare, IconTicket } from './icons';
+import { IconBlogPost, IconCheck, IconClose, IconExternalLink, IconHeart, IconHeartFilled, IconInstagramCamera, IconNavigation, IconPhone, IconShare, IconTicket } from './icons';
 
 interface VendorActionsProps {
   vendor: Vendor;
@@ -39,6 +39,9 @@ const naverDetailBtn =
 /* 인스타그램 — 인스타그램 그라데이션을 닮은 핑크 테두리·글씨 (instagramUrl 이 있는 매장만 노출) */
 const instagramBtn =
   'inline-flex h-11 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#E1306C]/60 bg-white px-3 text-[13.5px] font-semibold text-[#C13584] transition hover:bg-[#FDECF3] active:scale-[0.98]';
+/* 블로그 — 네이버 블로그 그린을 옅게 깐 배경 + 진한 그린 글씨 (blogUrl 이 있는 매장만 노출) */
+const blogBtn =
+  'inline-flex h-11 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#03C75A]/55 bg-[#EAFBF0] px-3 text-[13.5px] font-semibold text-[#02743A] transition hover:bg-[#D8F7E4] active:scale-[0.98]';
 /* 쿠폰 받기 — 따뜻한 크림 배경 + 앰버/골드 테두리·글씨 */
 const couponBtn =
   'inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full border border-[#D4A017]/50 bg-[#FFF3D6] px-4 text-[13.5px] font-semibold text-[#7A4E00] transition hover:border-[#D4A017] hover:bg-[#FFE9B8] active:scale-[0.98]';
@@ -228,8 +231,20 @@ export default function VendorActions({ vendor, isFavorite, onToggleFavorite, on
   const instagramUrl = vendor.instagramUrl?.trim() || null;
   const homepageRaw = vendor.homepageUrl?.trim() || null;
   const homepageUrl = homepageRaw ? (/^https?:\/\//i.test(homepageRaw) ? homepageRaw : `https://${homepageRaw}`) : null;
-  const hasDetailRow = Boolean(vendor.naverMapUrl || instagramUrl || homepageUrl);
-  const detailLinkCount = [vendor.naverMapUrl, instagramUrl, homepageUrl].filter(Boolean).length;
+  const blogRaw = vendor.blogUrl?.trim() || null;
+  const blogUrl = blogRaw ? (/^https?:\/\//i.test(blogRaw) ? blogRaw : `https://${blogRaw}`) : null;
+  const detailLinkKeys: Array<'naver' | 'instagram' | 'homepage' | 'blog'> = [
+    ...(vendor.naverMapUrl ? (['naver'] as const) : []),
+    ...(instagramUrl ? (['instagram'] as const) : []),
+    ...(homepageUrl ? (['homepage'] as const) : []),
+    ...(blogUrl ? (['blog'] as const) : []),
+  ];
+  const hasDetailRow = detailLinkKeys.length > 0;
+  const detailLinkCount = detailLinkKeys.length;
+  /** 2열 그리드에서 링크가 홀수면 마지막 버튼을 한 줄 전체로 펼쳐 빈 칸을 남기지 않습니다 */
+  const lastDetailLink = detailLinkKeys[detailLinkCount - 1];
+  const detailSpan = (key: (typeof detailLinkKeys)[number]) =>
+    detailLinkCount > 1 && detailLinkCount % 2 === 1 && key === lastDetailLink ? ' col-span-2' : '';
 
   const handleFavorite = () => {
     if (authLoading) return;
@@ -343,7 +358,7 @@ export default function VendorActions({ vendor, isFavorite, onToggleFavorite, on
           </button>
         )}
 
-        {/* 2행: 매장 자세히 보기 · 인스타그램 · 홈페이지 — 링크가 2개 이상이면 2열로 자동 전환 */}
+        {/* 2행: 매장 자세히 보기 · 인스타그램 · 홈페이지 · 블로그 — 링크가 2개 이상이면 2열, 홀수면 마지막 버튼은 한 줄 전체 */}
         {hasDetailRow && (
           <div className={detailLinkCount > 1 ? 'grid grid-cols-2 gap-2' : undefined}>
             {vendor.naverMapUrl && (
@@ -351,7 +366,7 @@ export default function VendorActions({ vendor, isFavorite, onToggleFavorite, on
                 href={vendor.naverMapUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={naverDetailBtn}
+                className={`${naverDetailBtn}${detailSpan('naver')}`}
                 aria-label={`${vendor.name} 매장 자세히 보기 (네이버 플레이스, 새 창)`}
               >
                 <IconExternalLink className="h-4 w-4" />
@@ -363,7 +378,7 @@ export default function VendorActions({ vendor, isFavorite, onToggleFavorite, on
                 href={instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={instagramBtn}
+                className={`${instagramBtn}${detailSpan('instagram')}`}
                 aria-label={`${vendor.name} 인스타그램 (새 창)`}
               >
                 <IconInstagramCamera className="h-4 w-4" />
@@ -375,11 +390,24 @@ export default function VendorActions({ vendor, isFavorite, onToggleFavorite, on
                 href={homepageUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`${naverDetailBtn} ${detailLinkCount === 3 ? 'col-span-2' : ''}`}
+                className={`${naverDetailBtn}${detailSpan('homepage')}`}
                 aria-label={`${vendor.name} 홈페이지 (새 창)`}
               >
                 <IconExternalLink className="h-4 w-4" />
                 홈페이지
+              </a>
+            )}
+            {blogUrl && (
+              <a
+                href={blogUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`${blogBtn}${detailSpan('blog')}`}
+                aria-label={`${vendor.name} 블로그 (새 창)`}
+                data-testid="vendor-blog-link"
+              >
+                <IconBlogPost className="h-4 w-4" />
+                블로그
               </a>
             )}
           </div>

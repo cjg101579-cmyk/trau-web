@@ -84,6 +84,7 @@ function normalizeRecord(
 
   const instagramUrl = toStr(raw.instagram_url ?? raw.instagramUrl ?? raw.instagram) || null;
   const homepageUrl = toHttpUrl(raw.homepage_url ?? raw.homepageUrl ?? raw.homepage);
+  const blogUrl = toHttpUrl(raw.blog_url ?? raw.blogUrl ?? raw.blog);
   const hallType = category === 'hall' ? toHallType(raw.hallType) : undefined;
 
   return {
@@ -98,6 +99,7 @@ function normalizeRecord(
     naverMapUrl,
     instagramUrl,
     ...(homepageUrl ? { homepageUrl } : {}),
+    ...(blogUrl ? { blogUrl } : {}),
     ...(hallType ? { hallType } : {}),
     naverPlaceId: placeId,
     lat: toNum(raw.latitude ?? raw.lat),

@@ -220,6 +220,18 @@ export function IconInstagramCamera(props: IconProps) {
   );
 }
 
+/** 블로그 — 글줄이 있는 글쓰기(포스트) 아이콘 */
+export function IconBlogPost(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <rect x="4" y="3.5" width="16" height="17" rx="3" />
+      <path d="M8 8.5h8" />
+      <path d="M8 12h8" />
+      <path d="M8 15.5h5" />
+    </Svg>
+  );
+}
+
 /** 추천받기 — 반짝이(sparkle) 아이콘 */
 export function IconSparkle(props: IconProps) {
   return (

@@ -47,11 +47,13 @@ export interface RawNaverRecord {
   group?: string;
   /** 예식장 / 웨딩홀 세부 구분 (일반 예식장 · 호텔 예식장) */
   hallType?: string;
-  /** 공개 웹·공식 채널에서 확인한 공식 인스타그램·홈페이지 주소 */
+  /** 공개 웹·공식 채널에서 확인한 공식 인스타그램·홈페이지·블로그 주소 */
   instagramUrl?: string | null;
   instagram_url?: string | null;
   homepageUrl?: string | null;
   homepage_url?: string | null;
+  blogUrl?: string | null;
+  blog_url?: string | null;
   /** 업체가 직접 보내 준 소개글 (입점·제휴 문의 등) */
   custom_description?: string;
   customDescription?: string;
@@ -80,6 +82,8 @@ export interface Vendor {
   instagramUrl?: string | null;
   /** 홈페이지 링크 — 공개 웹에서 확인한 공식 홈페이지(웨딩홀 등) 또는 관리자 페이지에서 입력한 값 */
   homepageUrl?: string | null;
+  /** 블로그 링크 — 네이버 플레이스에 업체가 직접 등록한 공식 블로그 */
+  blogUrl?: string | null;
   /** 예식장 / 웨딩홀 세부 구분 — hall 카테고리 매장만 값이 있음 */
   hallType?: HallType;
   /** 영업시간 안내 — 관리자 페이지에서 입력한 매장만 값이 있음 */

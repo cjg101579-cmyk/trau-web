@@ -21,7 +21,8 @@
     "hours": "월 정기휴무 · 화~목 10:30-19:30 · 토,일 10:30-19:30 · 휴일: 새해 첫날 휴무",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/thebaileyhouse_samseong/",
-    "region_rank": 1
+    "region_rank": 1,
+    "homepageUrl": "http://www.baileyhouse.co.kr"
   },
   {
     "id": "1242320507",
@@ -46,7 +47,8 @@
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/elienahotel/",
     "homepageUrl": "http://elienahotel.com/",
-    "region_rank": 2
+    "region_rank": 2,
+    "blogUrl": "https://blog.naver.com/hotel_eliena"
   },
   {
     "id": "34333025",
@@ -70,7 +72,9 @@
     "hours": "월,화 정기휴무 · 수,목 10:00-17:00 · 토,일 09:00-19:30 · 휴일: 새해 첫날 휴무",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/marysapril_wedding/",
-    "region_rank": 3
+    "region_rank": 3,
+    "homepageUrl": "http://www.marysapril.co.kr",
+    "blogUrl": "https://blog.naver.com/marysaprilgd"
   },
   {
     "id": "2076222342",
@@ -92,7 +96,8 @@
     "naver_rank": 2,
     "naver_rank_keyword": "호텔웨딩",
     "homepageUrl": "https://www.samjunghotel.co.kr/WEDDING_ADONIS",
-    "region_rank": 4
+    "region_rank": 4,
+    "blogUrl": "https://blog.naver.com/samjungwedding"
   },
   {
     "id": "31375440",
@@ -113,7 +118,9 @@
     "order": 5,
     "naver_rank": 3,
     "naver_rank_keyword": "예식장",
-    "region_rank": 5
+    "region_rank": 5,
+    "homepageUrl": "http://www.thehuewedding.com/",
+    "blogUrl": "https://blog.naver.com/thehueinfo"
   },
   {
     "id": "20091170",
@@ -137,7 +144,8 @@
     "hours": "월~일 휴무",
     "hoursSource": "weekly",
     "homepageUrl": "http://www.hotelriviera.co.kr",
-    "region_rank": 6
+    "region_rank": 6,
+    "blogUrl": "https://blog.naver.com/htlwed"
   },
   {
     "id": "37289050",
@@ -158,7 +166,9 @@
     "order": 7,
     "naver_rank": 4,
     "naver_rank_keyword": "예식장",
-    "region_rank": 7
+    "region_rank": 7,
+    "homepageUrl": "http://www.la-place.co.kr/",
+    "blogUrl": "https://blog.naver.com/laplaceinfom"
   },
   {
     "id": "36663676",
@@ -182,7 +192,8 @@
     "hours": "월~일 09:00-18:00",
     "hoursSource": "weekly",
     "homepageUrl": "http://www.amoris.co.kr/",
-    "region_rank": 8
+    "region_rank": 8,
+    "blogUrl": "https://blog.naver.com/wed_amoris"
   },
   {
     "id": "1867298336",
@@ -206,7 +217,8 @@
     "hours": "월 10:00-19:00 · 화 정기휴무 · 수,목 10:00-19:00 · 토,일 10:00-19:00 · 휴일: 새해 첫날 휴무",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/villadegd_nonhyeon/",
-    "region_rank": 9
+    "region_rank": 9,
+    "homepageUrl": "https://nonhyeonvilladegd.com/"
   },
   {
     "id": "1297636555",
@@ -229,7 +241,9 @@
     "naver_rank_keyword": "예식장",
     "hours": "",
     "instagramUrl": "https://www.instagram.com/tra_di__noi/",
-    "region_rank": 10
+    "region_rank": 10,
+    "homepageUrl": "https://www.tradinoi.kr",
+    "blogUrl": "https://blog.naver.com/tradinoi"
   },
   {
     "id": "2027602054",
@@ -253,7 +267,8 @@
     "hours": "월 정기휴무 · 화~일 09:00-18:00",
     "hoursSource": "weekly",
     "homepageUrl": "http://www.vocohotels.com/seoulgangnam",
-    "region_rank": 11
+    "region_rank": 11,
+    "blogUrl": "https://blog.naver.com/vocoseoul"
   },
   {
     "id": "36462628",
@@ -275,7 +290,8 @@
     "naver_rank": 7,
     "naver_rank_keyword": "웨딩홀",
     "homepageUrl": "http://grandhill.co.kr/",
-    "region_rank": 12
+    "region_rank": 12,
+    "blogUrl": "https://blog.naver.com/grandhillconvention"
   },
   {
     "id": "1973278943",
@@ -299,7 +315,9 @@
     "hours": "월 10:00-18:00 · 화 정기휴무 · 수,목 10:00-18:00 · 토,일 09:00-19:00 · 휴일: 새해 첫날 휴무",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/villadegd_suseo/",
-    "region_rank": 13
+    "region_rank": 13,
+    "homepageUrl": "https://www.suseovilladegd.com/",
+    "blogUrl": "https://blog.naver.com/osjsun835"
   },
   {
     "id": "369598662",
@@ -323,7 +341,8 @@
     "hours": "월~일 10:00-18:00",
     "hoursSource": "weekly",
     "homepageUrl": "http://www.bridevalley.co.kr/",
-    "region_rank": 14
+    "region_rank": 14,
+    "blogUrl": "https://blog.naver.com/bvalleyinfo"
   },
   {
     "id": "34120522",
@@ -347,7 +366,8 @@
     "hours": "월~목 10:00-19:00 · 토,일 10:00-19:00 · 휴일: 휴무 · 9/23~27은 전 지점 추석 휴무입니다.",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/thechapel_official/",
-    "region_rank": 15
+    "region_rank": 15,
+    "homepageUrl": "http://www.thechapel.co.kr/?utm_source=naverplace&utm_medium=href_link&utm_campaign=chungdahm"
   },
   {
     "id": "2080694458",
@@ -369,7 +389,8 @@
     "naver_rank": 10,
     "naver_rank_keyword": "호텔웨딩",
     "instagramUrl": "https://www.instagram.com/imperialpalace_wedding/",
-    "region_rank": 16
+    "region_rank": 16,
+    "homepageUrl": "https://www.grandmercureimperialpalace.com/wedding/"
   },
   {
     "id": "21413303",
@@ -394,7 +415,8 @@
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/mariage_square/",
     "homepageUrl": "http://www.mariagesquare.com/",
-    "region_rank": 17
+    "region_rank": 17,
+    "blogUrl": "https://blog.naver.com/mariagesquare_"
   },
   {
     "id": "1106412731",
@@ -418,7 +440,8 @@
     "hours": "월~목 10:00-19:00 · 토,일 10:00-19:00 · 휴일: 새해 첫날 휴무 · 9/23~27은 전 지점 추석 휴무입니다.",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/thechapel_official/",
-    "region_rank": 18
+    "region_rank": 18,
+    "homepageUrl": "http://www.thechapel.co.kr/?utm_source=naverplace&utm_medium=href_link&utm_campaign=nonhyeon"
   },
   {
     "id": "1200033788",
@@ -442,7 +465,9 @@
     "hours": "월,화 정기휴무 · 수,목 10:00-19:00 · 토,일 10:00-19:00 · 휴일: 새해 첫날 휴무",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/laonzena_wedding/",
-    "region_rank": 19
+    "region_rank": 19,
+    "homepageUrl": "https://라온제나강남.com",
+    "blogUrl": "https://blog.naver.com/roonjenakangnam"
   },
   {
     "id": "1064180088",
@@ -466,7 +491,9 @@
     "hours": "월~목 10:00-19:00 · 토,일 10:00-19:00 · 휴일: 휴무 · 9/23~27은 전 지점 추석 휴무입니다.",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/luvel_official/",
-    "region_rank": 1
+    "region_rank": 1,
+    "homepageUrl": "http://luvel.com/?utm_source=naverplace&utm_medium=href_link&utm_campaign=gangdong",
+    "blogUrl": "https://blog.naver.com/newedding"
   },
   {
     "id": "932149652",
@@ -490,7 +517,9 @@
     "hours": "월 정기휴무 · 화~목 10:00-18:30 · 토,일 10:00-18:30 · 휴일: 새해 첫날",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/thevictoria9852000/",
-    "region_rank": 1
+    "region_rank": 1,
+    "homepageUrl": "http://www.thevictoria.co.kr/",
+    "blogUrl": "https://blog.naver.com/victoriainfo"
   },
   {
     "id": "1534254210",
@@ -514,7 +543,9 @@
     "hours": "월~일 11:00-19:00 · 마지막 주문 : 오후 6시 / 공지사항 필독",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/cafe_sunwoongak/",
-    "region_rank": 2
+    "region_rank": 2,
+    "homepageUrl": "https://sunwoongak-kwedding.com/",
+    "blogUrl": "https://blog.naver.com/lyh6228"
   },
   {
     "id": "94306527",
@@ -538,7 +569,9 @@
     "hours": "월~금 10:00-19:00 · 토,일 10:00-20:00",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/botanicparkwedding/",
-    "region_rank": 1
+    "region_rank": 1,
+    "homepageUrl": "http://botanicparkwedding.com/",
+    "blogUrl": "https://blog.naver.com/botanicparkwedding"
   },
   {
     "id": "35751363",
@@ -562,7 +595,9 @@
     "hours": "월~금 09:00-19:00 · 토,일 09:00-20:00",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/thenew_convention/",
-    "region_rank": 2
+    "region_rank": 2,
+    "homepageUrl": "http://thenewwed.kr/",
+    "blogUrl": "https://blog.naver.com/thenewconvention"
   },
   {
     "id": "1406981625",
@@ -584,7 +619,8 @@
     "naver_rank": 2,
     "naver_rank_keyword": "호텔웨딩",
     "hours": "",
-    "region_rank": 3
+    "region_rank": 3,
+    "homepageUrl": "http://www.mayfield.co.kr/2017/kor/html/banquet_wedding/banquet_wedding.asp"
   },
   {
     "id": "1957191009",
@@ -608,7 +644,9 @@
     "hours": "월 정기휴무 · 화~목 10:00-19:00 · 토,일 10:00-19:00 · 휴일: 새해 첫날 휴무 · ⠀",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/grace_party_wedding/",
-    "region_rank": 1
+    "region_rank": 1,
+    "homepageUrl": "http://www.graceparty.co.kr",
+    "blogUrl": "https://blog.naver.com/gracepartywed"
   },
   {
     "id": "13061241",
@@ -632,7 +670,9 @@
     "hours": "월~목 11:30-15:00 · 토,일 정기휴무 · 휴일: 새해 첫날 휴무 · 양식당 - 석식 예약은 전화문의",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/mariagej_/",
-    "region_rank": 2
+    "region_rank": 2,
+    "homepageUrl": "http://www.snufacultyclub.com",
+    "blogUrl": "https://blog.naver.com/mariagej"
   },
   {
     "id": "31761747",
@@ -655,29 +695,8 @@
     "naver_rank_keyword": "예식장",
     "hours": "월,화 정기휴무 · 수,목 10:00-19:00 · 토,일 09:00-19:00 · 휴일: 새해 첫날 휴무",
     "hoursSource": "weekly",
-    "region_rank": 1
-  },
-  {
-    "id": "2036001550",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "호텔 예식장",
-    "sido": "서울특별시",
-    "sigungu": "광진구",
-    "name": "풀만 앰배서더 서울 이스트폴",
-    "address": "서울특별시 광진구 아차산로 410 풀만 앰배서더 서울 이스트폴",
-    "phone": "02-3450-6000",
-    "naver_map_url": "https://map.naver.com/p/entry/place/2036001550",
-    "naver_place_id": "2036001550",
-    "lat": 37.5370699,
-    "lng": 127.0879004,
-    "sub_category": "호텔",
-    "group": "서울",
-    "order": 29,
-    "naver_rank": 1,
-    "naver_rank_keyword": "호텔웨딩",
-    "hours": "",
-    "region_rank": 2
+    "region_rank": 1,
+    "homepageUrl": "https://weddingsquare.co.kr/"
   },
   {
     "id": "13541226",
@@ -701,29 +720,9 @@
     "hours": "월~일 09:00-19:00",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/starcity_weddinghall/",
-    "region_rank": 3
-  },
-  {
-    "id": "13412860",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "호텔 예식장",
-    "sido": "서울특별시",
-    "sigungu": "광진구",
-    "name": "그랜드워커힐서울비스타홀",
-    "address": "서울특별시 광진구 워커힐로 177",
-    "phone": "02-455-5000",
-    "naver_map_url": "https://map.naver.com/p/entry/place/13412860",
-    "naver_place_id": "13412860",
-    "lat": 37.5549352,
-    "lng": 127.1105954,
-    "sub_category": "예식장",
-    "group": "서울",
-    "order": 31,
-    "naver_rank": 2,
-    "naver_rank_keyword": "호텔웨딩",
-    "hours": "",
-    "region_rank": 4
+    "region_rank": 3,
+    "homepageUrl": "http://www.starcityarthall.com/",
+    "blogUrl": "https://blog.naver.com/starcity8000"
   },
   {
     "id": "12107796",
@@ -745,7 +744,9 @@
     "naver_rank": 3,
     "naver_rank_keyword": "예식장",
     "instagramUrl": "https://www.instagram.com/ku_convention/",
-    "region_rank": 5
+    "region_rank": 5,
+    "homepageUrl": "http://www.kkweddinghall.co.kr/",
+    "blogUrl": "https://blog.naver.com/kkweddinghall"
   },
   {
     "id": "352658196",
@@ -769,7 +770,9 @@
     "hours": "월 정기휴무 · 화~금 10:00-19:00 · 토,일 09:00-19:00 · 방문전 유선연락주세요 02 6275 7000",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/proposewedding/",
-    "region_rank": 1
+    "region_rank": 1,
+    "homepageUrl": "http://www.weddingpropose.co.kr/",
+    "blogUrl": "https://blog.naver.com/weddingpropose5"
   },
   {
     "id": "1070501110",
@@ -792,7 +795,8 @@
     "naver_rank_keyword": "호텔웨딩",
     "hours": "월~일 휴무 · 월,화요일 정기휴무(공휴일 제외)",
     "hoursSource": "weekly",
-    "region_rank": 2
+    "region_rank": 2,
+    "homepageUrl": "http://thelinkseoul.com"
   },
   {
     "id": "1080713347",
@@ -815,7 +819,8 @@
     "naver_rank_keyword": "호텔웨딩",
     "hours": "월,화 정기휴무 · 수~금 10:00-19:00 · 토,일 09:00-20:00 · 월, 화요일 정기휴무 (공휴일 제외)",
     "hoursSource": "weekly",
-    "region_rank": 3
+    "region_rank": 3,
+    "homepageUrl": "http://www.ramadasindorim.com"
   },
   {
     "id": "12867934",
@@ -839,7 +844,8 @@
     "hours": "월~일 09:00-19:00",
     "hoursSource": "weekly",
     "homepageUrl": "https://www.tmwedding.co.kr",
-    "region_rank": 4
+    "region_rank": 4,
+    "blogUrl": "https://blog.naver.com/weddingcity1004"
   },
   {
     "id": "36813003",
@@ -863,7 +869,9 @@
     "hours": "월~일 10:00-18:00",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/l.convention_/",
-    "region_rank": 5
+    "region_rank": 5,
+    "homepageUrl": "https://lconvention.co.kr/",
+    "blogUrl": "https://blog.naver.com/lconvention1"
   },
   {
     "id": "1224351928",
@@ -887,7 +895,9 @@
     "hours": "월~목 10:00-19:00 · 토,일 10:00-19:00 · 휴일: 새해 첫날 휴무",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/bntconvention/",
-    "region_rank": 1
+    "region_rank": 1,
+    "homepageUrl": "http://bntconvention.com/",
+    "blogUrl": "https://blog.naver.com/city11111"
   },
   {
     "id": "1185911142",
@@ -908,7 +918,8 @@
     "order": 39,
     "naver_rank": 1,
     "naver_rank_keyword": "예식장",
-    "region_rank": 1
+    "region_rank": 1,
+    "homepageUrl": "https://lunasgarden.co.kr/"
   },
   {
     "id": "1036896821",
@@ -932,7 +943,9 @@
     "hours": "월 정기휴무 · 화~일 10:00-18:30",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/bellaluce_seoul/",
-    "region_rank": 1
+    "region_rank": 1,
+    "homepageUrl": "http://bellaluceseoul.co.kr",
+    "blogUrl": "https://blog.naver.com/bellaluceseoul"
   },
   {
     "id": "13171608",
@@ -956,7 +969,9 @@
     "hours": "월 10:00-19:00 · 화 정기휴무 · 수~금 10:00-19:00 · 토,일 09:00-18:00",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/l65hotel_convention/",
-    "region_rank": 2
+    "region_rank": 2,
+    "homepageUrl": "http://www.l65hotelwedding.co.kr",
+    "blogUrl": "https://blog.naver.com/h9221186"
   },
   {
     "id": "19723182",
@@ -979,7 +994,8 @@
     "naver_rank_keyword": "예식장",
     "hours": "월~목 09:00-20:00 · 토,일 09:00-20:00 · 휴일: 새해 첫날",
     "hoursSource": "weekly",
-    "region_rank": 3
+    "region_rank": 3,
+    "homepageUrl": "http://www.sjwed.co.kr/"
   },
   {
     "id": "1108653747",
@@ -1004,7 +1020,8 @@
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/thesbconvention/",
     "homepageUrl": "http://www.thesbconvention.com",
-    "region_rank": 1
+    "region_rank": 1,
+    "blogUrl": "https://blog.naver.com/tsb6954"
   },
   {
     "id": "36615076",
@@ -1028,7 +1045,9 @@
     "hours": "월~일 09:30-19:30",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/dmctowerwedding/",
-    "region_rank": 1
+    "region_rank": 1,
+    "homepageUrl": "http://www.dmcwedding.co.kr/",
+    "blogUrl": "https://blog.naver.com/dmcwedding"
   },
   {
     "id": "1758007834",
@@ -1051,7 +1070,9 @@
     "naver_rank_keyword": "호텔웨딩",
     "hours": "",
     "instagramUrl": "https://www.instagram.com/hotelamanti/",
-    "region_rank": 2
+    "region_rank": 2,
+    "homepageUrl": "https://m.hotelamanti.com/wedding",
+    "blogUrl": "https://blog.naver.com/hotelamanti"
   },
   {
     "id": "1409554573",
@@ -1075,30 +1096,9 @@
     "hours": "월 정기휴무 · 화,수 10:00-18:00 · 금~일 10:00-18:00 · 휴일: 휴무",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/kturtle.wedding/",
-    "region_rank": 3
-  },
-  {
-    "id": "1527074565",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "호텔 예식장",
-    "sido": "서울특별시",
-    "sigungu": "마포구",
-    "name": "서울가든호텔 웨딩",
-    "address": "서울특별시 마포구 마포대로 58 서울가든호텔",
-    "phone": "02-710-7200",
-    "naver_map_url": "https://map.naver.com/p/entry/place/1527074565",
-    "naver_place_id": "1527074565",
-    "lat": 37.5408055,
-    "lng": 126.9482706,
-    "sub_category": "예식장",
-    "group": "서울",
-    "order": 47,
-    "naver_rank": 2,
-    "naver_rank_keyword": "호텔웨딩",
-    "hours": "월~목 09:00-18:00 · 토,일 09:00-18:00 · 휴일: 새해 첫날 휴무",
-    "hoursSource": "weekly",
-    "region_rank": 4
+    "region_rank": 3,
+    "homepageUrl": "http://k-turtle.co.kr",
+    "blogUrl": "https://blog.naver.com/k-turtle3611"
   },
   {
     "id": "20322273",
@@ -1122,7 +1122,7 @@
     "hours": "월 정기휴무 · 화~일 10:00-18:00",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/iruumwc/",
-    "homepageUrl": "http://www.iruumwedding.co.kr/",
+    "homepageUrl": "https://iruumwedding.co.kr/reservation/wedding.php",
     "region_rank": 5
   },
   {
@@ -1146,29 +1146,8 @@
     "naver_rank_keyword": "호텔웨딩",
     "instagramUrl": "https://www.instagram.com/stanfordhotel_seoul_wedding/",
     "homepageUrl": "https://stanford-hotel.com/",
-    "region_rank": 6
-  },
-  {
-    "id": "1400823520",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "일반 예식장",
-    "sido": "서울특별시",
-    "sigungu": "서대문구",
-    "name": "연세동문회관예식장",
-    "address": "서울특별시 서대문구 연세로 50",
-    "phone": "02-2123-4761",
-    "naver_map_url": "https://map.naver.com/p/entry/place/1400823520",
-    "naver_place_id": "1400823520",
-    "lat": 37.5626483,
-    "lng": 126.9424356,
-    "sub_category": "예식장",
-    "group": "서울",
-    "order": 50,
-    "naver_rank": 1,
-    "naver_rank_keyword": "예식장",
-    "hours": "",
-    "region_rank": 1
+    "region_rank": 6,
+    "blogUrl": "https://blog.naver.com/stanfordkorea"
   },
   {
     "id": "1765085901",
@@ -1192,7 +1171,8 @@
     "hours": "월 정기휴무 · 화~일 10:00-22:00",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/vase_like/",
-    "region_rank": 2
+    "region_rank": 2,
+    "blogUrl": "https://blog.naver.com/vase_like"
   },
   {
     "id": "2068726945",
@@ -1217,7 +1197,8 @@
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/sgarden_gangnam/",
     "homepageUrl": "https://www.sgardengangnam.com",
-    "region_rank": 1
+    "region_rank": 1,
+    "blogUrl": "https://blog.naver.com/sgardengangnam"
   },
   {
     "id": "32255987",
@@ -1241,7 +1222,9 @@
     "hours": "월 정기휴무 · 화~금 10:00-19:00 · 토,일 09:00-19:00",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/riversidehotel_wedding/",
-    "region_rank": 2
+    "region_rank": 2,
+    "homepageUrl": "http://www.riversidehotel.co.kr",
+    "blogUrl": "https://blog.naver.com/riverside_wedding"
   },
   {
     "id": "12023277",
@@ -1263,7 +1246,9 @@
     "naver_rank": 2,
     "naver_rank_keyword": "예식장",
     "instagramUrl": "https://www.instagram.com/thewhiteveil_wd/",
-    "region_rank": 3
+    "region_rank": 3,
+    "homepageUrl": "http://www.thewhiteveil.co.kr/",
+    "blogUrl": "https://blog.naver.com/thewhiteveil5000"
   },
   {
     "id": "1831004045",
@@ -1286,7 +1271,8 @@
     "naver_rank_keyword": "예식장",
     "hours": "월,화 정기휴무 · 수,목 10:00-19:00 · 토,일 09:00-20:00 · 휴일: 새해 첫날 휴무 · 법정공휴일 정상영업합니다.",
     "hoursSource": "weekly",
-    "region_rank": 4
+    "region_rank": 4,
+    "homepageUrl": "https://banpo.theconvention.co.kr"
   },
   {
     "id": "12824078",
@@ -1310,7 +1296,9 @@
     "hours": "월~금 09:00-19:30 · 토,일 09:00-20:00",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/eltower_wedding/",
-    "region_rank": 5
+    "region_rank": 5,
+    "homepageUrl": "https://eltower.com",
+    "blogUrl": "https://blog.naver.com/eltowerwedding"
   },
   {
     "id": "1766687615",
@@ -1334,7 +1322,9 @@
     "hours": "월~목 10:00-19:00 · 토,일 10:00-19:00 · 휴일: 새해 첫날 휴무 · 9/23~27은 전 지점 추석 휴무입니다.",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/apelgamo/",
-    "region_rank": 6
+    "region_rank": 6,
+    "homepageUrl": "http://www.apelgamo.com/?utm_source=naverplace&utm_medium=href_link&utm_campaign=banpo",
+    "blogUrl": "https://blog.naver.com/newedding"
   },
   {
     "id": "1428180390",
@@ -1358,7 +1348,9 @@
     "hours": "월,화 정기휴무 · 수~금 09:00-18:00 · 토,일 09:00-20:00 · 매주 월/화 휴무이나 24시간 챗봇 상담은 가능합니다!",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/saintmaries_gangnam/",
-    "region_rank": 7
+    "region_rank": 7,
+    "homepageUrl": "https://www.saintmaries.co.kr/",
+    "blogUrl": "https://blog.naver.com/saintmaries"
   },
   {
     "id": "1856951571",
@@ -1383,7 +1375,8 @@
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/plenty.convention/",
     "homepageUrl": "http://www.theplenty.co.kr",
-    "region_rank": 8
+    "region_rank": 8,
+    "blogUrl": "https://blog.naver.com/plentyconvention"
   },
   {
     "id": "34698773",
@@ -1405,7 +1398,8 @@
     "naver_rank": 6,
     "naver_rank_keyword": "예식장",
     "homepageUrl": "http://www.floatingisland.co.kr",
-    "region_rank": 9
+    "region_rank": 9,
+    "blogUrl": "https://blog.naver.com/floatingi"
   },
   {
     "id": "38325837",
@@ -1429,7 +1423,9 @@
     "hours": "월 정기휴무 · 화~목 09:00-19:00 · 토,일 09:00-19:00 · 휴일: 새해 첫날 휴무",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/hsquare1939/",
-    "region_rank": 1
+    "region_rank": 1,
+    "homepageUrl": "http://hsquare1939.com/",
+    "blogUrl": "https://blog.naver.com/hsquare1939"
   },
   {
     "id": "31494641",
@@ -1451,7 +1447,9 @@
     "naver_rank": 2,
     "naver_rank_keyword": "예식장",
     "instagramUrl": "https://www.instagram.com/bottega_maggio_/",
-    "region_rank": 2
+    "region_rank": 2,
+    "homepageUrl": "http://www.bottegamaggio.co.kr/",
+    "blogUrl": "https://blog.naver.com/bottegam"
   },
   {
     "id": "13294936",
@@ -1476,7 +1474,8 @@
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/forestonewedding/",
     "homepageUrl": "https://www.forestonewedding.co.kr/",
-    "region_rank": 1
+    "region_rank": 1,
+    "blogUrl": "https://blog.naver.com/forestonewedding"
   },
   {
     "id": "1485729416",
@@ -1500,7 +1499,9 @@
     "hours": "월 정기휴무 · 화~일 10:00-19:00",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/labinium/",
-    "region_rank": 1
+    "region_rank": 1,
+    "homepageUrl": "http://labinium.com",
+    "blogUrl": "https://blog.naver.com/labinium"
   },
   {
     "id": "1650535737",
@@ -1522,7 +1523,9 @@
     "naver_rank": 1,
     "naver_rank_keyword": "호텔웨딩",
     "instagramUrl": "https://www.instagram.com/hotelparkhabio/",
-    "region_rank": 2
+    "region_rank": 2,
+    "homepageUrl": "http://hotelparkhabio.co.kr/",
+    "blogUrl": "https://blog.naver.com/habio10"
   },
   {
     "id": "13355247",
@@ -1545,7 +1548,8 @@
     "naver_rank_keyword": "예식장",
     "hours": "월 정기휴무 · 화~목 10:00-19:00 · 토,일 09:00-20:00 · 휴일: 새해 첫날 휴무 · 법적공휴일 정상영업합니다.",
     "hoursSource": "weekly",
-    "region_rank": 3
+    "region_rank": 3,
+    "homepageUrl": "https://jamsil.theconvention.co.kr/"
   },
   {
     "id": "942614826",
@@ -1567,7 +1571,8 @@
     "naver_rank": 2,
     "naver_rank_keyword": "호텔웨딩",
     "hours": "",
-    "region_rank": 4
+    "region_rank": 4,
+    "homepageUrl": "https://www.lottehotel.com/seoul-signiel/ko"
   },
   {
     "id": "13556780",
@@ -1591,7 +1596,9 @@
     "hours": "월 정기휴무 · 화~일 10:00-18:30",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/thevenezia_wedding/",
-    "region_rank": 5
+    "region_rank": 5,
+    "homepageUrl": "http://www.thevenezia.co.kr/",
+    "blogUrl": "https://blog.naver.com/papochun2"
   },
   {
     "id": "2080116550",
@@ -1615,7 +1622,9 @@
     "hours": "월~목 10:00-19:00 · 토,일 10:00-19:00 · 휴일: 새해 첫날",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/lavre_ednia.official/",
-    "region_rank": 6
+    "region_rank": 6,
+    "homepageUrl": "https://www.lavreednia.com/",
+    "blogUrl": "https://blog.naver.com/lavreednia_official"
   },
   {
     "id": "2071576067",
@@ -1639,7 +1648,9 @@
     "hours": "월~금 10:00-19:00 · 토,일 09:30-19:00",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/arteseoul_wedding/",
-    "region_rank": 1
+    "region_rank": 1,
+    "homepageUrl": "https://arteseoul.kr",
+    "blogUrl": "https://blog.naver.com/arteseoul_wedd"
   },
   {
     "id": "1018318622",
@@ -1664,29 +1675,8 @@
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/all_new_thepartyum/",
     "homepageUrl": "http://www.thepartyum.com/",
-    "region_rank": 1
-  },
-  {
-    "id": "2031615418",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "호텔 예식장",
-    "sido": "서울특별시",
-    "sigungu": "영등포구",
-    "name": "켄싱턴호텔 웨딩&연회",
-    "address": "서울특별시 영등포구 국회대로76길 16 켄싱턴호텔 여의도 1층",
-    "phone": "0507-1324-7259",
-    "naver_map_url": "https://map.naver.com/p/entry/place/2031615418",
-    "naver_place_id": "2031615418",
-    "lat": 37.5302725,
-    "lng": 126.9217402,
-    "sub_category": "예식장",
-    "group": "서울",
-    "order": 72,
-    "naver_rank": 1,
-    "naver_rank_keyword": "호텔웨딩",
-    "instagramUrl": "https://www.instagram.com/kensington_wedding/",
-    "region_rank": 2
+    "region_rank": 1,
+    "blogUrl": "https://blog.naver.com/partyumy2020"
   },
   {
     "id": "36957673",
@@ -1710,7 +1700,9 @@
     "hours": "월 정기휴무 · 화~금 09:30-19:30 · 토 08:00-19:30 · 일 08:00-19:00",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/withus_wedding/",
-    "region_rank": 3
+    "region_rank": 3,
+    "homepageUrl": "http://www.withus.kr/",
+    "blogUrl": "https://blog.naver.com/withus_wedding"
   },
   {
     "id": "13051290",
@@ -1731,7 +1723,8 @@
     "order": 74,
     "naver_rank": 2,
     "naver_rank_keyword": "호텔웨딩",
-    "region_rank": 4
+    "region_rank": 4,
+    "homepageUrl": "http://www.airforcehotel.co.kr/"
   },
   {
     "id": "1897374821",
@@ -1755,7 +1748,9 @@
     "hours": "월 09:00-19:30 · 화~금 09:30-19:30 · 토,일 09:00-20:00",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/j.k_artwedding/",
-    "region_rank": 5
+    "region_rank": 5,
+    "homepageUrl": "http://www.jkart.co.kr",
+    "blogUrl": "https://blog.naver.com/jk_artconvention"
   },
   {
     "id": "13088510",
@@ -1777,7 +1772,8 @@
     "naver_rank": 3,
     "naver_rank_keyword": "호텔웨딩",
     "hours": "",
-    "region_rank": 6
+    "region_rank": 6,
+    "homepageUrl": "http://www.navywedding.co.kr/"
   },
   {
     "id": "1462458894",
@@ -1800,7 +1796,8 @@
     "naver_rank_keyword": "예식장",
     "hours": "월,화 정기휴무 · 수,목 10:00-19:00 · 토,일 09:00-20:00 · 휴일: 새해 첫날 휴무 · 법정공휴일 정상영업합니다 (설/추석 제외)",
     "hoursSource": "weekly",
-    "region_rank": 7
+    "region_rank": 7,
+    "homepageUrl": "https://ydp.thebennevis.co.kr/"
   },
   {
     "id": "1241035074",
@@ -1823,7 +1820,8 @@
     "naver_rank_keyword": "예식장",
     "hours": "월,화 정기휴무 · 수,목 10:00-19:00 · 토,일 09:00-19:00 · 휴일: 새해 첫날 휴무",
     "hoursSource": "weekly",
-    "region_rank": 8
+    "region_rank": 8,
+    "homepageUrl": "https://ydp.theconvention.co.kr/"
   },
   {
     "id": "21202909",
@@ -1846,7 +1844,8 @@
     "naver_rank_keyword": "호텔웨딩",
     "hours": "",
     "instagramUrl": "https://www.instagram.com/conradseoul/",
-    "region_rank": 9
+    "region_rank": 9,
+    "homepageUrl": "http://www.conradseoul.co.kr/"
   },
   {
     "id": "11555954",
@@ -1869,7 +1868,8 @@
     "naver_rank_keyword": "호텔웨딩",
     "hours": "",
     "instagramUrl": "https://www.instagram.com/grandhyattseoul/",
-    "region_rank": 1
+    "region_rank": 1,
+    "homepageUrl": "https://www.hyatt.com/ko-KR/hotel/south-korea/grand-hyatt-seoul/selrs?src=prop_misc_selrs_other_naver"
   },
   {
     "id": "1915861607",
@@ -1893,7 +1893,9 @@
     "hours": "월,화 정기휴무 · 수~일 10:00-19:00 · 월화 정기 휴무, 공휴일인 경우는 정상영업합니다",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/royal.park.wedding/",
-    "region_rank": 2
+    "region_rank": 2,
+    "homepageUrl": "http://royalpark.co.kr/",
+    "blogUrl": "https://blog.naver.com/royalparkconvention"
   },
   {
     "id": "13353325",
@@ -1916,7 +1918,8 @@
     "naver_rank_keyword": "예식장",
     "hours": "월 정기휴무 · 화~일 09:00-21:00",
     "hoursSource": "weekly",
-    "region_rank": 3
+    "region_rank": 3,
+    "homepageUrl": "http://www.mndconvention.co.kr"
   },
   {
     "id": "1949177302",
@@ -1961,7 +1964,9 @@
     "naver_rank": 1,
     "naver_rank_keyword": "예식장",
     "instagramUrl": "https://www.instagram.com/sw_convention/",
-    "region_rank": 1
+    "region_rank": 1,
+    "homepageUrl": "http://www.swconvention.co.kr/",
+    "blogUrl": "https://blog.naver.com/swmoim"
   },
   {
     "id": "1152589746",
@@ -1985,7 +1990,8 @@
     "hours": "월~목 10:00-19:00 · 토,일 10:00-19:00 · 휴일: 새해 첫날 휴무 · 상담 가능 시간입니다.",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/wedding_neotro/",
-    "region_rank": 2
+    "region_rank": 2,
+    "homepageUrl": "http://www.neotro.net"
   },
   {
     "id": "12873496",
@@ -2009,7 +2015,9 @@
     "hours": "월,화 정기휴무 · 수,목 10:00-19:00 · 토,일 10:00-19:00 · 휴일: 새해 첫날",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/hw_convention/",
-    "region_rank": 3
+    "region_rank": 3,
+    "homepageUrl": "http://www.hwcc.co.kr",
+    "blogUrl": "https://blog.naver.com/hwconvention"
   },
   {
     "id": "12058124",
@@ -2057,7 +2065,9 @@
     "hours": "월~일 09:00-18:00",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/hotelpj_wedding/",
-    "region_rank": 2
+    "region_rank": 2,
+    "homepageUrl": "http://www.hotelpj.co.kr/view/wedding.do",
+    "blogUrl": "https://blog.naver.com/hotelpj_wedding"
   },
   {
     "id": "37117082",
@@ -2080,29 +2090,8 @@
     "naver_rank_keyword": "예식장",
     "hours": "월~목 09:30-18:30 · 토,일 09:00-18:30 · 휴일: 새해 첫날 휴무",
     "hoursSource": "weekly",
-    "region_rank": 3
-  },
-  {
-    "id": "38501934",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "호텔 예식장",
-    "sido": "서울특별시",
-    "sigungu": "중구",
-    "name": "코리아나호텔 웨딩홀",
-    "address": "서울특별시 중구 세종대로 135",
-    "phone": "02-2171-7882",
-    "naver_map_url": "https://map.naver.com/p/entry/place/38501934",
-    "naver_place_id": "38501934",
-    "lat": 37.5683348,
-    "lng": 126.9765839,
-    "sub_category": "예식장",
-    "group": "서울",
-    "order": 90,
-    "naver_rank": 2,
-    "naver_rank_keyword": "호텔웨딩",
-    "hours": "",
-    "region_rank": 4
+    "region_rank": 3,
+    "homepageUrl": "http://www.aventium.co.kr/"
   },
   {
     "id": "18693738",
@@ -2127,7 +2116,8 @@
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/royalhotel_seoul.wedding/",
     "homepageUrl": "https://www.royal.co.kr/bbs/page.php?hid=m05_01",
-    "region_rank": 5
+    "region_rank": 5,
+    "blogUrl": "https://blog.naver.com/royalhotelseoul_bnq"
   },
   {
     "id": "20688305",
@@ -2149,7 +2139,8 @@
     "naver_rank": 4,
     "naver_rank_keyword": "예식장",
     "hours": "",
-    "region_rank": 6
+    "region_rank": 6,
+    "homepageUrl": "http://www.lvwedding.co.kr/"
   },
   {
     "id": "12170890",
@@ -2171,7 +2162,8 @@
     "naver_rank": 4,
     "naver_rank_keyword": "호텔웨딩",
     "hours": "",
-    "region_rank": 7
+    "region_rank": 7,
+    "homepageUrl": "http://www.lottewedding.com/"
   },
   {
     "id": "1482913853",
@@ -2219,7 +2211,9 @@
     "hours": "월,화 정기휴무 · 수~금 10:00-19:00 · 토,일 09:00-19:00",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/laluce___official/",
-    "region_rank": 9
+    "region_rank": 9,
+    "homepageUrl": "https://www.lalucewedding.co.kr/Reservation",
+    "blogUrl": "https://blog.naver.com/lalucewed"
   },
   {
     "id": "1835226616",
@@ -2244,7 +2238,8 @@
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/bnt_wedding/",
     "homepageUrl": "https://pf.kakao.com/_xnFaxbxj",
-    "region_rank": 1
+    "region_rank": 1,
+    "blogUrl": "https://blog.naver.com/bf2480"
   },
   {
     "id": "11816190",
@@ -2267,31 +2262,9 @@
     "naver_rank_keyword": "예식장",
     "hours": "월 10:00-19:00 · 화 정기휴무 · 수~일 10:00-19:00",
     "hoursSource": "weekly",
-    "region_rank": 1
-  },
-  {
-    "id": "1383912629",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "일반 예식장",
-    "sido": "부산광역시",
-    "sigungu": "금정구",
-    "name": "아디웨딩",
-    "address": "부산광역시 금정구 하정로 34-9 아디웨딩",
-    "phone": "0507-1441-1385",
-    "naver_map_url": "https://map.naver.com/p/entry/place/1383912629",
-    "naver_place_id": "1383912629",
-    "lat": 35.2654225,
-    "lng": 129.1026799,
-    "sub_category": "예식장",
-    "group": "광역시",
-    "order": 98,
-    "naver_rank": 2,
-    "naver_rank_keyword": "예식장",
-    "hours": "월~목 10:00-18:00 · 토,일 10:00-18:00 · 휴일: 새해 첫날",
-    "hoursSource": "weekly",
-    "instagramUrl": "https://www.instagram.com/adiwedding/",
-    "region_rank": 2
+    "region_rank": 1,
+    "homepageUrl": "https://goldenwedding.co.kr/",
+    "blogUrl": "https://blog.naver.com/golden-wedding"
   },
   {
     "id": "650968109",
@@ -2314,7 +2287,8 @@
     "naver_rank_keyword": "호텔웨딩",
     "hours": "",
     "instagramUrl": "https://www.instagram.com/ananti.hotels/",
-    "region_rank": 1
+    "region_rank": 1,
+    "homepageUrl": "https://ananti.kr/ko/busan"
   },
   {
     "id": "1700014588",
@@ -2336,7 +2310,9 @@
     "naver_rank": 2,
     "naver_rank_keyword": "예식장",
     "instagramUrl": "https://www.instagram.com/orinhaus_wedding/",
-    "region_rank": 2
+    "region_rank": 2,
+    "homepageUrl": "https://new.orinhaus.com/event/wedding?ref=플레이스",
+    "blogUrl": "https://blog.naver.com/orinhaus"
   },
   {
     "id": "1075995583",
@@ -2384,7 +2360,9 @@
     "hours": "월~목 09:00-18:00 · 토,일 09:00-18:00 · 휴일: 휴무",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/avani_wedding/",
-    "region_rank": 1
+    "region_rank": 1,
+    "homepageUrl": "https://www.avanihotels.com/ko/central-busan/wedding",
+    "blogUrl": "https://blog.naver.com/avanihotelbusan"
   },
   {
     "id": "689835331",
@@ -2407,7 +2385,8 @@
     "naver_rank_keyword": "예식장",
     "hours": "월 정기휴무 · 화~목 10:00-19:00 · 토,일 10:00-19:00 · 휴일: 새해 첫날 휴무",
     "hoursSource": "weekly",
-    "region_rank": 2
+    "region_rank": 2,
+    "homepageUrl": "http://thesweddinghall.com/"
   },
   {
     "id": "35413559",
@@ -2431,7 +2410,8 @@
     "hours": "월 10:00-18:30 · 화 정기휴무 · 수 10:00-18:30 · 금 10:00-18:30 · 토 10:00-19:00 · 일 10:00-18:30 · 휴일: 휴무",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/dielwedding/",
-    "region_rank": 1
+    "region_rank": 1,
+    "homepageUrl": "http://www.dielwedding.com/"
   },
   {
     "id": "12209890",
@@ -2453,29 +2433,8 @@
     "naver_rank": 3,
     "naver_rank_keyword": "예식장",
     "hours": "",
-    "region_rank": 2
-  },
-  {
-    "id": "16495985",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "일반 예식장",
-    "sido": "부산광역시",
-    "sigungu": "동구",
-    "name": "예식장축복",
-    "address": "부산광역시 동구 조방로 28",
-    "phone": "051-643-2722",
-    "naver_map_url": "https://map.naver.com/p/entry/place/16495985",
-    "naver_place_id": "16495985",
-    "lat": 35.1394243,
-    "lng": 129.0621549,
-    "sub_category": "예식장",
-    "group": "광역시",
-    "order": 106,
-    "naver_rank": 4,
-    "naver_rank_keyword": "예식장",
-    "hours": "",
-    "region_rank": 3
+    "region_rank": 2,
+    "homepageUrl": "http://www.hs-wedding.com/"
   },
   {
     "id": "1146014285",
@@ -2499,7 +2458,8 @@
     "hours": "월~목 09:00-18:00 · 토,일 09:00-18:00 · 휴일: 새해 첫날 휴무",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/hotelnongshim__wedding/",
-    "region_rank": 1
+    "region_rank": 1,
+    "homepageUrl": "https://www.hotelnongshim.com/kr/"
   },
   {
     "id": "21000200",
@@ -2521,7 +2481,8 @@
     "naver_rank": 1,
     "naver_rank_keyword": "예식장",
     "instagramUrl": "https://www.instagram.com/iriswedding_2023/",
-    "region_rank": 1
+    "region_rank": 1,
+    "homepageUrl": "http://irisweddinghall.co.kr/"
   },
   {
     "id": "1428565859",
@@ -2544,7 +2505,8 @@
     "naver_rank_keyword": "예식장",
     "hours": "월 정기휴무 · 화~목 10:00-19:00 · 토,일 10:00-19:00 · 휴일: 새해 첫날 휴무",
     "hoursSource": "weekly",
-    "region_rank": 2
+    "region_rank": 2,
+    "homepageUrl": "http://www.wweddingcity.com"
   },
   {
     "id": "37883470",
@@ -2568,7 +2530,9 @@
     "hours": "월 정기휴무 · 화~목 10:00-19:00 · 토,일 10:00-19:00 · 휴일: 새해 첫날 휴무 · 추석연휴 (10/5~10/8)",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/w_squarewedding/",
-    "region_rank": 3
+    "region_rank": 3,
+    "homepageUrl": "http://wweddingsquare.com/",
+    "blogUrl": "https://blog.naver.com/wnemo0177"
   },
   {
     "id": "1758972364",
@@ -2590,7 +2554,8 @@
     "naver_rank": 1,
     "naver_rank_keyword": "예식장",
     "homepageUrl": "https://www.renebuff1.com",
-    "region_rank": 1
+    "region_rank": 1,
+    "blogUrl": "https://blog.naver.com/hl5pao"
   },
   {
     "id": "2051629173",
@@ -2658,29 +2623,9 @@
     "naver_rank_keyword": "예식장",
     "hours": "월 정기휴무 · 화~목 10:00-19:00 · 토,일 10:00-19:00 · 휴일: 새해 첫날 휴무",
     "hoursSource": "weekly",
-    "region_rank": 1
-  },
-  {
-    "id": "2141561927",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "호텔 예식장",
-    "sido": "부산광역시",
-    "sigungu": "연제구",
-    "name": "하얏트 플레이스 부산 연산",
-    "address": "부산광역시 연제구 중앙대로 1121 6층",
-    "phone": "051-713-6000",
-    "naver_map_url": "https://map.naver.com/p/entry/place/2141561927",
-    "naver_place_id": "2141561927",
-    "lat": 35.1876957,
-    "lng": 129.0806025,
-    "sub_category": "호텔",
-    "group": "광역시",
-    "order": 115,
-    "naver_rank": 1,
-    "naver_rank_keyword": "호텔웨딩",
-    "hours": "",
-    "region_rank": 2
+    "region_rank": 1,
+    "homepageUrl": "http://mokhwa-wedding.co.kr/",
+    "blogUrl": "https://blog.naver.com/mokhwa_wedding"
   },
   {
     "id": "11541650",
@@ -2704,7 +2649,8 @@
     "hours": "월~금 11:00-17:00 · 토,일 10:00-17:00 · 평일공휴일 전체휴무",
     "hoursSource": "weekly",
     "homepageUrl": "http://www.dabida.co.kr/",
-    "region_rank": 3
+    "region_rank": 3,
+    "blogUrl": "https://blog.naver.com/dabidaweddinghall"
   },
   {
     "id": "37993162",
@@ -2727,7 +2673,9 @@
     "naver_rank_keyword": "호텔웨딩",
     "hours": "",
     "instagramUrl": "https://www.instagram.com/lavalsehotel_official/",
-    "region_rank": 1
+    "region_rank": 1,
+    "homepageUrl": "https://www.lavalsehotel.co.kr",
+    "blogUrl": "https://blog.naver.com/lavalsehotelofficial"
   },
   {
     "id": "37918188",
@@ -2749,51 +2697,6 @@
     "naver_rank": 1,
     "naver_rank_keyword": "예식장",
     "hours": "월 정기휴무 · 화~목 10:00-19:00 · 토,일 10:00-19:00 · 휴일: 새해 첫날 휴무",
-    "hoursSource": "weekly",
-    "region_rank": 1
-  },
-  {
-    "id": "37598006",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "호텔 예식장",
-    "sido": "부산광역시",
-    "sigungu": "중구",
-    "name": "코모도호텔 부산웨딩",
-    "address": "부산광역시 중구 중구로 151",
-    "phone": "051-461-9770",
-    "naver_map_url": "https://map.naver.com/p/entry/place/37598006",
-    "naver_place_id": "37598006",
-    "lat": 35.1090785,
-    "lng": 129.0352461,
-    "sub_category": "예식장",
-    "group": "광역시",
-    "order": 119,
-    "naver_rank": 2,
-    "naver_rank_keyword": "예식장",
-    "hours": "",
-    "region_rank": 2
-  },
-  {
-    "id": "1184768714",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "일반 예식장",
-    "sido": "부산광역시",
-    "sigungu": "해운대구",
-    "name": "센텀사이언스파크웨딩홀",
-    "address": "부산광역시 해운대구 센텀중앙로 79",
-    "phone": "051-711-7755",
-    "naver_map_url": "https://map.naver.com/p/entry/place/1184768714",
-    "naver_place_id": "1184768714",
-    "lat": 35.1740166,
-    "lng": 129.1263928,
-    "sub_category": "예식장",
-    "group": "광역시",
-    "order": 120,
-    "naver_rank": 1,
-    "naver_rank_keyword": "예식장",
-    "hours": "월 정기휴무 · 화~일 10:00-19:00",
     "hoursSource": "weekly",
     "region_rank": 1
   },
@@ -2843,7 +2746,8 @@
     "hours": "월~일 10:00-19:00",
     "hoursSource": "weekly",
     "homepageUrl": "http://centummama.com/",
-    "region_rank": 3
+    "region_rank": 3,
+    "blogUrl": "https://blog.naver.com/premier7722"
   },
   {
     "id": "49509983",
@@ -2865,7 +2769,8 @@
     "naver_rank": 2,
     "naver_rank_keyword": "호텔웨딩",
     "hours": "",
-    "region_rank": 4
+    "region_rank": 4,
+    "blogUrl": "https://blog.naver.com/monowfnb"
   },
   {
     "id": "19378183",
@@ -2886,7 +2791,8 @@
     "order": 124,
     "naver_rank": 1,
     "naver_rank_keyword": "예식장",
-    "region_rank": 1
+    "region_rank": 1,
+    "homepageUrl": "http://www.weddingvienna.co.kr/"
   },
   {
     "id": "1984879940",
@@ -2909,7 +2815,8 @@
     "naver_rank_keyword": "호텔웨딩",
     "hours": "월~일 10:00-18:00 · 추석연휴, 설연휴 휴무",
     "hoursSource": "weekly",
-    "region_rank": 2
+    "region_rank": 2,
+    "homepageUrl": "http://www.awhotel.co.kr"
   },
   {
     "id": "34006298",
@@ -2981,7 +2888,9 @@
     "hours": "월~일 10:00-18:30 · 2025 추석 연휴 휴무 : 10월 5일부터 7일까지",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/wedding_colordium/",
-    "region_rank": 1
+    "region_rank": 1,
+    "homepageUrl": "http://www.colordium.co.kr/",
+    "blogUrl": "https://blog.naver.com/colordium20"
   },
   {
     "id": "1102576770",
@@ -3005,7 +2914,8 @@
     "hours": "월~목 10:00-18:00 · 토,일 10:00-18:00 · 휴일: 새해 첫날 휴무",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/queenvellwedding/",
-    "region_rank": 2
+    "region_rank": 2,
+    "homepageUrl": "http://queenvell.com/"
   },
   {
     "id": "13353078",
@@ -3028,7 +2938,8 @@
     "naver_rank_keyword": "예식장",
     "hours": "월~금 10:00-18:00 · 토,일 09:30-18:00",
     "hoursSource": "weekly",
-    "region_rank": 3
+    "region_rank": 3,
+    "homepageUrl": "http://www.mhwed.co.kr"
   },
   {
     "id": "1829546058",
@@ -3050,30 +2961,9 @@
     "naver_rank": 1,
     "naver_rank_keyword": "예식장",
     "instagramUrl": "https://www.instagram.com/interburgoexco/",
-    "region_rank": 1
-  },
-  {
-    "id": "13535733",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "일반 예식장",
-    "sido": "대구광역시",
-    "sigungu": "북구",
-    "name": "엘파소하우스웨딩",
-    "address": "대구광역시 북구 유통단지로14길 22 4층 4026호",
-    "phone": "0507-1485-3030",
-    "naver_map_url": "https://map.naver.com/p/entry/place/13535733",
-    "naver_place_id": "13535733",
-    "lat": 35.9052132,
-    "lng": 128.6103554,
-    "sub_category": "예식장",
-    "group": "광역시",
-    "order": 132,
-    "naver_rank": 2,
-    "naver_rank_keyword": "예식장",
-    "hours": "월~금 10:30-18:30 · 토,일 10:00-19:00",
-    "hoursSource": "weekly",
-    "region_rank": 2
+    "region_rank": 1,
+    "homepageUrl": "http://www.ibhotel.com",
+    "blogUrl": "https://blog.naver.com/interburgoexco"
   },
   {
     "id": "1122266645",
@@ -3097,7 +2987,8 @@
     "hours": "월,화 10:00-18:00 · 수 정기휴무 · 목 10:00-18:00 · 토,일 10:00-18:00 · 휴일: 새해 첫날 휴무",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/urbanfall_tremaris/",
-    "region_rank": 3
+    "region_rank": 3,
+    "homepageUrl": "https://urbanfall.kr/"
   },
   {
     "id": "20144703",
@@ -3141,28 +3032,8 @@
     "naver_rank_keyword": "예식장",
     "instagramUrl": "https://www.instagram.com/stadiumconvention/",
     "homepageUrl": "http://www.scwedding.co.kr/",
-    "region_rank": 1
-  },
-  {
-    "id": "13354560",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "호텔 예식장",
-    "sido": "대구광역시",
-    "sigungu": "수성구",
-    "name": "호텔인터불고 대구 웨딩",
-    "address": "대구광역시 수성구 팔현길 212",
-    "phone": "053-602-7272",
-    "naver_map_url": "https://map.naver.com/p/entry/place/13354560",
-    "naver_place_id": "13354560",
-    "lat": 35.8743557,
-    "lng": 128.6597811,
-    "sub_category": "예식장",
-    "group": "광역시",
-    "order": 136,
-    "naver_rank": 1,
-    "naver_rank_keyword": "호텔웨딩",
-    "region_rank": 2
+    "region_rank": 1,
+    "blogUrl": "https://blog.naver.com/eish83k7"
   },
   {
     "id": "13352051",
@@ -3209,7 +3080,8 @@
     "naver_rank": 2,
     "naver_rank_keyword": "호텔웨딩",
     "hours": "",
-    "region_rank": 4
+    "region_rank": 4,
+    "homepageUrl": "http://www.hotelsusung.co.kr"
   },
   {
     "id": "13352153",
@@ -3256,28 +3128,9 @@
     "hours": "월~일 10:00-19:00",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/charishotel_wedding/",
-    "region_rank": 1
-  },
-  {
-    "id": "37890987",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "일반 예식장",
-    "sido": "인천광역시",
-    "sigungu": "남동구",
-    "name": "샤펠드미앙",
-    "address": "인천광역시 남동구 정각로 10 1층~4층",
-    "phone": "032-421-7071",
-    "naver_map_url": "https://map.naver.com/p/entry/place/37890987",
-    "naver_place_id": "37890987",
-    "lat": 37.4549473,
-    "lng": 126.7030082,
-    "sub_category": "예식장",
-    "group": "광역시",
-    "order": 141,
-    "naver_rank": 1,
-    "naver_rank_keyword": "예식장",
-    "region_rank": 1
+    "region_rank": 1,
+    "homepageUrl": "http://hotelcharis.co.kr/",
+    "blogUrl": "https://blog.naver.com/charis6400"
   },
   {
     "id": "2063244762",
@@ -3299,7 +3152,9 @@
     "naver_rank": 1,
     "naver_rank_keyword": "호텔웨딩",
     "instagramUrl": "https://www.instagram.com/gloucester.wedding/",
-    "region_rank": 2
+    "region_rank": 2,
+    "homepageUrl": "https://gloucesterwedding.com",
+    "blogUrl": "https://blog.naver.com/gloucester_wedding"
   },
   {
     "id": "37046162",
@@ -3321,7 +3176,9 @@
     "naver_rank": 1,
     "naver_rank_keyword": "예식장",
     "instagramUrl": "https://www.instagram.com/grandostium/",
-    "region_rank": 1
+    "region_rank": 1,
+    "homepageUrl": "http://www.grandostium.co.kr/",
+    "blogUrl": "https://blog.naver.com/grandostium5000"
   },
   {
     "id": "33666423",
@@ -3345,7 +3202,9 @@
     "hours": "월~일 10:00-19:00",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/wedding_grand_house/",
-    "region_rank": 2
+    "region_rank": 2,
+    "homepageUrl": "http://www.grandhouse.kr/",
+    "blogUrl": "https://blog.naver.com/grandhouse_wed"
   },
   {
     "id": "1436512904",
@@ -3369,7 +3228,8 @@
     "hours": "월 정기휴무 · 화~금 10:00-19:00 · 토,일 09:30-19:00",
     "hoursSource": "weekly",
     "homepageUrl": "http://skaladium.co.kr/",
-    "region_rank": 1
+    "region_rank": 1,
+    "blogUrl": "https://blog.naver.com/skaladium"
   },
   {
     "id": "1832003609",
@@ -3393,7 +3253,8 @@
     "hours": "월~금 09:30-18:00 · 토,일 09:00-19:00",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/westernpalace/",
-    "region_rank": 2
+    "region_rank": 2,
+    "homepageUrl": "https://www.westernpalacewedding.co.kr/"
   },
   {
     "id": "12001499",
@@ -3416,7 +3277,9 @@
     "naver_rank_keyword": "예식장",
     "hours": "월~금 09:30-18:00 · 토,일 09:00-19:00",
     "hoursSource": "weekly",
-    "region_rank": 3
+    "region_rank": 3,
+    "homepageUrl": "https://smartstore.naver.com/korea-box",
+    "blogUrl": "https://blog.naver.com/samsanconvention"
   },
   {
     "id": "1320891480",
@@ -3439,7 +3302,8 @@
     "naver_rank_keyword": "예식장",
     "hours": "예약실 운영시간임",
     "hoursSource": "weekly",
-    "region_rank": 1
+    "region_rank": 1,
+    "homepageUrl": "http://www.asiadwed.co.kr"
   },
   {
     "id": "2010852117",
@@ -3463,7 +3327,9 @@
     "hours": "월~일 10:00-18:30",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/marebella_wedding_songdo/",
-    "region_rank": 1
+    "region_rank": 1,
+    "homepageUrl": "http://www.marebella.co.kr",
+    "blogUrl": "https://blog.naver.com/marebella_wedding"
   },
   {
     "id": "1669699768",
@@ -3484,7 +3350,9 @@
     "order": 150,
     "naver_rank": 1,
     "naver_rank_keyword": "호텔웨딩",
-    "region_rank": 2
+    "region_rank": 2,
+    "homepageUrl": "http://www.centralparkhotel.co.kr/wedding/",
+    "blogUrl": "https://blog.naver.com/cphotelbqr"
   },
   {
     "id": "1775272720",
@@ -3508,29 +3376,9 @@
     "hours": "월,화 정기휴무 · 수~금 10:00-19:00 · 토,일 09:00-20:00 · 26년 9월 2일부터 오전 10시에 오픈합니다 :-)",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/marryvilia/",
-    "region_rank": 3
-  },
-  {
-    "id": "2063853876",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "호텔 예식장",
-    "sido": "인천광역시",
-    "sigungu": "연수구",
-    "name": "쉐라톤 그랜드 인천 호텔 웨딩",
-    "address": "인천광역시 연수구 컨벤시아대로 153",
-    "phone": "0507-1479-1147",
-    "naver_map_url": "https://map.naver.com/p/entry/place/2063853876",
-    "naver_place_id": "2063853876",
-    "lat": 37.3902251,
-    "lng": 126.6454264,
-    "sub_category": "예식장",
-    "group": "광역시",
-    "order": 152,
-    "naver_rank": 2,
-    "naver_rank_keyword": "호텔웨딩",
-    "instagramUrl": "https://www.instagram.com/sheratongrandincheonhotel/",
-    "region_rank": 4
+    "region_rank": 3,
+    "homepageUrl": "http://www.marryvilia.co.kr/",
+    "blogUrl": "https://blog.naver.com/mvwedding"
   },
   {
     "id": "117955600",
@@ -3552,7 +3400,9 @@
     "naver_rank": 3,
     "naver_rank_keyword": "호텔웨딩",
     "instagramUrl": "https://www.instagram.com/ramadasongdo_wedding/",
-    "region_rank": 5
+    "region_rank": 5,
+    "homepageUrl": "https://www.ramada-songdo.co.kr/wedding-info-backup0512",
+    "blogUrl": "https://blog.naver.com/ramidgroup"
   },
   {
     "id": "1035494747",
@@ -3575,7 +3425,8 @@
     "naver_rank_keyword": "호텔웨딩",
     "hours": "",
     "instagramUrl": "https://www.instagram.com/grandhyattincheon/",
-    "region_rank": 1
+    "region_rank": 1,
+    "homepageUrl": "https://www.hyatt.com/grand-hyatt/ko-KR/inche-grand-hyatt-incheon"
   },
   {
     "id": "2072432778",
@@ -3599,29 +3450,9 @@
     "hours": "월 정기휴무 · 화~일 09:00-19:00",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/elmarino_wed/",
-    "region_rank": 1
-  },
-  {
-    "id": "20327046",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "호텔 예식장",
-    "sido": "인천광역시",
-    "sigungu": "제물포구",
-    "name": "인천 하버파크 호텔 웨딩",
-    "address": "인천광역시 제물포구 제물량로 217",
-    "phone": "032-770-9700",
-    "naver_map_url": "https://map.naver.com/p/entry/place/20327046",
-    "naver_place_id": "20327046",
-    "lat": 37.4721872,
-    "lng": 126.6194832,
-    "sub_category": "예식장",
-    "group": "광역시",
-    "order": 156,
-    "naver_rank": 1,
-    "naver_rank_keyword": "호텔웨딩",
-    "hours": "",
-    "region_rank": 2
+    "region_rank": 1,
+    "homepageUrl": "https://www.elmarino.co.kr",
+    "blogUrl": "https://blog.naver.com/elmarino_wed"
   },
   {
     "id": "1211791595",
@@ -3670,7 +3501,8 @@
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/demer_cn/",
     "homepageUrl": "http://demer.co.kr/",
-    "region_rank": 2
+    "region_rank": 2,
+    "blogUrl": "https://blog.naver.com/cn_demer-wedding"
   },
   {
     "id": "1637832566",
@@ -3691,7 +3523,8 @@
     "order": 159,
     "naver_rank": 1,
     "naver_rank_keyword": "예식장",
-    "region_rank": 1
+    "region_rank": 1,
+    "homepageUrl": "https://kjcenter.co.kr"
   },
   {
     "id": "1586600577",
@@ -3714,7 +3547,9 @@
     "naver_rank_keyword": "예식장",
     "hours": "월 정기휴무 · 화~일 09:30-18:30 · 동절기: 09:00~18:00",
     "hoursSource": "weekly",
-    "region_rank": 1
+    "region_rank": 1,
+    "homepageUrl": "https://www.casadiluce.kr",
+    "blogUrl": "https://blog.naver.com/7104242"
   },
   {
     "id": "36439790",
@@ -3738,30 +3573,8 @@
     "hours": "월 10:00-18:00 · 화 정기휴무 · 수~일 10:00-18:00",
     "hoursSource": "weekly",
     "homepageUrl": "https://www.gloriawedding.co.kr",
-    "region_rank": 1
-  },
-  {
-    "id": "16053585",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "호텔 예식장",
-    "sido": "광주광역시",
-    "sigungu": "서구",
-    "name": "홀리데이 별관웨딩홀",
-    "address": "전남광주통합특별시 서구 상무누리로 55 홀리데이인호텔",
-    "phone": "062-385-7000",
-    "naver_map_url": "https://map.naver.com/p/entry/place/16053585",
-    "naver_place_id": "16053585",
-    "lat": 35.1475628,
-    "lng": 126.8381387,
-    "sub_category": "예식장",
-    "group": "광역시",
-    "order": 162,
-    "naver_rank": 1,
-    "naver_rank_keyword": "호텔웨딩",
-    "hours": "월 09:00-18:00 · 화 정기휴무 · 수~일 09:00-18:00",
-    "hoursSource": "weekly",
-    "region_rank": 2
+    "region_rank": 1,
+    "blogUrl": "https://blog.naver.com/daily_wedding"
   },
   {
     "id": "11629403",
@@ -3785,7 +3598,9 @@
     "hours": "월 정기휴무 · 화~금 09:30-19:30 · 토 08:00-19:30 · 일 08:00-19:00",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/withus_gwangju/",
-    "region_rank": 3
+    "region_rank": 3,
+    "homepageUrl": "http://www.withusgj.co.kr",
+    "blogUrl": "https://blog.naver.com/withus_wedding"
   },
   {
     "id": "31320030",
@@ -3808,7 +3623,8 @@
     "naver_rank_keyword": "예식장",
     "hours": "월 09:00-18:00 · 화 정기휴무 · 수~일 09:00-18:00",
     "hoursSource": "weekly",
-    "region_rank": 4
+    "region_rank": 4,
+    "homepageUrl": "http://www.laboumweddinghall.com/"
   },
   {
     "id": "33332022",
@@ -3830,7 +3646,8 @@
     "naver_rank": 5,
     "naver_rank_keyword": "예식장",
     "instagramUrl": "https://www.instagram.com/js_wedding_hall/",
-    "region_rank": 5
+    "region_rank": 5,
+    "homepageUrl": "https://062town.com"
   },
   {
     "id": "1312954115",
@@ -3922,7 +3739,9 @@
     "hours": "월~목 10:00-19:00 · 토,일 10:00-19:00 · 휴일: 새해 첫날",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/palais_de_opera/",
-    "region_rank": 1
+    "region_rank": 1,
+    "homepageUrl": "http://pdopera.com",
+    "blogUrl": "https://blog.naver.com/memud77"
   },
   {
     "id": "1898474312",
@@ -3946,30 +3765,8 @@
     "hours": "월~목 10:00-18:00 · 토,일 10:00-18:00 · 휴일: 새해 첫날",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/mariee_de_el_official/",
-    "region_rank": 2
-  },
-  {
-    "id": "1192910552",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "일반 예식장",
-    "sido": "대전광역시",
-    "sigungu": "서구",
-    "name": "라비에벨웨딩홀",
-    "address": "대전광역시 서구 계백로 1108 라비에벨 웨딩홀",
-    "phone": "0507-1479-6868",
-    "naver_map_url": "https://map.naver.com/p/entry/place/1192910552",
-    "naver_place_id": "1192910552",
-    "lat": 36.3025526,
-    "lng": 127.3470381,
-    "sub_category": "예식장",
-    "group": "광역시",
-    "order": 171,
-    "naver_rank": 3,
-    "naver_rank_keyword": "예식장",
-    "hours": "월 09:30-18:00 · 화 정기휴무 · 수~금 09:30-18:00 · 토,일 09:00-19:00",
-    "hoursSource": "weekly",
-    "region_rank": 3
+    "region_rank": 2,
+    "blogUrl": "https://blog.naver.com/mariee_de_el"
   },
   {
     "id": "11549546",
@@ -3993,7 +3790,8 @@
     "hours": "월 정기휴무 · 화~목 09:30-18:00 · 토,일 09:30-18:00 · 휴일: 새해 첫날 휴무",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/villadealtiora/",
-    "region_rank": 4
+    "region_rank": 4,
+    "homepageUrl": "http://villadea.co.kr"
   },
   {
     "id": "19882195",
@@ -4017,7 +3815,8 @@
     "hours": "방문상담시 전화예약 부탁드립니다 :)",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/yuseongconvention_official/",
-    "region_rank": 1
+    "region_rank": 1,
+    "blogUrl": "https://blog.naver.com/atwedding8081"
   },
   {
     "id": "1931014798",
@@ -4042,7 +3841,8 @@
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/icc_wedding/",
     "homepageUrl": "https://www.iccwedding.kr",
-    "region_rank": 2
+    "region_rank": 2,
+    "blogUrl": "https://blog.naver.com/hotelicc1111"
   },
   {
     "id": "20545749",
@@ -4064,7 +3864,8 @@
     "naver_rank": 2,
     "naver_rank_keyword": "호텔웨딩",
     "hours": "",
-    "region_rank": 3
+    "region_rank": 3,
+    "blogUrl": "https://blog.naver.com/kyeryongspatel"
   },
   {
     "id": "1354062290",
@@ -4088,7 +3889,9 @@
     "hours": "월~금 09:30-19:00 · 토,일 09:00-19:30",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/louisvis_daejeon_official/",
-    "region_rank": 4
+    "region_rank": 4,
+    "homepageUrl": "http://www.lvdj.co.kr",
+    "blogUrl": "https://blog.naver.com/louisvis_daejeon"
   },
   {
     "id": "37638309",
@@ -4110,7 +3913,9 @@
     "naver_rank": 3,
     "naver_rank_keyword": "예식장",
     "instagramUrl": "https://www.instagram.com/la_domus/",
-    "region_rank": 5
+    "region_rank": 5,
+    "homepageUrl": "https://ladomus.co.kr",
+    "blogUrl": "https://blog.naver.com/ladomus1"
   },
   {
     "id": "33794156",
@@ -4132,7 +3937,9 @@
     "naver_rank": 1,
     "naver_rank_keyword": "예식장",
     "hours": "",
-    "region_rank": 1
+    "region_rank": 1,
+    "homepageUrl": "http://thebmk.co.kr/",
+    "blogUrl": "https://blog.naver.com/bmkhall"
   },
   {
     "id": "1560466592",
@@ -4156,7 +3963,9 @@
     "hours": "월 정기휴무 · 화~목 10:00-19:00 · 토,일 10:00-19:00 · 휴일: 새해 첫날 휴무",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/le_el_convention/",
-    "region_rank": 1
+    "region_rank": 1,
+    "homepageUrl": "https://le-elconvention.com",
+    "blogUrl": "https://blog.naver.com/leelconvention"
   },
   {
     "id": "1640496715",
@@ -4180,7 +3989,9 @@
     "hours": "월 정기휴무 · 화~일 10:00-19:00 · ※ 뷔페 주말 운영 / 이용시간 별도 확인 ※",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/boram_convention/",
-    "region_rank": 2
+    "region_rank": 2,
+    "homepageUrl": "http://boramwed.com/",
+    "blogUrl": "https://blog.naver.com/boramwc"
   },
   {
     "id": "1620264532",
@@ -4202,7 +4013,9 @@
     "naver_rank": 3,
     "naver_rank_keyword": "예식장",
     "instagramUrl": "https://www.instagram.com/ulsan_mhwedding/",
-    "region_rank": 3
+    "region_rank": 3,
+    "homepageUrl": "http://ulsanmh.com",
+    "blogUrl": "https://blog.naver.com/ulsanmh"
   },
   {
     "id": "1138078737",
@@ -4224,7 +4037,9 @@
     "naver_rank": 1,
     "naver_rank_keyword": "예식장",
     "instagramUrl": "https://www.instagram.com/tanibay_official/",
-    "region_rank": 1
+    "region_rank": 1,
+    "homepageUrl": "https://tanibayhotel.co.kr/",
+    "blogUrl": "https://blog.naver.com/tanibayhotel"
   },
   {
     "id": "1946480978",
@@ -4251,29 +4066,6 @@
     "region_rank": 1
   },
   {
-    "id": "1317590121",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "호텔 예식장",
-    "sido": "울산광역시",
-    "sigungu": "북구",
-    "name": "머큐어앰배서더울산 마르세유웨딩홀",
-    "address": "울산광역시 북구 강동산하2로 7",
-    "phone": "0507-1484-1129",
-    "naver_map_url": "https://map.naver.com/p/entry/place/1317590121",
-    "naver_place_id": "1317590121",
-    "lat": 35.626206,
-    "lng": 129.4415257,
-    "sub_category": "예식장",
-    "group": "광역시",
-    "order": 184,
-    "naver_rank": 1,
-    "naver_rank_keyword": "호텔웨딩",
-    "hours": "월~금 09:00-18:00 · 토,일 휴무",
-    "hoursSource": "weekly",
-    "region_rank": 2
-  },
-  {
     "id": "1967597542",
     "category": "hall",
     "categoryLabel": "예식장 / 웨딩홀",
@@ -4294,7 +4086,9 @@
     "naver_rank_keyword": "예식장",
     "hours": "",
     "instagramUrl": "https://www.instagram.com/jwwedding_conv/",
-    "region_rank": 3
+    "region_rank": 3,
+    "homepageUrl": "http://ulsan.jwwedding.kr/",
+    "blogUrl": "https://blog.naver.com/jwconvention1"
   },
   {
     "id": "1824752930",
@@ -4318,31 +4112,9 @@
     "hours": "월 정기휴무 · 화~목 09:30-18:30 · 토,일 09:30-18:30 · 휴일: 새해 첫날 휴무",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/the_m_convention/",
-    "region_rank": 1
-  },
-  {
-    "id": "2044381253",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "일반 예식장",
-    "sido": "울산광역시",
-    "sigungu": "울주군",
-    "name": "마리오르",
-    "address": "울산광역시 울주군 상북면 배내로 1032 마리오르",
-    "phone": "0507-1385-9181",
-    "naver_map_url": "https://map.naver.com/p/entry/place/2044381253",
-    "naver_place_id": "2044381253",
-    "lat": 35.5334695,
-    "lng": 129.0106858,
-    "sub_category": "예식장",
-    "group": "광역시",
-    "order": 187,
-    "naver_rank": 2,
-    "naver_rank_keyword": "예식장",
-    "hours": "월 정기휴무 · 화~목 10:00-19:00 · 토,일 10:00-19:00 · 휴일: 새해 첫날 휴무",
-    "hoursSource": "weekly",
-    "instagramUrl": "https://www.instagram.com/marior_ulsan/",
-    "region_rank": 2
+    "region_rank": 1,
+    "homepageUrl": "https://umw.co.kr",
+    "blogUrl": "https://blog.naver.com/umconvention"
   },
   {
     "id": "2016993721",
@@ -4366,29 +4138,9 @@
     "hours": "월~일 10:00-19:00",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/belmar_house/",
-    "region_rank": 3
-  },
-  {
-    "id": "1605801470",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "호텔 예식장",
-    "sido": "울산광역시",
-    "sigungu": "중구",
-    "name": "낫스탠다드호텔 울산",
-    "address": "울산광역시 중구 옥골샘1길 16 낫스탠다드",
-    "phone": "0507-1482-1039",
-    "naver_map_url": "https://map.naver.com/p/entry/place/1605801470",
-    "naver_place_id": "1605801470",
-    "lat": 35.5579936,
-    "lng": 129.3252415,
-    "sub_category": "호텔",
-    "group": "광역시",
-    "order": 189,
-    "naver_rank": 1,
-    "naver_rank_keyword": "호텔웨딩",
-    "hours": "",
-    "region_rank": 1
+    "region_rank": 3,
+    "homepageUrl": "https://belmar-housewedding.com/",
+    "blogUrl": "https://blog.naver.com/belmar_house"
   },
   {
     "id": "13073982",
@@ -4412,7 +4164,8 @@
     "hours": "월~목 10:30-18:00 · 토,일 10:00-18:00 · 휴일: 새해 첫날 휴무 · 영업시간 외 문의 : 052-279-2020",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/ucc_weddinghall/",
-    "region_rank": 2
+    "region_rank": 2,
+    "homepageUrl": "https://uccwedding.com"
   },
   {
     "id": "1380544833",
@@ -4435,7 +4188,8 @@
     "naver_rank_keyword": "예식장",
     "hours": "월,화 정기휴무 · 수~일 10:00-20:00 · 대관은 예약제로 운영됩니다",
     "hoursSource": "weekly",
-    "region_rank": 1
+    "region_rank": 1,
+    "blogUrl": "https://blog.naver.com/pst1905"
   },
   {
     "id": "83749835",
@@ -4456,7 +4210,8 @@
     "order": 192,
     "naver_rank": 2,
     "naver_rank_keyword": "예식장",
-    "region_rank": 2
+    "region_rank": 2,
+    "blogUrl": "https://blog.naver.com/otium2017"
   },
   {
     "id": "431984268",
@@ -4480,29 +4235,6 @@
     "region_rank": 1
   },
   {
-    "id": "2046433542",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "일반 예식장",
-    "sido": "경기도",
-    "sigungu": "가평군",
-    "name": "사트레봉 크루아지에",
-    "address": "경기도 가평군 설악면 자잠로 331",
-    "phone": "02-2025-6624",
-    "naver_map_url": "https://map.naver.com/p/entry/place/2046433542",
-    "naver_place_id": "2046433542",
-    "lat": 37.7021119,
-    "lng": 127.4871679,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 194,
-    "naver_rank": 2,
-    "naver_rank_keyword": "예식장",
-    "hours": "월~일 10:00-22:00 · 리모델링으로 임시휴업중입니다",
-    "hoursSource": "weekly",
-    "region_rank": 2
-  },
-  {
     "id": "1211868827",
     "category": "hall",
     "categoryLabel": "예식장 / 웨딩홀",
@@ -4524,7 +4256,9 @@
     "hours": "월~목 09:00-19:00 · 토,일 09:00-19:00 · 휴일: 새해 첫날 휴무 · 2월16일 월요일 17일  화요일 휴무 설명절 휴무",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/1000years_wedding/",
-    "region_rank": 1
+    "region_rank": 1,
+    "homepageUrl": "http://www.cnilsan.com/",
+    "blogUrl": "https://blog.naver.com/1000years_wedding"
   },
   {
     "id": "1073606333",
@@ -4571,30 +4305,8 @@
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/theterrace.wedding/",
     "homepageUrl": "https://www.theterrace.co",
-    "region_rank": 3
-  },
-  {
-    "id": "1435610174",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "일반 예식장",
-    "sido": "경기도",
-    "sigungu": "고양시",
-    "name": "그래머시 킨텍스 그랜드볼룸",
-    "address": "경기도 고양시 일산서구 킨텍스로 217-60 킨텍스 1전시장 3층",
-    "phone": "031-995-8701",
-    "naver_map_url": "https://map.naver.com/p/entry/place/1435610174",
-    "naver_place_id": "1435610174",
-    "lat": 37.6680234,
-    "lng": 126.7452957,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 198,
-    "naver_rank": 2,
-    "naver_rank_keyword": "호텔웨딩",
-    "hours": "월~목 정기휴무 · 토,일 12:00-17:00 · 휴일: 새해 첫날 휴무 · 예식이 있는 날만 운영中. 예약실로 상담문의 해주세요.",
-    "hoursSource": "weekly",
-    "region_rank": 4
+    "region_rank": 3,
+    "blogUrl": "https://blog.naver.com/9051001"
   },
   {
     "id": "33461001",
@@ -4618,30 +4330,9 @@
     "hours": "월 10:00-18:00 · 화 정기휴무 · 수~금 10:00-18:00 · 토,일 09:00-18:00",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/wedding_venezia_/",
-    "region_rank": 5
-  },
-  {
-    "id": "2099860148",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "호텔 예식장",
-    "sido": "경기도",
-    "sigungu": "고양시",
-    "name": "소노캄 고양 웨딩",
-    "address": "경기도 고양시 일산동구 태극로 20 1층",
-    "phone": "031-927-7720",
-    "naver_map_url": "https://map.naver.com/p/entry/place/2099860148",
-    "naver_place_id": "2099860148",
-    "lat": 37.6619258,
-    "lng": 126.7508077,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 200,
-    "naver_rank": 3,
-    "naver_rank_keyword": "호텔웨딩",
-    "hours": "월~일 10:00-19:00",
-    "hoursSource": "weekly",
-    "region_rank": 6
+    "region_rank": 5,
+    "homepageUrl": "http://www.veneziawedding.co.kr/",
+    "blogUrl": "https://blog.naver.com/venezia0001"
   },
   {
     "id": "13291619",
@@ -4687,7 +4378,9 @@
     "hours": "월 정기휴무 · 화~일 09:00-19:00",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/ivex_convention/",
-    "region_rank": 1
+    "region_rank": 1,
+    "homepageUrl": "https://www.ivexwed.co.kr",
+    "blogUrl": "https://blog.naver.com/ivexconvention"
   },
   {
     "id": "1451776318",
@@ -4709,7 +4402,9 @@
     "naver_rank": 1,
     "naver_rank_keyword": "예식장",
     "instagramUrl": "https://www.instagram.com/arvia_wedding/",
-    "region_rank": 1
+    "region_rank": 1,
+    "homepageUrl": "https://arviawed.co.kr",
+    "blogUrl": "https://blog.naver.com/arvia_wedding"
   },
   {
     "id": "2054635303",
@@ -4733,7 +4428,9 @@
     "hours": "월,화 정기휴무 · 수~일 10:00-19:00",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/positive_casa_aurea/",
-    "region_rank": 1
+    "region_rank": 1,
+    "homepageUrl": "http://positivecasaaurea.com/",
+    "blogUrl": "https://blog.naver.com/positive_casa_aurea"
   },
   {
     "id": "1971573665",
@@ -4757,30 +4454,9 @@
     "hours": "월 정기휴무 · 화~일 09:30-18:00",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/pharos_ds/",
-    "region_rank": 1
-  },
-  {
-    "id": "11869601",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "일반 예식장",
-    "sido": "경기도",
-    "sigungu": "남양주시",
-    "name": "더늘봄웨딩홀",
-    "address": "경기도 남양주시 진접읍 금강로 1845 더늘봄 웨딩동 4층",
-    "phone": "031-528-4447",
-    "naver_map_url": "https://map.naver.com/p/entry/place/11869601",
-    "naver_place_id": "11869601",
-    "lat": 37.7493697,
-    "lng": 127.2074404,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 206,
-    "naver_rank": 2,
-    "naver_rank_keyword": "예식장",
-    "hours": "월~목 09:00-18:00 · 토,일 09:00-21:00 · 휴일: 새해 첫날",
-    "hoursSource": "weekly",
-    "region_rank": 2
+    "region_rank": 1,
+    "homepageUrl": "http://www.pharosconvention.co.kr",
+    "blogUrl": "https://blog.naver.com/pharos_ds"
   },
   {
     "id": "244493057",
@@ -4804,7 +4480,8 @@
     "hours": "월 정기휴무 · 화~일 09:00-18:00",
     "hoursSource": "weekly",
     "homepageUrl": "https://litt.ly/praum__wedding",
-    "region_rank": 3
+    "region_rank": 3,
+    "blogUrl": "https://blog.naver.com/praum_mng"
   },
   {
     "id": "12777171",
@@ -4828,29 +4505,9 @@
     "hours": "월~목 09:30-18:00 · 토,일 09:30-18:00 · 휴일: 새해 첫날",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/belluce_wedding/",
-    "region_rank": 1
-  },
-  {
-    "id": "13352650",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "일반 예식장",
-    "sido": "경기도",
-    "sigungu": "동두천시",
-    "name": "하나로웨딩홀",
-    "address": "경기도 동두천시 중앙로 207 3층 하나로웨딩홀",
-    "phone": "0507-1339-3310",
-    "naver_map_url": "https://map.naver.com/p/entry/place/13352650",
-    "naver_place_id": "13352650",
-    "lat": 37.8999817,
-    "lng": 127.0523725,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 209,
-    "naver_rank": 2,
-    "naver_rank_keyword": "예식장",
-    "instagramUrl": "https://www.instagram.com/hanarowedding/",
-    "region_rank": 2
+    "region_rank": 1,
+    "homepageUrl": "https://bellucewedding.com/",
+    "blogUrl": "https://blog.naver.com/belluce_wedding"
   },
   {
     "id": "12945535",
@@ -4872,7 +4529,9 @@
     "naver_rank": 1,
     "naver_rank_keyword": "예식장",
     "instagramUrl": "https://www.instagram.com/lbwedding_/",
-    "region_rank": 1
+    "region_rank": 1,
+    "homepageUrl": "http://www.LBwedding.co.kr",
+    "blogUrl": "https://blog.naver.com/lbwed325"
   },
   {
     "id": "2079359598",
@@ -4897,7 +4556,8 @@
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/la_foretwedding/",
     "homepageUrl": "https://www.laforetwedding.co.kr",
-    "region_rank": 2
+    "region_rank": 2,
+    "blogUrl": "https://blog.naver.com/laforetwedding7700"
   },
   {
     "id": "12881272",
@@ -4921,7 +4581,9 @@
     "hours": "월~일 09:30-18:30",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/sopoong_wedding/",
-    "region_rank": 3
+    "region_rank": 3,
+    "homepageUrl": "http://www.sopoongwedding.co.kr/",
+    "blogUrl": "https://blog.naver.com/spconvention"
   },
   {
     "id": "37537597",
@@ -4967,7 +4629,9 @@
     "hours": "월,화 정기휴무 · 수~일 09:30-19:00 · 주말•공휴일은 탄력운영되니 방문 전 전화 부탁드립니다.",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/themerriden_official/",
-    "region_rank": 1
+    "region_rank": 1,
+    "homepageUrl": "http://themerriden.com",
+    "blogUrl": "https://blog.naver.com/hwain2014"
   },
   {
     "id": "534388534",
@@ -4991,7 +4655,8 @@
     "hours": "월 정기휴무 · 화~일 09:00-18:00",
     "hoursSource": "weekly",
     "homepageUrl": "http://www.militopiahotel.com/",
-    "region_rank": 2
+    "region_rank": 2,
+    "blogUrl": "https://blog.naver.com/militopia_wedding"
   },
   {
     "id": "1481216594",
@@ -5014,7 +4679,8 @@
     "naver_rank_keyword": "호텔웨딩",
     "hours": "",
     "instagramUrl": "https://www.instagram.com/gravity_josunseoulpangyo/",
-    "region_rank": 3
+    "region_rank": 3,
+    "homepageUrl": "https://grp.josunhotel.com/main.do"
   },
   {
     "id": "1437881922",
@@ -5038,7 +4704,9 @@
     "hours": "월 정기휴무 · 화~목 10:00-19:00 · 토,일 10:00-19:00 · 휴일: 새해 첫날 휴무 · 명절&특정일은 휴무입니다",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/laonzena_bundang/",
-    "region_rank": 4
+    "region_rank": 4,
+    "homepageUrl": "http://라온제나분당.com",
+    "blogUrl": "https://blog.naver.com/mhj7544"
   },
   {
     "id": "11872992",
@@ -5062,7 +4730,9 @@
     "hours": "월 10:00-18:30 · 화~목 09:00-19:00 · 토,일 09:00-19:00 · 휴일: 새해 첫날 휴무",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/bundang_n_square/",
-    "region_rank": 5
+    "region_rank": 5,
+    "homepageUrl": "http://bundangn.co.kr",
+    "blogUrl": "https://blog.naver.com/awesomeday413"
   },
   {
     "id": "13103771",
@@ -5086,7 +4756,8 @@
     "hours": "월~금 09:30-18:00 · 토 09:00-19:30 · 일 09:00-19:00",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/party_wedding_you/",
-    "region_rank": 1
+    "region_rank": 1,
+    "homepageUrl": "http://www.partyweddingyou.co.kr"
   },
   {
     "id": "1793402353",
@@ -5110,7 +4781,9 @@
     "hours": "월,화 정기휴무 · 수~일 10:00-19:00 · 설 연휴 : 02/14 (토) ~ 02/17(화)",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/the_marevo/",
-    "region_rank": 2
+    "region_rank": 2,
+    "homepageUrl": "http://www.the-marevo.com/",
+    "blogUrl": "https://blog.naver.com/the_marevo"
   },
   {
     "id": "1724383702",
@@ -5134,7 +4807,9 @@
     "hours": "월~목 10:00-18:00 · 토,일 09:00-19:00 · 휴일: 새해 첫날",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/syconvention/",
-    "region_rank": 3
+    "region_rank": 3,
+    "homepageUrl": "http://www.syconvention.co.kr/",
+    "blogUrl": "https://blog.naver.com/sy-wedding"
   },
   {
     "id": "20076781",
@@ -5180,7 +4855,8 @@
     "naver_rank": 3,
     "naver_rank_keyword": "예식장",
     "homepageUrl": "http://thearielsuwon.com/",
-    "region_rank": 5
+    "region_rank": 5,
+    "blogUrl": "https://blog.naver.com/theariel_suwon"
   },
   {
     "id": "1311070519",
@@ -5205,7 +4881,8 @@
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/hotelencore_ibis/",
     "homepageUrl": "http://www.encorehotel.co.kr/",
-    "region_rank": 6
+    "region_rank": 6,
+    "blogUrl": "https://blog.naver.com/ibishotel-wedding"
   },
   {
     "id": "36091544",
@@ -5228,7 +4905,8 @@
     "naver_rank_keyword": "호텔웨딩",
     "hours": "",
     "homepageUrl": "https://www.ambatel.com/novotel/suwon/ko/main.do",
-    "region_rank": 7
+    "region_rank": 7,
+    "blogUrl": "https://blog.naver.com/novotelsuwon"
   },
   {
     "id": "1750697796",
@@ -5273,7 +4951,9 @@
     "hours": "연중무휴",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/thevenir.ansan/",
-    "region_rank": 1
+    "region_rank": 1,
+    "homepageUrl": "http://www.the-venir.com",
+    "blogUrl": "https://blog.naver.com/theveniransan"
   },
   {
     "id": "1778523658",
@@ -5296,7 +4976,9 @@
     "naver_rank_keyword": "호텔웨딩",
     "hours": "",
     "instagramUrl": "https://www.instagram.com/embledon_hotel/",
-    "region_rank": 2
+    "region_rank": 2,
+    "homepageUrl": "https://mvldonhotel.com/",
+    "blogUrl": "https://blog.naver.com/embledon-"
   },
   {
     "id": "34291584",
@@ -5320,7 +5002,9 @@
     "hours": "월 10:00-19:00 · 화 정기휴무 · 수,목 10:00-19:00 · 토,일 10:00-19:00 · 휴일: 새해 첫날 휴무",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/villadegd_ansan/",
-    "region_rank": 3
+    "region_rank": 3,
+    "homepageUrl": "https://gdconvention.com/",
+    "blogUrl": "https://blog.naver.com/gdcc8100"
   },
   {
     "id": "1423550827",
@@ -5341,7 +5025,9 @@
     "order": 230,
     "naver_rank": 2,
     "naver_rank_keyword": "호텔웨딩",
-    "region_rank": 4
+    "region_rank": 4,
+    "homepageUrl": "http://www.luciawedding.co.kr/",
+    "blogUrl": "https://blog.naver.com/lucia_wedding"
   },
   {
     "id": "37155094",
@@ -5364,7 +5050,8 @@
     "naver_rank_keyword": "예식장",
     "hours": "월 정기휴무 · 화~일 09:00-18:00",
     "hoursSource": "weekly",
-    "region_rank": 1
+    "region_rank": 1,
+    "blogUrl": "https://blog.naver.com/theaw7800"
   },
   {
     "id": "1827404327",
@@ -5388,7 +5075,9 @@
     "hours": "월 정기휴무 · 화~일 09:00-18:00",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/laeau_wedding/",
-    "region_rank": 2
+    "region_rank": 2,
+    "homepageUrl": "https://laeauwedding.com/",
+    "blogUrl": "https://blog.naver.com/laeau"
   },
   {
     "id": "1825876026",
@@ -5411,7 +5100,8 @@
     "naver_rank_keyword": "예식장",
     "instagramUrl": "https://www.instagram.com/i_wedding_convention/",
     "homepageUrl": "http://www.iwd5300.com",
-    "region_rank": 3
+    "region_rank": 3,
+    "blogUrl": "https://blog.naver.com/iwd6500"
   },
   {
     "id": "38716476",
@@ -5435,29 +5125,9 @@
     "hours": "월,화 정기휴무 · 수 10:00-18:00 · 토,일 09:00-19:00 · 휴일: 12/31 휴무, 1/1 휴무",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/thepartyum_anyang/",
-    "region_rank": 1
-  },
-  {
-    "id": "37142369",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "호텔 예식장",
-    "sido": "경기도",
-    "sigungu": "안양시",
-    "name": "삼원호텔컨벤션",
-    "address": "경기도 안양시 만안구 장내로139번길 7",
-    "phone": "031-443-9933",
-    "naver_map_url": "https://map.naver.com/p/entry/place/37142369",
-    "naver_place_id": "37142369",
-    "lat": 37.3981822,
-    "lng": 126.9227169,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 235,
-    "naver_rank": 1,
-    "naver_rank_keyword": "호텔웨딩",
-    "hours": "",
-    "region_rank": 2
+    "region_rank": 1,
+    "homepageUrl": "https://thepartyumanyang.com",
+    "blogUrl": "https://blog.naver.com/thepartyumay"
   },
   {
     "id": "1285359453",
@@ -5481,7 +5151,8 @@
     "hours": "월 10:00-19:00 · 화 정기휴무 · 수,목 10:00-19:00 · 토,일 10:00-19:00 · 휴일: 새해 첫날 휴무",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/villadegd_anyang/",
-    "region_rank": 3
+    "region_rank": 3,
+    "homepageUrl": "https://anyangvilladegd.com"
   },
   {
     "id": "3452250642",
@@ -5505,7 +5176,8 @@
     "hours": "월 정기휴무 · 화~일 09:30-18:00",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/maisonraviel/",
-    "region_rank": 1
+    "region_rank": 1,
+    "homepageUrl": "https://www.maisonraviel.com/"
   },
   {
     "id": "34674152",
@@ -5550,7 +5222,9 @@
     "hours": "월~목 10:00-19:00 · 토 10:00-19:00 · 일 10:00-18:00 · 휴일: 새해 첫날 휴무 · 행사장은 예약시간에 따라 별도운영",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/osanwedding/",
-    "region_rank": 1
+    "region_rank": 1,
+    "homepageUrl": "http://www.osanwedding.com/",
+    "blogUrl": "https://blog.naver.com/osanwedding"
   },
   {
     "id": "13049954",
@@ -5574,7 +5248,9 @@
     "hours": "월~목 10:00-18:00 · 토,일 10:00-18:00 · 휴일: 휴무",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/bellanotte_in_d.t/",
-    "region_rank": 2
+    "region_rank": 2,
+    "homepageUrl": "https://bellanotte.co.kr",
+    "blogUrl": "https://blog.naver.com/osanweddingcenter"
   },
   {
     "id": "1984612320",
@@ -5598,7 +5274,9 @@
     "hours": "월 정기휴무 · 화~목 10:00-18:00 · 토,일 10:00-18:00 · 휴일: 새해 첫날 휴무",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/nuevafamilia.official/",
-    "region_rank": 1
+    "region_rank": 1,
+    "homepageUrl": "http://www.nuevafamilia.co.kr/",
+    "blogUrl": "https://blog.naver.com/nuevafamilia"
   },
   {
     "id": "33989425",
@@ -5622,7 +5300,9 @@
     "hours": "월~일 10:00-19:00",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/itconvention/",
-    "region_rank": 2
+    "region_rank": 2,
+    "homepageUrl": "http://www.itconvention.co.kr",
+    "blogUrl": "https://blog.naver.com/itconvention_wedding"
   },
   {
     "id": "1773491740",
@@ -5646,7 +5326,9 @@
     "hours": "월 정기휴무 · 화~금 10:00-19:00 · 토,일 09:00-19:00",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/solsquare_convention/",
-    "region_rank": 3
+    "region_rank": 3,
+    "homepageUrl": "http://www.solconvention.co.kr/",
+    "blogUrl": "https://blog.naver.com/solsquareconvention"
   },
   {
     "id": "329613859",
@@ -5670,7 +5352,9 @@
     "hours": "월~목 09:00-19:00 · 토,일 09:00-19:00 · 휴일: 휴무",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/pagewedding/",
-    "region_rank": 4
+    "region_rank": 4,
+    "homepageUrl": "http://www.pagewedding.com",
+    "blogUrl": "https://blog.naver.com/pagewedding"
   },
   {
     "id": "1211919556",
@@ -5694,7 +5378,9 @@
     "hours": "월,화 10:00-18:30 · 수 정기휴무 · 목 10:00-18:30 · 금 10:00-17:00 · 토,일 10:00-18:30 · * 평일 문의시간 10:00~17:00",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/ictvalleyconvention/",
-    "region_rank": 5
+    "region_rank": 5,
+    "homepageUrl": "http://www.ictconvention.co.kr",
+    "blogUrl": "https://blog.naver.com/ictconvention"
   },
   {
     "id": "77699645",
@@ -5718,7 +5404,8 @@
     "hours": "월 정기휴무 · 화~목 09:30-18:30 · 토,일 09:30-18:30 · 휴일: 새해 첫날 휴무",
     "hoursSource": "weekly",
     "homepageUrl": "http://www.weddingkm.com/",
-    "region_rank": 1
+    "region_rank": 1,
+    "blogUrl": "https://blog.naver.com/kmad6662"
   },
   {
     "id": "1362654878",
@@ -5742,7 +5429,9 @@
     "hours": "월 10:00-19:00 · 화 정기휴무 · 수~일 10:00-19:00",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/wedding_lslandcastle/",
-    "region_rank": 2
+    "region_rank": 2,
+    "homepageUrl": "http://www.weddingisland-castle.com",
+    "blogUrl": "https://blog.naver.com/islandcastle_offcial"
   },
   {
     "id": "1626407578",
@@ -5763,7 +5452,7 @@
     "order": 248,
     "naver_rank": 1,
     "naver_rank_keyword": "예식장",
-    "homepageUrl": "http://www.amorwedding.co.kr/",
+    "homepageUrl": "https://amorweddfair.com/?refferurl=place",
     "region_rank": 1
   },
   {
@@ -5788,7 +5477,9 @@
     "hours": "월~목 09:00-17:00 · 토,일 09:00-17:00 · 휴일: 새해 첫날",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/gamos_housewedding/",
-    "region_rank": 2
+    "region_rank": 2,
+    "homepageUrl": "https://gamoswedding.com",
+    "blogUrl": "https://blog.naver.com/gamos_wedding"
   },
   {
     "id": "20046802",
@@ -5810,7 +5501,8 @@
     "naver_rank": 1,
     "naver_rank_keyword": "예식장",
     "homepageUrl": "http://u.kyusoodang.co.kr/",
-    "region_rank": 1
+    "region_rank": 1,
+    "blogUrl": "https://blog.naver.com/weddingksd"
   },
   {
     "id": "37281420",
@@ -5834,7 +5526,9 @@
     "hours": "월 정기휴무 · 화~목 09:30-18:00 · 토,일 09:30-18:00 · 휴일: 새해 첫날 휴무",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/centrium_wedding/",
-    "region_rank": 2
+    "region_rank": 2,
+    "homepageUrl": "https://centrium-wedding.com",
+    "blogUrl": "https://blog.naver.com/cen9452257"
   },
   {
     "id": "12764456",
@@ -5858,7 +5552,8 @@
     "hours": "월 정기휴무 · 화~일 09:30-18:30",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/wedding_primaluce/",
-    "region_rank": 3
+    "region_rank": 3,
+    "blogUrl": "https://blog.naver.com/primaluce_wedding"
   },
   {
     "id": "1016354980",
@@ -5880,7 +5575,9 @@
     "naver_rank": 4,
     "naver_rank_keyword": "예식장",
     "instagramUrl": "https://www.instagram.com/firstgarden_wedding/",
-    "region_rank": 4
+    "region_rank": 4,
+    "homepageUrl": "http://wedding.firstgarden.co.kr/",
+    "blogUrl": "https://blog.naver.com/first_garden"
   },
   {
     "id": "34345130",
@@ -5904,7 +5601,9 @@
     "hours": "월,화 정기휴무 · 수~금 10:00-19:00 · 토,일 09:00-19:30",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/twedding_party/",
-    "region_rank": 1
+    "region_rank": 1,
+    "homepageUrl": "http://t-wedding.co.kr/",
+    "blogUrl": "https://blog.naver.com/twedding06"
   },
   {
     "id": "36536058",
@@ -5929,7 +5628,8 @@
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/jnj_art_convention/",
     "homepageUrl": "http://jnjart.co.kr/",
-    "region_rank": 2
+    "region_rank": 2,
+    "blogUrl": "https://blog.naver.com/jnj_art_convention"
   },
   {
     "id": "1257469127",
@@ -5953,7 +5653,9 @@
     "hours": "월 10:00-19:00 · 화 정기휴무 · 수~일 10:00-19:00",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/napalace_wed/",
-    "region_rank": 3
+    "region_rank": 3,
+    "homepageUrl": "http://npalace.kr/",
+    "blogUrl": "https://blog.naver.com/npalace"
   },
   {
     "id": "37287636",
@@ -5978,7 +5680,8 @@
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/kookjewedding/",
     "homepageUrl": "http://www.kookjewedding.co.kr/",
-    "region_rank": 4
+    "region_rank": 4,
+    "blogUrl": "https://blog.naver.com/kookje_official"
   },
   {
     "id": "36476137",
@@ -6002,7 +5705,9 @@
     "hours": "월 정기휴무 · 화~일 09:00-18:30",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/labeatum/",
-    "region_rank": 5
+    "region_rank": 5,
+    "homepageUrl": "http://lumierenova.co.kr/",
+    "blogUrl": "https://blog.naver.com/6115577"
   },
   {
     "id": "2094073435",
@@ -6024,28 +5729,9 @@
     "naver_rank": 6,
     "naver_rank_keyword": "예식장",
     "instagramUrl": "https://www.instagram.com/thevera_luklavi/",
-    "region_rank": 6
-  },
-  {
-    "id": "2051089961",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "일반 예식장",
-    "sido": "경기도",
-    "sigungu": "포천시",
-    "name": "메종피노엘",
-    "address": "경기도 포천시 일동면 화동로648번길 5",
-    "phone": "031-533-7310",
-    "naver_map_url": "https://map.naver.com/p/entry/place/2051089961",
-    "naver_place_id": "2051089961",
-    "lat": 37.9242121,
-    "lng": 127.3112953,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 260,
-    "naver_rank": 7,
-    "naver_rank_keyword": "예식장",
-    "region_rank": 1
+    "region_rank": 6,
+    "homepageUrl": "https://thevera.co.kr",
+    "blogUrl": "https://blog.naver.com/thevera_"
   },
   {
     "id": "1071223063",
@@ -6067,7 +5753,8 @@
     "naver_rank": 1,
     "naver_rank_keyword": "예식장",
     "instagramUrl": "https://www.instagram.com/misa.wed/",
-    "region_rank": 1
+    "region_rank": 1,
+    "blogUrl": "https://blog.naver.com/misa-wed"
   },
   {
     "id": "36202784",
@@ -6091,53 +5778,9 @@
     "hours": "월~토 09:00-19:00 · 일 09:00-18:00",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/convention_the_hill/",
-    "region_rank": 1
-  },
-  {
-    "id": "1599672662",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "호텔 예식장",
-    "sido": "경기도",
-    "sigungu": "화성시",
-    "name": "라비돌 호텔 웨딩",
-    "address": "경기도 화성시 효행구 정남면 세자로 286 라비돌호텔 웨딩",
-    "phone": "031-350-4809",
-    "naver_map_url": "https://map.naver.com/p/entry/place/1599672662",
-    "naver_place_id": "1599672662",
-    "lat": 37.1903664,
-    "lng": 126.9833825,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 263,
-    "naver_rank": 1,
-    "naver_rank_keyword": "호텔웨딩",
-    "instagramUrl": "https://www.instagram.com/laviedor____wed/",
-    "region_rank": 2
-  },
-  {
-    "id": "3162380011",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "일반 예식장",
-    "sido": "경기도",
-    "sigungu": "화성시",
-    "name": "아르떼벨라웨딩",
-    "address": "경기도 화성시 동탄구 동탄영천로 150 S동 B101, 아르떼벨라웨딩 예약실",
-    "phone": "031-374-0221",
-    "naver_map_url": "https://map.naver.com/p/entry/place/3162380011",
-    "naver_place_id": "3162380011",
-    "lat": 37.2159948,
-    "lng": 127.1015516,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 264,
-    "naver_rank": 2,
-    "naver_rank_keyword": "예식장",
-    "hours": "월 정기휴무 · 화~일 10:00-19:00",
-    "hoursSource": "weekly",
-    "homepageUrl": "https://artebella.co.kr/",
-    "region_rank": 3
+    "region_rank": 1,
+    "homepageUrl": "https://forehillage.com",
+    "blogUrl": "https://blog.naver.com/3529292"
   },
   {
     "id": "303489784",
@@ -6161,7 +5804,8 @@
     "hours": "월~일 09:00-18:00",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/hotelprumirwedding_official/",
-    "region_rank": 4
+    "region_rank": 4,
+    "blogUrl": "https://blog.naver.com/prumirwedding"
   },
   {
     "id": "20615039",
@@ -6185,29 +5829,9 @@
     "hours": "월~목 09:00-18:00 · 토,일 09:00-18:00 · 휴일: 새해 첫날 휴무",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/saint_wedding_gn/",
-    "region_rank": 1
-  },
-  {
-    "id": "2061901377",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "호텔 예식장",
-    "sido": "강원특별자치도",
-    "sigungu": "강릉시",
-    "name": "세인트존스호텔 웨딩홀",
-    "address": "강원특별자치도 강릉시 창해로 307 세인트존스호텔 오션타워 4층",
-    "phone": "033-660-9051",
-    "naver_map_url": "https://map.naver.com/p/entry/place/2061901377",
-    "naver_place_id": "2061901377",
-    "lat": 37.7912807,
-    "lng": 128.9209314,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 267,
-    "naver_rank": 1,
-    "naver_rank_keyword": "호텔웨딩",
-    "instagramUrl": "https://www.instagram.com/st.johnshotel_wd/",
-    "region_rank": 2
+    "region_rank": 1,
+    "homepageUrl": "http://saintconvention.com/",
+    "blogUrl": "https://blog.naver.com/saint6631"
   },
   {
     "id": "2011193100",
@@ -6232,50 +5856,8 @@
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/b__ellissimo_/",
     "homepageUrl": "https://www.bellissimowedding.kr/",
-    "region_rank": 3
-  },
-  {
-    "id": "1892633166",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "호텔 예식장",
-    "sido": "강원특별자치도",
-    "sigungu": "강릉시",
-    "name": "탑스텐 그랜드웨딩홀",
-    "address": "강원특별자치도 강릉시 옥계면 헌화로 455-34 ML층 그랜드 볼룸 웨딩홀",
-    "phone": "033-530-4853",
-    "naver_map_url": "https://map.naver.com/p/entry/place/1892633166",
-    "naver_place_id": "1892633166",
-    "lat": 37.6544623,
-    "lng": 129.0527717,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 269,
-    "naver_rank": 2,
-    "naver_rank_keyword": "호텔웨딩",
-    "instagramUrl": "https://www.instagram.com/hotel_tops10/",
-    "region_rank": 4
-  },
-  {
-    "id": "12878555",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "일반 예식장",
-    "sido": "강원특별자치도",
-    "sigungu": "강릉시",
-    "name": "스프링필드",
-    "address": "강원특별자치도 강릉시 동해대로3406번길 42",
-    "phone": "033-641-8818",
-    "naver_map_url": "https://map.naver.com/p/entry/place/12878555",
-    "naver_place_id": "12878555",
-    "lat": 37.793917,
-    "lng": 128.8653,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 270,
-    "naver_rank": 4,
-    "naver_rank_keyword": "예식장",
-    "region_rank": 5
+    "region_rank": 3,
+    "blogUrl": "https://blog.naver.com/bellissimo_wedding"
   },
   {
     "id": "1171769700",
@@ -6321,53 +5903,8 @@
     "hours": "영업시간은 상담가능시간이며, 행사운영시간과는 상이합니다",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/newdonghae_lamiel/",
-    "region_rank": 1
-  },
-  {
-    "id": "13352539",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "일반 예식장",
-    "sido": "강원특별자치도",
-    "sigungu": "동해시",
-    "name": "무릉예식장",
-    "address": "강원특별자치도 동해시 동해대로 5031-1",
-    "phone": "033-521-9007",
-    "naver_map_url": "https://map.naver.com/p/entry/place/13352539",
-    "naver_place_id": "13352539",
-    "lat": 37.4952879,
-    "lng": 129.1095193,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 273,
-    "naver_rank": 4,
-    "naver_rank_keyword": "예식장",
-    "hours": "월~금 10:00-20:00 · 토,일 휴무",
-    "hoursSource": "weekly",
-    "region_rank": 2
-  },
-  {
-    "id": "13352536",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "일반 예식장",
-    "sido": "강원특별자치도",
-    "sigungu": "동해시",
-    "name": "라온마루웨딩홀",
-    "address": "강원특별자치도 동해시 동굴로 2 동해시근로자종합복지회관",
-    "phone": "033-533-7666",
-    "naver_map_url": "https://map.naver.com/p/entry/place/13352536",
-    "naver_place_id": "13352536",
-    "lat": 37.514946,
-    "lng": 129.104808,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 274,
-    "naver_rank": 6,
-    "naver_rank_keyword": "예식장",
-    "hours": "월~금 10:00-20:00 · 토,일 휴무",
-    "hoursSource": "weekly",
-    "region_rank": 3
+    "region_rank": 1,
+    "blogUrl": "https://blog.naver.com/ndhbona"
   },
   {
     "id": "1332236799",
@@ -6432,7 +5969,7 @@
     "naver_rank": 1,
     "naver_rank_keyword": "예식장",
     "instagramUrl": "https://www.instagram.com/villa_de_amor_wonju/",
-    "homepageUrl": "http://villadeamor.com/",
+    "homepageUrl": "https://www.villadeamor-wedding.com/?refferurl=place",
     "region_rank": 1
   },
   {
@@ -6457,7 +5994,8 @@
     "hours": "모든 상담 100% 예약제입니다 033-764-9002",
     "hoursSource": "weekly",
     "homepageUrl": "https://pf.kakao.com/_xhmEtK",
-    "region_rank": 2
+    "region_rank": 2,
+    "blogUrl": "https://blog.naver.com/wjchoiworld"
   },
   {
     "id": "775051572",
@@ -6506,7 +6044,9 @@
     "hours": "월~일 10:00-19:00",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/terrariumchuncheon/",
-    "region_rank": 1
+    "region_rank": 1,
+    "homepageUrl": "http://www.theterrarium.co.kr/",
+    "blogUrl": "https://blog.naver.com/terraruimchuncheon"
   },
   {
     "id": "1793179653",
@@ -6527,30 +6067,8 @@
     "order": 281,
     "naver_rank": 1,
     "naver_rank_keyword": "호텔웨딩",
-    "region_rank": 2
-  },
-  {
-    "id": "13336897",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "일반 예식장",
-    "sido": "강원특별자치도",
-    "sigungu": "춘천시",
-    "name": "미래컨벤션웨딩홀",
-    "address": "강원특별자치도 춘천시 퇴계로 118",
-    "phone": "0507-1346-1300",
-    "naver_map_url": "https://map.naver.com/p/entry/place/13336897",
-    "naver_place_id": "13336897",
-    "lat": 37.8605717,
-    "lng": 127.7328071,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 282,
-    "naver_rank": 2,
-    "naver_rank_keyword": "예식장",
-    "hours": "월~목 10:00-18:30 · 토 10:00-19:00 · 일 10:00-18:00 · 휴일: 새해 첫날 휴무",
-    "hoursSource": "weekly",
-    "region_rank": 3
+    "region_rank": 2,
+    "homepageUrl": "http://www.chunchonsejong.co.kr/"
   },
   {
     "id": "1442694095",
@@ -6575,27 +6093,6 @@
     "region_rank": 1
   },
   {
-    "id": "2057446639",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "호텔 예식장",
-    "sido": "강원특별자치도",
-    "sigungu": "평창군",
-    "name": "켄싱턴호텔 웨딩&연회",
-    "address": "강원특별자치도 평창군 진부면 진고개로 231 연회장",
-    "phone": "0507-1320-5345",
-    "naver_map_url": "https://map.naver.com/p/entry/place/2057446639",
-    "naver_place_id": "2057446639",
-    "lat": 37.6898155,
-    "lng": 128.5978163,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 284,
-    "naver_rank": 1,
-    "naver_rank_keyword": "호텔웨딩",
-    "region_rank": 2
-  },
-  {
     "id": "12827459",
     "category": "hall",
     "categoryLabel": "예식장 / 웨딩홀",
@@ -6614,7 +6111,8 @@
     "order": 285,
     "naver_rank": 1,
     "naver_rank_keyword": "예식장",
-    "region_rank": 1
+    "region_rank": 1,
+    "blogUrl": "https://blog.naver.com/quddlf8650"
   },
   {
     "id": "13352613",
@@ -6635,7 +6133,8 @@
     "order": 286,
     "naver_rank": 2,
     "naver_rank_keyword": "예식장",
-    "region_rank": 2
+    "region_rank": 2,
+    "blogUrl": "https://blog.naver.com/k4321988"
   },
   {
     "id": "15505414",
@@ -6684,29 +6183,6 @@
     "region_rank": 1
   },
   {
-    "id": "13353934",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "일반 예식장",
-    "sido": "충청북도",
-    "sigungu": "괴산군",
-    "name": "괴산농협예식장",
-    "address": "충청북도 괴산군 괴산읍 읍내로16길 19 농협예식장",
-    "phone": "043-834-8908",
-    "naver_map_url": "https://map.naver.com/p/entry/place/13353934",
-    "naver_place_id": "13353934",
-    "lat": 36.8099834,
-    "lng": 127.7974253,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 289,
-    "naver_rank": 2,
-    "naver_rank_keyword": "예식장",
-    "hours": "월~금 10:00-20:00 · 토,일 휴무",
-    "hoursSource": "weekly",
-    "region_rank": 2
-  },
-  {
     "id": "13353937",
     "category": "hall",
     "categoryLabel": "예식장 / 웨딩홀",
@@ -6730,29 +6206,6 @@
     "region_rank": 1
   },
   {
-    "id": "13353935",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "일반 예식장",
-    "sido": "충청북도",
-    "sigungu": "단양군",
-    "name": "농협예식장",
-    "address": "충청북도 단양군 단양읍 삼봉로 242-1",
-    "phone": "043-423-3051",
-    "naver_map_url": "https://map.naver.com/p/entry/place/13353935",
-    "naver_place_id": "13353935",
-    "lat": 36.9785149,
-    "lng": 128.3674382,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 291,
-    "naver_rank": 3,
-    "naver_rank_keyword": "예식장",
-    "hours": "월~금 10:00-20:00 · 토,일 휴무",
-    "hoursSource": "weekly",
-    "region_rank": 2
-  },
-  {
     "id": "12072414",
     "category": "hall",
     "categoryLabel": "예식장 / 웨딩홀",
@@ -6773,29 +6226,6 @@
     "naver_rank_keyword": "예식장",
     "hours": "",
     "region_rank": 1
-  },
-  {
-    "id": "13353943",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "일반 예식장",
-    "sido": "충청북도",
-    "sigungu": "보은군",
-    "name": "보은농협웨딩홀",
-    "address": "충청북도 보은군 보은읍 삼산로 54",
-    "phone": "043-542-2415",
-    "naver_map_url": "https://map.naver.com/p/entry/place/13353943",
-    "naver_place_id": "13353943",
-    "lat": 36.4832978,
-    "lng": 127.716343,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 293,
-    "naver_rank": 2,
-    "naver_rank_keyword": "예식장",
-    "hours": "월~금 10:00-20:00 · 토,일 휴무",
-    "hoursSource": "weekly",
-    "region_rank": 2
   },
   {
     "id": "1032818108",
@@ -6843,28 +6273,6 @@
     "region_rank": 1
   },
   {
-    "id": "17767107",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "일반 예식장",
-    "sido": "충청북도",
-    "sigungu": "음성군",
-    "name": "웨딩갤러리",
-    "address": "충청북도 음성군 금왕읍 금석로 10",
-    "phone": "043-881-6900",
-    "naver_map_url": "https://map.naver.com/p/entry/place/17767107",
-    "naver_place_id": "17767107",
-    "lat": 36.9878347,
-    "lng": 127.6022649,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 296,
-    "naver_rank": 1,
-    "naver_rank_keyword": "예식장",
-    "hours": "",
-    "region_rank": 1
-  },
-  {
     "id": "38279400",
     "category": "hall",
     "categoryLabel": "예식장 / 웨딩홀",
@@ -6884,51 +6292,6 @@
     "naver_rank": 2,
     "naver_rank_keyword": "예식장",
     "region_rank": 2
-  },
-  {
-    "id": "17766956",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "일반 예식장",
-    "sido": "충청북도",
-    "sigungu": "음성군",
-    "name": "봄날예식장",
-    "address": "충청북도 음성군 금왕읍 금석로 134",
-    "phone": "043-881-0030",
-    "naver_map_url": "https://map.naver.com/p/entry/place/17766956",
-    "naver_place_id": "17766956",
-    "lat": 36.9966665,
-    "lng": 127.5971737,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 298,
-    "naver_rank": 3,
-    "naver_rank_keyword": "예식장",
-    "hours": "",
-    "region_rank": 3
-  },
-  {
-    "id": "13353963",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "일반 예식장",
-    "sido": "충청북도",
-    "sigungu": "음성군",
-    "name": "웨딩겔러리",
-    "address": "충청북도 음성군 대소읍 오태로 57-32",
-    "phone": "043-881-5001",
-    "naver_map_url": "https://map.naver.com/p/entry/place/13353963",
-    "naver_place_id": "13353963",
-    "lat": 36.9725896,
-    "lng": 127.4830212,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 299,
-    "naver_rank": 4,
-    "naver_rank_keyword": "예식장",
-    "hours": "월~금 10:00-20:00 · 토,일 휴무",
-    "hoursSource": "weekly",
-    "region_rank": 4
   },
   {
     "id": "17613253",
@@ -6951,29 +6314,8 @@
     "naver_rank_keyword": "예식장",
     "hours": "월 정기휴무 · 화~토 09:30-18:30 · 일 09:30-18:00 · *마지막 상담 가능 시간: 16:00",
     "hoursSource": "weekly",
-    "region_rank": 1
-  },
-  {
-    "id": "17580572",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "일반 예식장",
-    "sido": "충청북도",
-    "sigungu": "제천시",
-    "name": "명성유유예식장",
-    "address": "충청북도 제천시 풍양로 81",
-    "phone": "0507-1353-6195",
-    "naver_map_url": "https://map.naver.com/p/entry/place/17580572",
-    "naver_place_id": "17580572",
-    "lat": 37.1382739,
-    "lng": 128.208963,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 301,
-    "naver_rank": 2,
-    "naver_rank_keyword": "예식장",
-    "hours": "",
-    "region_rank": 2
+    "region_rank": 1,
+    "homepageUrl": "http://www.jcgrand.co.kr/"
   },
   {
     "id": "13353981",
@@ -7020,7 +6362,8 @@
     "hours": "월~토 09:00-18:00 · 일 09:00-17:00 · 방문하시기전 예약 해주시면 감사하겠습니다",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/hanul_wed/",
-    "region_rank": 1
+    "region_rank": 1,
+    "homepageUrl": "http://www.hanulwedding.co.kr/"
   },
   {
     "id": "1558655932",
@@ -7045,7 +6388,8 @@
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/sgarden_cheongju/",
     "homepageUrl": "http://sgardencj.co.kr/",
-    "region_rank": 1
+    "region_rank": 1,
+    "blogUrl": "https://blog.naver.com/s-gardenweddinghall"
   },
   {
     "id": "20101263",
@@ -7070,30 +6414,8 @@
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/thebiin/",
     "homepageUrl": "http://www.thebiin.co.kr/",
-    "region_rank": 2
-  },
-  {
-    "id": "1559038322",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "일반 예식장",
-    "sido": "충청북도",
-    "sigungu": "청주시",
-    "name": "아르떼 웨딩컨벤션",
-    "address": "충청북도 청주시 청원구 사천로 33 1층",
-    "phone": "0507-1337-8005",
-    "naver_map_url": "https://map.naver.com/p/entry/place/1559038322",
-    "naver_place_id": "1559038322",
-    "lat": 36.6745053,
-    "lng": 127.4817452,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 306,
-    "naver_rank": 3,
-    "naver_rank_keyword": "예식장",
-    "hours": "월 09:30-18:00 · 화 정기휴무 · 수,목 09:30-18:00 · 토,일 09:00-18:00 · 휴일: 새해 첫날 · 매주 화요일 정기 휴무입니다.",
-    "hoursSource": "weekly",
-    "region_rank": 3
+    "region_rank": 2,
+    "blogUrl": "https://blog.naver.com/pshb10233"
   },
   {
     "id": "1970791550",
@@ -7115,7 +6437,9 @@
     "naver_rank": 4,
     "naver_rank_keyword": "예식장",
     "instagramUrl": "https://www.instagram.com/merida_wedding/",
-    "region_rank": 4
+    "region_rank": 4,
+    "homepageUrl": "http://www.merida.kr/",
+    "blogUrl": "https://blog.naver.com/meridawedding"
   },
   {
     "id": "2060091854",
@@ -7139,7 +6463,9 @@
     "hours": "월 09:00-18:00 · 화 정기휴무 · 수~일 09:00-18:00 · 매주 화요일은 벨리스 정기휴무일입니다.",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/wedding_bellis/",
-    "region_rank": 5
+    "region_rank": 5,
+    "homepageUrl": "https://bellis-wedding.com/",
+    "blogUrl": "https://blog.naver.com/wedding_bellis"
   },
   {
     "id": "37991316",
@@ -7163,74 +6489,8 @@
     "hours": "월~금 09:30-18:00 · 토,일 09:00-18:00",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/amourart__official/",
-    "region_rank": 6
-  },
-  {
-    "id": "1278141710",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "일반 예식장",
-    "sido": "충청북도",
-    "sigungu": "청주시",
-    "name": "트리웨딩",
-    "address": "충청북도 청주시 청원구 충청대로 255 트리웨딩",
-    "phone": "0507-1373-0835",
-    "naver_map_url": "https://map.naver.com/p/entry/place/1278141710",
-    "naver_place_id": "1278141710",
-    "lat": 36.6789828,
-    "lng": 127.4979413,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 310,
-    "naver_rank": 7,
-    "naver_rank_keyword": "예식장",
-    "hours": "월~목 10:00-18:00 · 토,일 09:00-20:00 · 휴일: 새해 첫날",
-    "hoursSource": "weekly",
-    "region_rank": 7
-  },
-  {
-    "id": "35585757",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "일반 예식장",
-    "sido": "충청북도",
-    "sigungu": "충주시",
-    "name": "네스트웨딩홀",
-    "address": "충청북도 충주시 국원대로 259",
-    "phone": "043-847-1000",
-    "naver_map_url": "https://map.naver.com/p/entry/place/35585757",
-    "naver_place_id": "35585757",
-    "lat": 36.9952689,
-    "lng": 127.9274139,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 311,
-    "naver_rank": 1,
-    "naver_rank_keyword": "예식장",
-    "region_rank": 1
-  },
-  {
-    "id": "1744726091",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "호텔 예식장",
-    "sido": "충청북도",
-    "sigungu": "충주시",
-    "name": "호텔더베이스 웨딩홀",
-    "address": "충청북도 충주시 호암대로 8 호텔더베이스 웨딩홀",
-    "phone": "0507-1338-6372",
-    "naver_map_url": "https://map.naver.com/p/entry/place/1744726091",
-    "naver_place_id": "1744726091",
-    "lat": 36.9590471,
-    "lng": 127.9267941,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 312,
-    "naver_rank": 1,
-    "naver_rank_keyword": "호텔웨딩",
-    "hours": "월 정기휴무 · 화~목 10:00-18:00 · 토,일 10:00-18:00 · 휴일: 새해 첫날 휴무",
-    "hoursSource": "weekly",
-    "region_rank": 2
+    "region_rank": 6,
+    "homepageUrl": "http://www.amourart.co.kr/"
   },
   {
     "id": "423339339",
@@ -7251,7 +6511,8 @@
     "order": 313,
     "naver_rank": 3,
     "naver_rank_keyword": "예식장",
-    "region_rank": 3
+    "region_rank": 3,
+    "blogUrl": "https://blog.naver.com/paradisewedding"
   },
   {
     "id": "1901631103",
@@ -7274,7 +6535,8 @@
     "naver_rank_keyword": "예식장",
     "hours": "방문은 전화로 날짜와 시간을 예약해 주세요^^",
     "hoursSource": "weekly",
-    "region_rank": 4
+    "region_rank": 4,
+    "homepageUrl": "https://ourpartytoday.com"
   },
   {
     "id": "13352011",
@@ -7298,29 +6560,8 @@
     "hours": "월 정기휴무 · 화~일 09:00-18:00",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/gbg7.337/",
-    "region_rank": 1
-  },
-  {
-    "id": "1080586814",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "일반 예식장",
-    "sido": "충청남도",
-    "sigungu": "공주시",
-    "name": "브이아이피웨딩홀",
-    "address": "충청남도 공주시 납다리길 4",
-    "phone": "041-853-3030",
-    "naver_map_url": "https://map.naver.com/p/entry/place/1080586814",
-    "naver_place_id": "1080586814",
-    "lat": 36.4515326,
-    "lng": 127.1487359,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 316,
-    "naver_rank": 2,
-    "naver_rank_keyword": "예식장",
-    "hours": "",
-    "region_rank": 2
+    "region_rank": 1,
+    "blogUrl": "https://blog.naver.com/sey1119"
   },
   {
     "id": "13459778",
@@ -7344,51 +6585,8 @@
     "hours": "월~금 09:30-17:30 · 토,일 09:00-18:00",
     "hoursSource": "weekly",
     "homepageUrl": "http://nswedding.kr/",
-    "region_rank": 1
-  },
-  {
-    "id": "1285344910",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "일반 예식장",
-    "sido": "충청남도",
-    "sigungu": "논산시",
-    "name": "라온웨딩",
-    "address": "충청남도 논산시 강변로 485 201호",
-    "phone": "0507-1474-9901",
-    "naver_map_url": "https://map.naver.com/p/entry/place/1285344910",
-    "naver_place_id": "1285344910",
-    "lat": 36.2128794,
-    "lng": 127.095016,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 318,
-    "naver_rank": 2,
-    "naver_rank_keyword": "예식장",
-    "instagramUrl": "https://www.instagram.com/raon_wedding/",
-    "region_rank": 2
-  },
-  {
-    "id": "1993818138",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "일반 예식장",
-    "sido": "충청남도",
-    "sigungu": "논산시",
-    "name": "노블레스컨벤션웨딩홀",
-    "address": "충청남도 논산시 시민로 173-8",
-    "phone": "0507-1387-9899",
-    "naver_map_url": "https://map.naver.com/p/entry/place/1993818138",
-    "naver_place_id": "1993818138",
-    "lat": 36.1828012,
-    "lng": 127.0987167,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 319,
-    "naver_rank": 3,
-    "naver_rank_keyword": "예식장",
-    "hours": "",
-    "region_rank": 3
+    "region_rank": 1,
+    "blogUrl": "https://blog.naver.com/nswedding"
   },
   {
     "id": "11582831",
@@ -7412,30 +6610,8 @@
     "hours": "월~목 09:00-17:00 · 토,일 09:00-17:00 · 휴일: 새해 첫날 · 예약상담 시간입니다. Tel : 041-355-7744",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/salon_de_seolak/",
-    "region_rank": 1
-  },
-  {
-    "id": "1476609265",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "일반 예식장",
-    "sido": "충청남도",
-    "sigungu": "당진시",
-    "name": "그날,우리",
-    "address": "충청남도 당진시 시청2로 49-16 10층",
-    "phone": "0507-1366-8963",
-    "naver_map_url": "https://map.naver.com/p/entry/place/1476609265",
-    "naver_place_id": "1476609265",
-    "lat": 36.8867082,
-    "lng": 126.6470623,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 321,
-    "naver_rank": 2,
-    "naver_rank_keyword": "예식장",
-    "hours": "월,화 정기휴무 · 수~금 11:00-17:00 · 토,일 10:00-22:00 · 일요일 모바일 상담 및 예약 가능 / 공간 오픈 수-토",
-    "hoursSource": "weekly",
-    "region_rank": 2
+    "region_rank": 1,
+    "homepageUrl": "http://www.seolakgarden.com/"
   },
   {
     "id": "19934436",
@@ -7456,31 +6632,8 @@
     "order": 322,
     "naver_rank": 1,
     "naver_rank_keyword": "예식장",
-    "region_rank": 1
-  },
-  {
-    "id": "17739338",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "일반 예식장",
-    "sido": "충청남도",
-    "sigungu": "부여군",
-    "name": "행복컨벤션웨딩",
-    "address": "충청남도 부여군 부여읍 성왕로 162 충남 부여군 부여읍 사비로71번길 32",
-    "phone": "0507-1433-4944",
-    "naver_map_url": "https://map.naver.com/p/entry/place/17739338",
-    "naver_place_id": "17739338",
-    "lat": 36.2797841,
-    "lng": 126.9073992,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 323,
-    "naver_rank": 2,
-    "naver_rank_keyword": "예식장",
-    "hours": "월 정기휴무 · 화~토 10:00-18:00 · 일 12:00-16:00",
-    "hoursSource": "weekly",
-    "instagramUrl": "https://www.instagram.com/happyconvention_wedding/",
-    "region_rank": 2
+    "region_rank": 1,
+    "homepageUrl": "http://wdcastle.kr/"
   },
   {
     "id": "33771797",
@@ -7505,27 +6658,6 @@
     "region_rank": 1
   },
   {
-    "id": "1911433059",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "호텔 예식장",
-    "sido": "충청남도",
-    "sigungu": "서산시",
-    "name": "베니키아호텔 서산 연회웨딩",
-    "address": "충청남도 서산시 안견로 465 베니키아호텔서산 2층",
-    "phone": "041-661-3536",
-    "naver_map_url": "https://map.naver.com/p/entry/place/1911433059",
-    "naver_place_id": "1911433059",
-    "lat": 36.7844668,
-    "lng": 126.4385082,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 325,
-    "naver_rank": 1,
-    "naver_rank_keyword": "호텔웨딩",
-    "region_rank": 2
-  },
-  {
     "id": "38405345",
     "category": "hall",
     "categoryLabel": "예식장 / 웨딩홀",
@@ -7546,27 +6678,6 @@
     "naver_rank_keyword": "예식장",
     "hours": "",
     "region_rank": 1
-  },
-  {
-    "id": "13353854",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "일반 예식장",
-    "sido": "충청남도",
-    "sigungu": "서천군",
-    "name": "명웨딩홀",
-    "address": "충청남도 서천군 장항읍 장항로180번길 35",
-    "phone": "041-956-0040",
-    "naver_map_url": "https://map.naver.com/p/entry/place/13353854",
-    "naver_place_id": "13353854",
-    "lat": 36.0094699,
-    "lng": 126.6970906,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 327,
-    "naver_rank": 3,
-    "naver_rank_keyword": "예식장",
-    "region_rank": 2
   },
   {
     "id": "2096873802",
@@ -7591,7 +6702,8 @@
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/nabisquare_wedding/",
     "homepageUrl": "https://nabisquare.com/",
-    "region_rank": 1
+    "region_rank": 1,
+    "blogUrl": "https://blog.naver.com/nabisquarewedding"
   },
   {
     "id": "31363497",
@@ -7615,28 +6727,9 @@
     "hours": "월 10:00-18:30 · 화 정기휴무 · 수~일 10:00-18:30",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/caweddingconvention/",
-    "region_rank": 2
-  },
-  {
-    "id": "13305422",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "일반 예식장",
-    "sido": "충청남도",
-    "sigungu": "아산시",
-    "name": "호서웨딩컨벤션",
-    "address": "충청남도 아산시 배방읍 온천대로 2230",
-    "phone": "0507-1487-2237",
-    "naver_map_url": "https://map.naver.com/p/entry/place/13305422",
-    "naver_place_id": "13305422",
-    "lat": 36.7768351,
-    "lng": 127.0809178,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 330,
-    "naver_rank": 3,
-    "naver_rank_keyword": "예식장",
-    "region_rank": 3
+    "region_rank": 2,
+    "homepageUrl": "http://ca-wedding.co.kr/",
+    "blogUrl": "https://blog.naver.com/caweddingconvention"
   },
   {
     "id": "36624868",
@@ -7684,54 +6777,8 @@
     "hours": "월,화 정기휴무 · 수,목 09:30-17:30 · 토,일 09:30-17:30 · 휴일: 새해 첫날 휴무",
     "hoursSource": "weekly",
     "homepageUrl": "http://pf.kakao.com/_BtxjSxj/chat",
-    "region_rank": 1
-  },
-  {
-    "id": "36928942",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "일반 예식장",
-    "sido": "충청남도",
-    "sigungu": "예산군",
-    "name": "더스타웨딩홀 예산점",
-    "address": "충청남도 예산군 예산읍 벚꽃로155번길 52-11 더스타웨딩홀",
-    "phone": "041-334-3331",
-    "naver_map_url": "https://map.naver.com/p/entry/place/36928942",
-    "naver_place_id": "36928942",
-    "lat": 36.6961544,
-    "lng": 126.8309818,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 333,
-    "naver_rank": 2,
-    "naver_rank_keyword": "예식장",
-    "hours": "월 정기휴무 · 화~목 08:00-18:00 · 토,일 06:00-18:00 · 휴일: 새해 첫날 · 매주 월요일 휴무",
-    "hoursSource": "weekly",
-    "homepageUrl": "http://thestar-yesan.com/",
-    "region_rank": 2
-  },
-  {
-    "id": "13353891",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "일반 예식장",
-    "sido": "충청남도",
-    "sigungu": "예산군",
-    "name": "잉꼬예식장",
-    "address": "충청남도 예산군 예산읍 예산로 23",
-    "phone": "041-333-9933",
-    "naver_map_url": "https://map.naver.com/p/entry/place/13353891",
-    "naver_place_id": "13353891",
-    "lat": 36.6826465,
-    "lng": 126.8287974,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 334,
-    "naver_rank": 3,
-    "naver_rank_keyword": "예식장",
-    "hours": "월~금 10:00-20:00 · 토,일 휴무",
-    "hoursSource": "weekly",
-    "region_rank": 3
+    "region_rank": 1,
+    "blogUrl": "https://blog.naver.com/central3000"
   },
   {
     "id": "1386145155",
@@ -7755,7 +6802,9 @@
     "hours": "월,화 정기휴무 · 수,목 10:00-18:00 · 토,일 10:00-18:00 · 휴일: 새해 첫날 휴무",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/thefore_wedding/",
-    "region_rank": 1
+    "region_rank": 1,
+    "homepageUrl": "https://thefore.co.kr",
+    "blogUrl": "https://blog.naver.com/thefore5000"
   },
   {
     "id": "1150314863",
@@ -7779,7 +6828,9 @@
     "hours": "월 10:00-19:00 · 화 정기휴무 · 수~일 10:00-19:00 · *상설뷔페 영업시간 : 주말(토,일) 18시~20:30",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/virenti_official/",
-    "region_rank": 2
+    "region_rank": 2,
+    "homepageUrl": "http://www.virenti.co.kr",
+    "blogUrl": "https://blog.naver.com/virenti"
   },
   {
     "id": "44465674",
@@ -7803,7 +6854,9 @@
     "hours": "월 10:00-19:00 · 화 정기휴무 · 수,목 10:00-19:00 · 토,일 09:00-19:30 · 휴일: 새해 첫날",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/twedding7900/",
-    "region_rank": 3
+    "region_rank": 3,
+    "homepageUrl": "http://www.twed.co.kr/",
+    "blogUrl": "https://blog.naver.com/tweddingca"
   },
   {
     "id": "32629030",
@@ -7827,7 +6880,9 @@
     "hours": "월 10:00-18:00 · 화 정기휴무 · 수~일 10:00-18:00 · 영업시간은 매주 변동, 방문전 사전 문의",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/very_convention/",
-    "region_rank": 4
+    "region_rank": 4,
+    "homepageUrl": "http://www.veryhappyday.co.kr/",
+    "blogUrl": "https://blog.naver.com/weddingvery2"
   },
   {
     "id": "1991301574",
@@ -7873,7 +6928,8 @@
     "naver_rank_keyword": "예식장",
     "hours": "월~금 10:00-20:00 · 토,일 휴무",
     "hoursSource": "weekly",
-    "region_rank": 1
+    "region_rank": 1,
+    "homepageUrl": "http://동문예식장.com/"
   },
   {
     "id": "37033512",
@@ -7896,30 +6952,8 @@
     "naver_rank_keyword": "예식장",
     "hours": "월 정기휴무 · 화~일 09:00-17:00",
     "hoursSource": "weekly",
-    "region_rank": 1
-  },
-  {
-    "id": "13353920",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "일반 예식장",
-    "sido": "충청남도",
-    "sigungu": "홍성군",
-    "name": "현대예식장",
-    "address": "충청남도 홍성군 광천읍 홍남로686번길 24",
-    "phone": "041-641-2223",
-    "naver_map_url": "https://map.naver.com/p/entry/place/13353920",
-    "naver_place_id": "13353920",
-    "lat": 36.501958,
-    "lng": 126.626563,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 342,
-    "naver_rank": 2,
-    "naver_rank_keyword": "예식장",
-    "hours": "월~금 10:00-20:00 · 토,일 휴무",
-    "hoursSource": "weekly",
-    "region_rank": 2
+    "region_rank": 1,
+    "homepageUrl": "http://richensia.net/"
   },
   {
     "id": "17171966",
@@ -7942,7 +6976,8 @@
     "naver_rank_keyword": "예식장",
     "hours": "월,화 정기휴무 · 수~일 09:00-18:00",
     "hoursSource": "weekly",
-    "region_rank": 1
+    "region_rank": 1,
+    "homepageUrl": "http://hwconvention.kr/"
   },
   {
     "id": "1913970506",
@@ -7966,30 +7001,8 @@
     "hours": "월~일 10:00-18:00 · 설날, 추석 휴무",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/eunpa_palacewedding/",
-    "region_rank": 2
-  },
-  {
-    "id": "13353610",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "일반 예식장",
-    "sido": "전북특별자치도",
-    "sigungu": "김제시",
-    "name": "낙원웨딩홀&낙원컨벤션",
-    "address": "전북특별자치도 김제시 남북로 144 낙원웨딩홀",
-    "phone": "063-547-8555",
-    "naver_map_url": "https://map.naver.com/p/entry/place/13353610",
-    "naver_place_id": "13353610",
-    "lat": 35.7978191,
-    "lng": 126.8867664,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 345,
-    "naver_rank": 1,
-    "naver_rank_keyword": "예식장",
-    "hours": "월~토 09:30-17:30 · 일 정기휴무",
-    "hoursSource": "weekly",
-    "region_rank": 1
+    "region_rank": 2,
+    "homepageUrl": "http://eunpawedding.com/"
   },
   {
     "id": "1168936852",
@@ -8013,30 +7026,9 @@
     "hours": "월 10:00-18:00 · 화 정기휴무 · 수~일 10:00-18:00",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/laforet_wd/",
-    "region_rank": 2
-  },
-  {
-    "id": "13353634",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "일반 예식장",
-    "sido": "전북특별자치도",
-    "sigungu": "부안군",
-    "name": "부안컨벤션웨딩",
-    "address": "전북특별자치도 부안군 부안읍 예술회관길 16",
-    "phone": "063-581-2552",
-    "naver_map_url": "https://map.naver.com/p/entry/place/13353634",
-    "naver_place_id": "13353634",
-    "lat": 35.7244,
-    "lng": 126.7273948,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 347,
-    "naver_rank": 1,
-    "naver_rank_keyword": "예식장",
-    "hours": "월~금 10:00-20:00 · 토,일 휴무",
-    "hoursSource": "weekly",
-    "region_rank": 1
+    "region_rank": 2,
+    "homepageUrl": "http://laforet.kr/index_d.php",
+    "blogUrl": "https://blog.naver.com/rizwd"
   },
   {
     "id": "36884566",
@@ -8103,7 +7095,8 @@
     "naver_rank": 1,
     "naver_rank_keyword": "예식장",
     "instagramUrl": "https://www.instagram.com/hillscourt_weddinghouse/",
-    "region_rank": 1
+    "region_rank": 1,
+    "homepageUrl": "http://www.hillscourt.co.kr/"
   },
   {
     "id": "1143014215",
@@ -8125,72 +7118,8 @@
     "naver_rank": 1,
     "naver_rank_keyword": "호텔웨딩",
     "instagramUrl": "https://www.instagram.com/westernlifeht/",
-    "region_rank": 2
-  },
-  {
-    "id": "11566857",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "일반 예식장",
-    "sido": "전북특별자치도",
-    "sigungu": "익산시",
-    "name": "궁웨딩",
-    "address": "전북특별자치도 익산시 무왕로 1024-17",
-    "phone": "063-852-5100",
-    "naver_map_url": "https://map.naver.com/p/entry/place/11566857",
-    "naver_place_id": "11566857",
-    "lat": 35.9575445,
-    "lng": 126.9689643,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 352,
-    "naver_rank": 2,
-    "naver_rank_keyword": "예식장",
-    "hours": "",
-    "region_rank": 3
-  },
-  {
-    "id": "2068715402",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "일반 예식장",
-    "sido": "전북특별자치도",
-    "sigungu": "익산시",
-    "name": "마리더스타 포레스트가든",
-    "address": "전북특별자치도 익산시 웅포면 칠목재로 233 2동",
-    "phone": "0507-1446-3135",
-    "naver_map_url": "https://map.naver.com/p/entry/place/2068715402",
-    "naver_place_id": "2068715402",
-    "lat": 36.0465685,
-    "lng": 126.8774303,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 353,
-    "naver_rank": 4,
-    "naver_rank_keyword": "예식장",
-    "region_rank": 4
-  },
-  {
-    "id": "1544463301",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "일반 예식장",
-    "sido": "전북특별자치도",
-    "sigungu": "익산시",
-    "name": "글로리궁궁웨딩컨벤션",
-    "address": "전북특별자치도 익산시 무왕로 1024-17 알리앙스웨딩뷔페",
-    "phone": "063-852-5100",
-    "naver_map_url": "https://map.naver.com/p/entry/place/1544463301",
-    "naver_place_id": "1544463301",
-    "lat": 35.9574056,
-    "lng": 126.9688266,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 354,
-    "naver_rank": 5,
-    "naver_rank_keyword": "예식장",
-    "hours": "",
-    "region_rank": 5
+    "region_rank": 2,
+    "homepageUrl": "http://www.westernlifehotel.com"
   },
   {
     "id": "1171667811",
@@ -8213,7 +7142,8 @@
     "naver_rank_keyword": "예식장",
     "hours": "월~일 09:00-18:00 · 전화 부재시 063-251-8000(내선번호 2번)",
     "hoursSource": "weekly",
-    "region_rank": 1
+    "region_rank": 1,
+    "homepageUrl": "https://grandhillstone.com/"
   },
   {
     "id": "21675852",
@@ -8237,28 +7167,9 @@
     "hours": "월 10:00-19:00 · 화 정기휴무 · 수~일 10:00-19:00",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/ntowerwedding_official/",
-    "region_rank": 2
-  },
-  {
-    "id": "13353711",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "호텔 예식장",
-    "sido": "전북특별자치도",
-    "sigungu": "전주시",
-    "name": "라한호텔 전주 웨딩홀",
-    "address": "전북특별자치도 전주시 완산구 기린대로 85 라한호텔전주 1층 연회예약실",
-    "phone": "063-907-7330",
-    "naver_map_url": "https://map.naver.com/p/entry/place/13353711",
-    "naver_place_id": "13353711",
-    "lat": 35.8173315,
-    "lng": 127.1538631,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 357,
-    "naver_rank": 2,
-    "naver_rank_keyword": "호텔웨딩",
-    "region_rank": 3
+    "region_rank": 2,
+    "homepageUrl": "https://ntower.my.canva.site/ntower",
+    "blogUrl": "https://blog.naver.com/ntower2539000"
   },
   {
     "id": "1256069187",
@@ -8281,7 +7192,9 @@
     "naver_rank_keyword": "호텔웨딩",
     "hours": "",
     "instagramUrl": "https://www.instagram.com/themayhotel/",
-    "region_rank": 4
+    "region_rank": 4,
+    "homepageUrl": "http://themay.co.kr",
+    "blogUrl": "https://blog.naver.com/themay555"
   },
   {
     "id": "13353721",
@@ -8307,52 +7220,6 @@
     "region_rank": 1
   },
   {
-    "id": "13353729",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "일반 예식장",
-    "sido": "전북특별자치도",
-    "sigungu": "정읍시",
-    "name": "현대예식장",
-    "address": "전북특별자치도 정읍시 중앙로 44",
-    "phone": "063-535-3386",
-    "naver_map_url": "https://map.naver.com/p/entry/place/13353729",
-    "naver_place_id": "13353729",
-    "lat": 35.5720588,
-    "lng": 126.8463583,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 360,
-    "naver_rank": 2,
-    "naver_rank_keyword": "예식장",
-    "hours": "월~금 10:00-20:00 · 토,일 휴무",
-    "hoursSource": "weekly",
-    "region_rank": 2
-  },
-  {
-    "id": "13353726",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "일반 예식장",
-    "sido": "전북특별자치도",
-    "sigungu": "정읍시",
-    "name": "성원예식장",
-    "address": "전북특별자치도 정읍시 신태인읍 서태길 72 성원예식장",
-    "phone": "063-571-3211",
-    "naver_map_url": "https://map.naver.com/p/entry/place/13353726",
-    "naver_place_id": "13353726",
-    "lat": 35.6912098,
-    "lng": 126.8897493,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 361,
-    "naver_rank": 4,
-    "naver_rank_keyword": "예식장",
-    "hours": "월~금 10:00-20:00 · 토,일 휴무",
-    "hoursSource": "weekly",
-    "region_rank": 3
-  },
-  {
     "id": "13353420",
     "category": "hall",
     "categoryLabel": "예식장 / 웨딩홀",
@@ -8376,28 +7243,6 @@
     "region_rank": 1
   },
   {
-    "id": "21268567",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "일반 예식장",
-    "sido": "전라남도",
-    "sigungu": "고흥군",
-    "name": "고흥향교",
-    "address": "전남광주통합특별시 고흥군 고흥읍 행정리 249",
-    "phone": "061-935-2870",
-    "naver_map_url": "https://map.naver.com/p/entry/place/21268567",
-    "naver_place_id": "21268567",
-    "lat": 34.6108598,
-    "lng": 127.2801204,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 363,
-    "naver_rank": 4,
-    "naver_rank_keyword": "예식장",
-    "hours": "",
-    "region_rank": 2
-  },
-  {
     "id": "35979921",
     "category": "hall",
     "categoryLabel": "예식장 / 웨딩홀",
@@ -8417,29 +7262,8 @@
     "naver_rank": 1,
     "naver_rank_keyword": "예식장",
     "hours": "",
-    "region_rank": 1
-  },
-  {
-    "id": "1254020411",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "일반 예식장",
-    "sido": "전라남도",
-    "sigungu": "광양시",
-    "name": "유림회관웨딩홀 총무",
-    "address": "전남광주통합특별시 광양시 광양읍 신재로 111",
-    "phone": "061-761-1087",
-    "naver_map_url": "https://map.naver.com/p/entry/place/1254020411",
-    "naver_place_id": "1254020411",
-    "lat": 34.9813754,
-    "lng": 127.5899613,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 365,
-    "naver_rank": 4,
-    "naver_rank_keyword": "예식장",
-    "hours": "",
-    "region_rank": 2
+    "region_rank": 1,
+    "blogUrl": "https://blog.naver.com/csd0305"
   },
   {
     "id": "20256060",
@@ -8462,7 +7286,9 @@
     "naver_rank_keyword": "예식장",
     "hours": "월 정기휴무 · 화~일 10:00-17:00",
     "hoursSource": "weekly",
-    "region_rank": 1
+    "region_rank": 1,
+    "homepageUrl": "http://art2760060.com/",
+    "blogUrl": "https://blog.naver.com/wldud9918"
   },
   {
     "id": "13113432",
@@ -8484,7 +7310,8 @@
     "naver_rank": 2,
     "naver_rank_keyword": "예식장",
     "hours": "",
-    "region_rank": 2
+    "region_rank": 2,
+    "homepageUrl": "http://emeraldwedding.co.kr"
   },
   {
     "id": "38448302",
@@ -8507,7 +7334,8 @@
     "naver_rank_keyword": "예식장",
     "hours": "월,화 정기휴무 · 수~일 09:00-17:00",
     "hoursSource": "weekly",
-    "region_rank": 1
+    "region_rank": 1,
+    "homepageUrl": "http://목포웨딩홀.com/"
   },
   {
     "id": "13353485",
@@ -8554,28 +7382,8 @@
     "hours": "월 10:00-18:00 · 화 정기휴무 · 수,목 10:00-18:00 · 토,일 10:00-18:00 · 휴일: 새해 첫날 휴무",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/partyumsuncheon/",
-    "region_rank": 1
-  },
-  {
-    "id": "13353495",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "호텔 예식장",
-    "sido": "전라남도",
-    "sigungu": "순천시",
-    "name": "로얄호텔웨딩홀",
-    "address": "전남광주통합특별시 순천시 장천4길 10 로얄컨벤션",
-    "phone": "061-741-6700",
-    "naver_map_url": "https://map.naver.com/p/entry/place/13353495",
-    "naver_place_id": "13353495",
-    "lat": 34.9494278,
-    "lng": 127.4911052,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 371,
-    "naver_rank": 1,
-    "naver_rank_keyword": "호텔웨딩",
-    "region_rank": 2
+    "region_rank": 1,
+    "homepageUrl": "https://순천파티움웨딩홀.com"
   },
   {
     "id": "37085039",
@@ -8599,98 +7407,8 @@
     "hours": "월 09:30-18:30 · 화 정기휴무 · 수~일 09:30-18:30",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/a01072043564/",
-    "region_rank": 3
-  },
-  {
-    "id": "1398945249",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "호텔 예식장",
-    "sido": "전라남도",
-    "sigungu": "순천시",
-    "name": "에코그라드호텔 웨딩홀",
-    "address": "전남광주통합특별시 순천시 백강로 234",
-    "phone": "0507-1409-0247",
-    "naver_map_url": "https://map.naver.com/p/entry/place/1398945249",
-    "naver_place_id": "1398945249",
-    "lat": 34.9539895,
-    "lng": 127.5218444,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 373,
-    "naver_rank": 2,
-    "naver_rank_keyword": "호텔웨딩",
-    "hours": "월~금 09:00-18:00 · 토,일 휴무",
-    "hoursSource": "weekly",
-    "instagramUrl": "https://www.instagram.com/ecogradhotel.official/",
-    "region_rank": 4
-  },
-  {
-    "id": "37870041",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "일반 예식장",
-    "sido": "전라남도",
-    "sigungu": "여수시",
-    "name": "에뿌제웨딩홀",
-    "address": "전남광주통합특별시 여수시 박람회길 1",
-    "phone": "061-662-7333",
-    "naver_map_url": "https://map.naver.com/p/entry/place/37870041",
-    "naver_place_id": "37870041",
-    "lat": 34.7495539,
-    "lng": 127.7467119,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 374,
-    "naver_rank": 1,
-    "naver_rank_keyword": "예식장",
-    "hours": "월 10:00-18:00 · 화 정기휴무 · 수~일 10:00-18:00",
-    "hoursSource": "weekly",
-    "region_rank": 1
-  },
-  {
-    "id": "21529791",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "호텔 예식장",
-    "sido": "전라남도",
-    "sigungu": "여수시",
-    "name": "유캐슬호텔&웨딩",
-    "address": "전남광주통합특별시 여수시 소라면 죽림리 산86-2",
-    "phone": "061-808-5040",
-    "naver_map_url": "https://map.naver.com/p/entry/place/21529791",
-    "naver_place_id": "21529791",
-    "lat": 34.747698,
-    "lng": 127.6414305,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 375,
-    "naver_rank": 1,
-    "naver_rank_keyword": "호텔웨딩",
-    "hours": "",
-    "region_rank": 2
-  },
-  {
-    "id": "12910214",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "일반 예식장",
-    "sido": "전라남도",
-    "sigungu": "여수시",
-    "name": "마리나웨딩홀",
-    "address": "전남광주통합특별시 여수시 선소로 25 마리나웨딩홀여수",
-    "phone": "061-686-3113",
-    "naver_map_url": "https://map.naver.com/p/entry/place/12910214",
-    "naver_place_id": "12910214",
-    "lat": 34.7568627,
-    "lng": 127.6642634,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 376,
-    "naver_rank": 2,
-    "naver_rank_keyword": "예식장",
-    "hours": "",
-    "region_rank": 3
+    "region_rank": 3,
+    "homepageUrl": "http://loveamor.co.kr/"
   },
   {
     "id": "1033587207",
@@ -8712,7 +7430,8 @@
     "naver_rank": 2,
     "naver_rank_keyword": "호텔웨딩",
     "hours": "",
-    "region_rank": 4
+    "region_rank": 4,
+    "homepageUrl": "http://www.utopmarina.com/"
   },
   {
     "id": "1528444561",
@@ -8738,27 +7457,6 @@
     "instagramUrl": "https://www.instagram.com/hoteljcsyeosu_wedding/",
     "homepageUrl": "http://hoteljcs.com/content/banquet?id=15",
     "region_rank": 5
-  },
-  {
-    "id": "12018745",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "일반 예식장",
-    "sido": "전라남도",
-    "sigungu": "여수시",
-    "name": "목화웨딩홀뷔페",
-    "address": "전남광주통합특별시 여수시 시청동1길 7",
-    "phone": "061-691-5735",
-    "naver_map_url": "https://map.naver.com/p/entry/place/12018745",
-    "naver_place_id": "12018745",
-    "lat": 34.7601583,
-    "lng": 127.6642499,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 379,
-    "naver_rank": 4,
-    "naver_rank_keyword": "예식장",
-    "region_rank": 6
   },
   {
     "id": "13353561",
@@ -8805,7 +7503,9 @@
     "hours": "월 09:30-18:00 · 화 정기휴무 · 수,목 09:30-18:00 · 토,일 09:30-18:00 · 휴일: 새해 첫날 휴무",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/theartraum/",
-    "region_rank": 1
+    "region_rank": 1,
+    "homepageUrl": "https://아트라움.kr/",
+    "blogUrl": "https://blog.naver.com/aetraum"
   },
   {
     "id": "37801200",
@@ -8852,7 +7552,8 @@
     "naver_rank_keyword": "예식장",
     "instagramUrl": "https://www.instagram.com/blueone_wedding/",
     "homepageUrl": "https://wd.kangdongcnl.com/",
-    "region_rank": 1
+    "region_rank": 1,
+    "blogUrl": "https://blog.naver.com/the_promise9225"
   },
   {
     "id": "13352893",
@@ -8875,7 +7576,8 @@
     "naver_rank_keyword": "예식장",
     "hours": "월~금 10:00-20:00 · 토,일 휴무",
     "hoursSource": "weekly",
-    "region_rank": 2
+    "region_rank": 2,
+    "homepageUrl": "http://웨딩파티엘.kr"
   },
   {
     "id": "287922292",
@@ -8898,7 +7600,8 @@
     "naver_rank_keyword": "예식장",
     "instagramUrl": "https://www.instagram.com/lavuewedding_/",
     "homepageUrl": "http://www.lavuewedding.com",
-    "region_rank": 1
+    "region_rank": 1,
+    "blogUrl": "https://blog.naver.com/hsc8800"
   },
   {
     "id": "1879610649",
@@ -8921,7 +7624,8 @@
     "naver_rank_keyword": "예식장",
     "hours": "월~목 10:00-18:00 · 토,일 09:00-17:30 · 휴일: 휴무",
     "hoursSource": "weekly",
-    "region_rank": 2
+    "region_rank": 2,
+    "homepageUrl": "http://bwwedding.co.kr"
   },
   {
     "id": "62034839",
@@ -8943,7 +7647,9 @@
     "naver_rank": 2,
     "naver_rank_keyword": "호텔웨딩",
     "instagramUrl": "https://www.instagram.com/geumosan__hotel_wedding/",
-    "region_rank": 3
+    "region_rank": 3,
+    "homepageUrl": "http://www.hotelgeumosan.com/",
+    "blogUrl": "https://blog.naver.com/hotel_geumosan"
   },
   {
     "id": "13352925",
@@ -9009,7 +7715,8 @@
     "naver_rank": 1,
     "naver_rank_keyword": "예식장",
     "hours": "",
-    "region_rank": 1
+    "region_rank": 1,
+    "homepageUrl": "http://www.dooriwon.co.kr"
   },
   {
     "id": "1197304510",
@@ -9030,7 +7737,8 @@
     "order": 391,
     "naver_rank": 1,
     "naver_rank_keyword": "호텔웨딩",
-    "region_rank": 2
+    "region_rank": 2,
+    "homepageUrl": "http://www.andonggrandhotel.com/"
   },
   {
     "id": "13352038",
@@ -9053,7 +7761,8 @@
     "naver_rank_keyword": "예식장",
     "hours": "월~금 10:00-20:00 · 토,일 휴무",
     "hoursSource": "weekly",
-    "region_rank": 1
+    "region_rank": 1,
+    "homepageUrl": "http://www.grandcw.co.kr/"
   },
   {
     "id": "13352957",
@@ -9076,7 +7785,8 @@
     "naver_rank_keyword": "예식장",
     "hours": "월~금 10:00-20:00 · 토,일 휴무",
     "hoursSource": "weekly",
-    "region_rank": 2
+    "region_rank": 2,
+    "homepageUrl": "http://www.nwedding.kr/"
   },
   {
     "id": "31135464",
@@ -9146,29 +7856,6 @@
     "region_rank": 1
   },
   {
-    "id": "13352983",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "일반 예식장",
-    "sido": "경상북도",
-    "sigungu": "의성군",
-    "name": "대구예식장",
-    "address": "경상북도 의성군 안계면 안계길 149",
-    "phone": "054-423-8328",
-    "naver_map_url": "https://map.naver.com/p/entry/place/13352983",
-    "naver_place_id": "13352983",
-    "lat": 36.384749,
-    "lng": 128.4364139,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 397,
-    "naver_rank": 3,
-    "naver_rank_keyword": "예식장",
-    "hours": "월~금 10:00-20:00 · 토,일 휴무",
-    "hoursSource": "weekly",
-    "region_rank": 2
-  },
-  {
     "id": "36663883",
     "category": "hall",
     "categoryLabel": "예식장 / 웨딩홀",
@@ -9187,7 +7874,8 @@
     "order": 398,
     "naver_rank": 1,
     "naver_rank_keyword": "예식장",
-    "region_rank": 1
+    "region_rank": 1,
+    "blogUrl": "https://blog.naver.com/wedding-dg"
   },
   {
     "id": "13352040",
@@ -9213,29 +7901,6 @@
     "region_rank": 1
   },
   {
-    "id": "13352997",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "일반 예식장",
-    "sido": "경상북도",
-    "sigungu": "칠곡군",
-    "name": "무비웨딩몰MWM",
-    "address": "경상북도 칠곡군 북삼읍 인강5길 35-11 성하이츠",
-    "phone": "054-976-9306",
-    "naver_map_url": "https://map.naver.com/p/entry/place/13352997",
-    "naver_place_id": "13352997",
-    "lat": 36.070377,
-    "lng": 128.3394975,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 400,
-    "naver_rank": 2,
-    "naver_rank_keyword": "예식장",
-    "hours": "월~금 10:00-20:00 · 토,일 휴무",
-    "hoursSource": "weekly",
-    "region_rank": 2
-  },
-  {
     "id": "13526230",
     "category": "hall",
     "categoryLabel": "예식장 / 웨딩홀",
@@ -9257,28 +7922,9 @@
     "hours": "월~일 10:00-18:00 · 명절 전날, 당일 외 정상영업 합니다.",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/thequeen_pohang/",
-    "region_rank": 1
-  },
-  {
-    "id": "1848294493",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "호텔 예식장",
-    "sido": "경상북도",
-    "sigungu": "포항시",
-    "name": "라한호텔포항 웨딩컨벤션",
-    "address": "경상북도 포항시 북구 삼호로265번길 1 5층",
-    "phone": "054-275-5000",
-    "naver_map_url": "https://map.naver.com/p/entry/place/1848294493",
-    "naver_place_id": "1848294493",
-    "lat": 36.0615424,
-    "lng": 129.3796586,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 402,
-    "naver_rank": 1,
-    "naver_rank_keyword": "호텔웨딩",
-    "region_rank": 2
+    "region_rank": 1,
+    "homepageUrl": "https://thequeenwedding.kr",
+    "blogUrl": "https://blog.naver.com/thequeen78"
   },
   {
     "id": "1799233542",
@@ -9302,28 +7948,8 @@
     "hours": "월 12:00-18:00 · 화 정기휴무 · 수 12:00-18:00 · 목,금 10:30-18:00 · 토,일 10:00-19:00 · 평일 17시30분 라스트 상담 예약 (1시간)",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/the__nouvelle/",
-    "region_rank": 3
-  },
-  {
-    "id": "1801816427",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "일반 예식장",
-    "sido": "경상남도",
-    "sigungu": "거제시",
-    "name": "그레이스K 거제점",
-    "address": "경상남도 거제시 일운면 반송재로 545 1층",
-    "phone": "0507-1349-7373",
-    "naver_map_url": "https://map.naver.com/p/entry/place/1801816427",
-    "naver_place_id": "1801816427",
-    "lat": 34.8351978,
-    "lng": 128.6950529,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 404,
-    "naver_rank": 1,
-    "naver_rank_keyword": "예식장",
-    "region_rank": 1
+    "region_rank": 3,
+    "blogUrl": "https://blog.naver.com/mg5025"
   },
   {
     "id": "1416506978",
@@ -9394,7 +8020,8 @@
     "hours": "월 정기휴무 · 화~목 10:00-19:00 · 토,일 10:00-19:00 · 휴일: 새해 첫날 휴무 · 영업시간은 웨딩외 행사진행에 따라 달라질 수 있습니다.",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/mersian__wedding/",
-    "region_rank": 1
+    "region_rank": 1,
+    "homepageUrl": "http://www.mersian.co.kr/"
   },
   {
     "id": "33158306",
@@ -9418,7 +8045,8 @@
     "hours": "월 정기휴무 · 화~목 10:00-18:30 · 토,일 10:00-18:30 · 휴일: 새해 첫날 · 매주 월요일 정기휴무",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/isquarehotel_wedding/",
-    "region_rank": 2
+    "region_rank": 2,
+    "homepageUrl": "http://isquarehotel-wedding.com"
   },
   {
     "id": "38704572",
@@ -9445,30 +8073,6 @@
     "region_rank": 3
   },
   {
-    "id": "2076555355",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "호텔 예식장",
-    "sido": "경상남도",
-    "sigungu": "김해시",
-    "name": "케이디에프",
-    "address": "경상남도 김해시 김해대로 2360 3층",
-    "phone": "0507-1444-7002",
-    "naver_map_url": "https://map.naver.com/p/entry/place/2076555355",
-    "naver_place_id": "2076555355",
-    "lat": 35.2260282,
-    "lng": 128.8851014,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 410,
-    "naver_rank": 3,
-    "naver_rank_keyword": "호텔웨딩",
-    "hours": "월 정기휴무 · 화~일 10:00-18:00",
-    "hoursSource": "weekly",
-    "homepageUrl": "https://isquarehotel-wedding.com/",
-    "region_rank": 4
-  },
-  {
     "id": "1681582510",
     "category": "hall",
     "categoryLabel": "예식장 / 웨딩홀",
@@ -9491,29 +8095,6 @@
     "region_rank": 1
   },
   {
-    "id": "1904899323",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "일반 예식장",
-    "sido": "경상남도",
-    "sigungu": "밀양시",
-    "name": "엠시티웨딩홀",
-    "address": "경상남도 밀양시 상남면 밀양대로 1503 2층 웨딩홀, 3층 뷔페 / 3층 상담실",
-    "phone": "0507-1341-0009",
-    "naver_map_url": "https://map.naver.com/p/entry/place/1904899323",
-    "naver_place_id": "1904899323",
-    "lat": 35.4657683,
-    "lng": 128.7585299,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 412,
-    "naver_rank": 1,
-    "naver_rank_keyword": "예식장",
-    "hours": "월,화 정기휴무 · 수,목 11:00-18:00 · 토,일 11:00-18:00 · 휴일: 새해 첫날 휴무",
-    "hoursSource": "weekly",
-    "region_rank": 1
-  },
-  {
     "id": "15259304",
     "category": "hall",
     "categoryLabel": "예식장 / 웨딩홀",
@@ -9532,7 +8113,8 @@
     "order": 413,
     "naver_rank": 2,
     "naver_rank_keyword": "예식장",
-    "region_rank": 2
+    "region_rank": 2,
+    "homepageUrl": "http://www.nhwedding.co.kr"
   },
   {
     "id": "13352818",
@@ -9558,51 +8140,6 @@
     "region_rank": 1
   },
   {
-    "id": "32876381",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "일반 예식장",
-    "sido": "경상남도",
-    "sigungu": "양산시",
-    "name": "M컨벤션 웨딩",
-    "address": "경상남도 양산시 중부로 2 8층",
-    "phone": "0507-1382-8329",
-    "naver_map_url": "https://map.naver.com/p/entry/place/32876381",
-    "naver_place_id": "32876381",
-    "lat": 35.3388383,
-    "lng": 129.0272033,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 415,
-    "naver_rank": 1,
-    "naver_rank_keyword": "예식장",
-    "hours": "월~목 10:00-18:00 · 토,일 10:00-18:00 · 휴일: 새해 첫날",
-    "hoursSource": "weekly",
-    "region_rank": 1
-  },
-  {
-    "id": "1599281447",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "호텔 예식장",
-    "sido": "경상남도",
-    "sigungu": "양산시",
-    "name": "베니키아양산호텔 웨딩홀",
-    "address": "경상남도 양산시 동면 금오10길 51 베니키아 양산호텔",
-    "phone": "055-384-0095",
-    "naver_map_url": "https://map.naver.com/p/entry/place/1599281447",
-    "naver_place_id": "1599281447",
-    "lat": 35.3148489,
-    "lng": 129.0260649,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 416,
-    "naver_rank": 1,
-    "naver_rank_keyword": "호텔웨딩",
-    "homepageUrl": "http://www.benikeayangsan.com",
-    "region_rank": 2
-  },
-  {
     "id": "1723780859",
     "category": "hall",
     "categoryLabel": "예식장 / 웨딩홀",
@@ -9624,7 +8161,8 @@
     "hours": "월 정기휴무 · 화~목 10:00-18:00 · 토 10:00-19:00 · 일 10:00-18:00 · 휴일: 새해 첫날 · 예약실 운영: 화~금,일 10~18시, 토 10~19시",
     "hoursSource": "weekly",
     "homepageUrl": "http://www.wweddingys.com",
-    "region_rank": 3
+    "region_rank": 3,
+    "blogUrl": "https://blog.naver.com/wpartyys"
   },
   {
     "id": "15673988",
@@ -9649,27 +8187,6 @@
     "region_rank": 1
   },
   {
-    "id": "1490029520",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "일반 예식장",
-    "sido": "경상남도",
-    "sigungu": "진주시",
-    "name": "엠컨벤션",
-    "address": "경상남도 진주시 명석면 나불로 284",
-    "phone": "055-748-0070",
-    "naver_map_url": "https://map.naver.com/p/entry/place/1490029520",
-    "naver_place_id": "1490029520",
-    "lat": 35.2159617,
-    "lng": 128.0405733,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 419,
-    "naver_rank": 1,
-    "naver_rank_keyword": "예식장",
-    "region_rank": 1
-  },
-  {
     "id": "37606866",
     "category": "hall",
     "categoryLabel": "예식장 / 웨딩홀",
@@ -9689,30 +8206,8 @@
     "naver_rank": 1,
     "naver_rank_keyword": "호텔웨딩",
     "hours": "",
-    "region_rank": 2
-  },
-  {
-    "id": "1400137119",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "일반 예식장",
-    "sido": "경상남도",
-    "sigungu": "진주시",
-    "name": "더 리움 웨딩홀",
-    "address": "경상남도 진주시 진성면 동부로1307번길 37",
-    "phone": "0507-1324-7114",
-    "naver_map_url": "https://map.naver.com/p/entry/place/1400137119",
-    "naver_place_id": "1400137119",
-    "lat": 35.1805642,
-    "lng": 128.2211354,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 421,
-    "naver_rank": 2,
-    "naver_rank_keyword": "예식장",
-    "hours": "월~일 10:00-18:00 · 명절(설날,추석) 당일만 휴무 입니다.",
-    "hoursSource": "weekly",
-    "region_rank": 3
+    "region_rank": 2,
+    "homepageUrl": "http://www.jsquarehotel.com/"
   },
   {
     "id": "13352852",
@@ -9758,7 +8253,8 @@
     "naver_rank_keyword": "예식장",
     "hours": "월~목 10:00-20:00 · 토,일 10:00-20:00 · 휴일: 새해 첫날 · 11월 24일 화요일 하루 임시휴무입니다. 참고바랍니다",
     "hoursSource": "weekly",
-    "region_rank": 1
+    "region_rank": 1,
+    "blogUrl": "https://blog.naver.com/namjjj_"
   },
   {
     "id": "36995295",
@@ -9782,7 +8278,8 @@
     "hours": "월~목 09:00-20:00 · 토,일 09:00-20:00 · 휴일: 새해 첫날 휴무",
     "hoursSource": "weekly",
     "homepageUrl": "https://www.ambatel.com/grandmercure/changwon/ko/main.do",
-    "region_rank": 2
+    "region_rank": 2,
+    "blogUrl": "https://blog.naver.com/grandmercurewd"
   },
   {
     "id": "1318637090",
@@ -9831,7 +8328,8 @@
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/skyviewhotel.wedding/",
     "homepageUrl": "http://www.skyviewhotel.kr/",
-    "region_rank": 4
+    "region_rank": 4,
+    "blogUrl": "https://blog.naver.com/lctcw"
   },
   {
     "id": "20975447",
@@ -9855,7 +8353,9 @@
     "hours": "월~목 09:30-19:00 · 토,일 09:30-20:00 · 휴일: 새해 첫날 · 명절 연휴는 휴무입니다.",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/riviera__convention/",
-    "region_rank": 5
+    "region_rank": 5,
+    "homepageUrl": "http://www.rivieraconvention.com/",
+    "blogUrl": "https://blog.naver.com/rivieracw"
   },
   {
     "id": "1066557685",
@@ -9903,7 +8403,8 @@
     "hours": "월 정기휴무 · 화~일 10:00-18:30 · 화요일 격주 휴무 / 월요일이 공휴일인 경우 정상영업.",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/dia__wedding/",
-    "region_rank": 7
+    "region_rank": 7,
+    "blogUrl": "https://blog.naver.com/dia_wedding"
   },
   {
     "id": "34043896",
@@ -9927,7 +8428,9 @@
     "hours": "월 10:00-19:00 · 화 정기휴무 · 수~금 10:00-19:00 · 토,일 10:00-18:00",
     "hoursSource": "weekly",
     "instagramUrl": "https://www.instagram.com/wedding__euro/",
-    "region_rank": 8
+    "region_rank": 8,
+    "homepageUrl": "https://weddingeuro.co.kr",
+    "blogUrl": "https://blog.naver.com/stamp31343"
   },
   {
     "id": "1104350668",
@@ -9950,28 +8453,9 @@
     "naver_rank_keyword": "호텔웨딩",
     "hours": "",
     "instagramUrl": "https://www.instagram.com/stanfordhotel_tongyeong/",
-    "region_rank": 1
-  },
-  {
-    "id": "15048165",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "일반 예식장",
-    "sido": "경상남도",
-    "sigungu": "통영시",
-    "name": "웨딩스토리",
-    "address": "경상남도 통영시 용남면 동달안길 94 지하1, 지상1층",
-    "phone": "055-649-5152",
-    "naver_map_url": "https://map.naver.com/p/entry/place/15048165",
-    "naver_place_id": "15048165",
-    "lat": 34.8645365,
-    "lng": 128.4466564,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 432,
-    "naver_rank": 1,
-    "naver_rank_keyword": "예식장",
-    "region_rank": 2
+    "region_rank": 1,
+    "homepageUrl": "https://stanford-hotel.com/tongyeong",
+    "blogUrl": "https://blog.naver.com/stanfordtongyeong"
   },
   {
     "id": "11870718",
@@ -9994,7 +8478,8 @@
     "naver_rank_keyword": "예식장",
     "hours": "월 정기휴무 · 화~일 10:00-18:00",
     "hoursSource": "weekly",
-    "region_rank": 3
+    "region_rank": 3,
+    "blogUrl": "https://blog.naver.com/happyday_386"
   },
   {
     "id": "21268350",
@@ -10041,73 +8526,6 @@
     "region_rank": 1
   },
   {
-    "id": "1323655643",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "일반 예식장",
-    "sido": "제주특별자치도",
-    "sigungu": "서귀포시",
-    "name": "애플컨벤션",
-    "address": "제주특별자치도 서귀포시 일주동로 8796",
-    "phone": "064-732-7750",
-    "naver_map_url": "https://map.naver.com/p/entry/place/1323655643",
-    "naver_place_id": "1323655643",
-    "lat": 33.2539006,
-    "lng": 126.5494078,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 436,
-    "naver_rank": 1,
-    "naver_rank_keyword": "예식장",
-    "hours": "",
-    "region_rank": 1
-  },
-  {
-    "id": "21268526",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "호텔 예식장",
-    "sido": "제주특별자치도",
-    "sigungu": "서귀포시",
-    "name": "서귀포KAL호텔 웨딩홀",
-    "address": "제주특별자치도 서귀포시 칠십리로 242",
-    "phone": "064-730-9797",
-    "naver_map_url": "https://map.naver.com/p/entry/place/21268526",
-    "naver_place_id": "21268526",
-    "lat": 33.2464788,
-    "lng": 126.5817271,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 437,
-    "naver_rank": 1,
-    "naver_rank_keyword": "호텔웨딩",
-    "hours": "",
-    "region_rank": 2
-  },
-  {
-    "id": "13353739",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "일반 예식장",
-    "sido": "제주특별자치도",
-    "sigungu": "서귀포시",
-    "name": "서귀포웨딩홀",
-    "address": "제주특별자치도 서귀포시 태평로439번길 31 서귀포 웨딩홀",
-    "phone": "064-733-3333",
-    "naver_map_url": "https://map.naver.com/p/entry/place/13353739",
-    "naver_place_id": "13353739",
-    "lat": 33.2462912,
-    "lng": 126.5635832,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 438,
-    "naver_rank": 2,
-    "naver_rank_keyword": "예식장",
-    "hours": "월~금 10:00-20:00 · 토,일 휴무",
-    "hoursSource": "weekly",
-    "region_rank": 3
-  },
-  {
     "id": "1711151597",
     "category": "hall",
     "categoryLabel": "예식장 / 웨딩홀",
@@ -10128,7 +8546,9 @@
     "naver_rank_keyword": "호텔웨딩",
     "hours": "",
     "instagramUrl": "https://www.instagram.com/kaselodge/",
-    "region_rank": 4
+    "region_rank": 4,
+    "homepageUrl": "http://www.kaselodge.com",
+    "blogUrl": "https://blog.naver.com/kaselodge"
   },
   {
     "id": "1173179616",
@@ -10150,29 +8570,8 @@
     "naver_rank": 1,
     "naver_rank_keyword": "예식장",
     "homepageUrl": "https://heritiquejeju.com/",
-    "region_rank": 1
-  },
-  {
-    "id": "1340656480",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "호텔 예식장",
-    "sido": "제주특별자치도",
-    "sigungu": "제주시",
-    "name": "캠퍼트리 호텔 웨딩&파티",
-    "address": "제주특별자치도 제주시 해안마을서4길 100",
-    "phone": "064-795-8805",
-    "naver_map_url": "https://map.naver.com/p/entry/place/1340656480",
-    "naver_place_id": "1340656480",
-    "lat": 33.4530405,
-    "lng": 126.448887,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 441,
-    "naver_rank": 1,
-    "naver_rank_keyword": "호텔웨딩",
-    "instagramUrl": "https://www.instagram.com/camphortree_jeju/",
-    "region_rank": 2
+    "region_rank": 1,
+    "blogUrl": "https://blog.naver.com/hg9001716"
   },
   {
     "id": "1024728318",
@@ -10200,29 +8599,6 @@
     "region_rank": 3
   },
   {
-    "id": "1961725735",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "호텔 예식장",
-    "sido": "제주특별자치도",
-    "sigungu": "제주시",
-    "name": "다인오세아노호텔 웨딩",
-    "address": "제주특별자치도 제주시 애월읍 애월해안로 394",
-    "phone": "0507-1380-2603",
-    "naver_map_url": "https://map.naver.com/p/entry/place/1961725735",
-    "naver_place_id": "1961725735",
-    "lat": 33.4725171,
-    "lng": 126.3504597,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 443,
-    "naver_rank": 2,
-    "naver_rank_keyword": "호텔웨딩",
-    "hours": "월,화 정기휴무 · 수,목 10:00-18:00 · 토,일 10:00-18:00 · 휴일: 새해 첫날 휴무",
-    "hoursSource": "weekly",
-    "region_rank": 4
-  },
-  {
     "id": "349152049",
     "category": "hall",
     "categoryLabel": "예식장 / 웨딩홀",
@@ -10243,96 +8619,8 @@
     "naver_rank_keyword": "예식장",
     "hours": "ATM기는 건물 입구에 위치해 있습니다.",
     "hoursSource": "weekly",
-    "region_rank": 5
-  },
-  {
-    "id": "36055351",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "일반 예식장",
-    "sido": "제주특별자치도",
-    "sigungu": "제주시",
-    "name": "아라캐슬웨딩홀",
-    "address": "제주특별자치도 제주시 중앙로 504 아라캐슬웨딩홀",
-    "phone": "064-702-3339",
-    "naver_map_url": "https://map.naver.com/p/entry/place/36055351",
-    "naver_place_id": "36055351",
-    "lat": 33.4782788,
-    "lng": 126.5434183,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 445,
-    "naver_rank": 4,
-    "naver_rank_keyword": "예식장",
-    "hours": "월 11:00-17:00 · 화 정기휴무 · 수~일 11:00-17:00 · 전화상담은 연중무휴 가능합니다.",
-    "hoursSource": "weekly",
-    "region_rank": 6
-  },
-  {
-    "id": "2002628269",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "호텔 예식장",
-    "sido": "제주특별자치도",
-    "sigungu": "제주시",
-    "name": "제주오리엔탈호텔웨딩",
-    "address": "제주특별자치도 제주시 탑동로 47",
-    "phone": "064-754-8899",
-    "naver_map_url": "https://map.naver.com/p/entry/place/2002628269",
-    "naver_place_id": "2002628269",
-    "lat": 33.5176195,
-    "lng": 126.519773,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 446,
-    "naver_rank": 4,
-    "naver_rank_keyword": "호텔웨딩",
-    "hours": "미리 연락주시면 언제든지 상담 가능하십니다",
-    "hoursSource": "weekly",
-    "region_rank": 7
-  },
-  {
-    "id": "1040814069",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "일반 예식장",
-    "sido": "제주특별자치도",
-    "sigungu": "제주시",
-    "name": "제주이호엠에이치컨벤션",
-    "address": "제주특별자치도 제주시 현사길 31-2 2층",
-    "phone": "0507-1396-4575",
-    "naver_map_url": "https://map.naver.com/p/entry/place/1040814069",
-    "naver_place_id": "1040814069",
-    "lat": 33.4967916,
-    "lng": 126.4480095,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 447,
-    "naver_rank": 5,
-    "naver_rank_keyword": "예식장",
-    "region_rank": 8
-  },
-  {
-    "id": "2019413971",
-    "category": "hall",
-    "categoryLabel": "예식장 / 웨딩홀",
-    "hallType": "호텔 예식장",
-    "sido": "제주특별자치도",
-    "sigungu": "제주시",
-    "name": "그라벨호텔제주 웨딩홀",
-    "address": "제주특별자치도 제주시 일주서로 7316",
-    "phone": "064-740-8050",
-    "naver_map_url": "https://map.naver.com/p/entry/place/2019413971",
-    "naver_place_id": "2019413971",
-    "lat": 33.4924232,
-    "lng": 126.4286952,
-    "sub_category": "예식장",
-    "group": "중소도시",
-    "order": 448,
-    "naver_rank": 5,
-    "naver_rank_keyword": "호텔웨딩",
-    "instagramUrl": "https://www.instagram.com/grabel_hotel/",
-    "region_rank": 9
+    "region_rank": 5,
+    "homepageUrl": "https://nottinghilljeju.com"
   },
   {
     "id": "18698760",
