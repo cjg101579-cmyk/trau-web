@@ -22,7 +22,9 @@ interface CouponsContextValue {
   /** public.coupons 테이블이 아직 없을 때 true */
   tableMissing: boolean;
   error: string | null;
-  /** 이 매장에 지금 발급 가능한 쿠폰 (Supabase 활성 쿠폰 → 코드 고정 쿠폰 순) */
+  /** 이 매장에 지금 발급 가능한 쿠폰 전체 (Supabase 활성 쿠폰 → 코드 고정 쿠폰 순, id 중복 제거) */
+  getCouponsForVendor: (vendorId: string) => VendorCoupon[];
+  /** 이 매장의 대표 쿠폰 1장 (목록의 첫 번째) — 예전 호출부 호환용. 없으면 null */
   getCouponForVendor: (vendorId: string) => VendorCoupon | null;
   /** 쿠폰 id 로 정의 찾기 (받은 쿠폰 목록을 그릴 때) */
   getCouponDefinition: (couponId: string) => VendorCoupon | null;
@@ -33,6 +35,9 @@ interface CouponsContextValue {
 }
 
 const CouponsContext = createContext<CouponsContextValue | null>(null);
+
+/** 쿠폰이 없는 매장에 돌려주는 고정 빈 배열 (참조 안정성을 위해 상수로 둡니다) */
+const EMPTY_VENDOR_COUPONS: VendorCoupon[] = [];
 
 function readCache(): SupabaseCoupon[] | null {
   try {
@@ -105,22 +110,24 @@ export default function CouponsProvider({ children }: { children: ReactNode }) {
     };
   }, [reload]);
 
-  const { getCouponForVendor, getCouponDefinition, couponVendorIds } = useMemo(() => {
-    const byVendor = new Map<string, VendorCoupon>();
+  const { getCouponsForVendor, getCouponForVendor, getCouponDefinition, couponVendorIds } = useMemo(() => {
+    const byVendor = new Map<string, VendorCoupon[]>();
     const byId = new Map<string, VendorCoupon>();
-    // Supabase 활성 쿠폰이 우선 (최근 등록 순으로 정렬돼 있어 매장당 첫 번째를 씁니다)
-    for (const coupon of coupons) {
-      const def = couponToVendorCoupon(coupon);
-      if (!byVendor.has(def.vendorId)) byVendor.set(def.vendorId, def);
-      if (!byId.has(def.id)) byId.set(def.id, def);
-    }
-    // 코드 고정 쿠폰은 Supabase 에 없는 매장·id 일 때만 보충
-    for (const def of VENDOR_COUPONS) {
-      if (!byVendor.has(def.vendorId)) byVendor.set(def.vendorId, def);
-      if (!byId.has(def.id)) byId.set(def.id, def);
-    }
+    /** 같은 쿠폰 id 는 한 번만 — 매장마다 여러 장의 쿠폰을 가질 수 있습니다 */
+    const add = (def: VendorCoupon) => {
+      if (byId.has(def.id)) return;
+      byId.set(def.id, def);
+      const list = byVendor.get(def.vendorId);
+      if (list) list.push(def);
+      else byVendor.set(def.vendorId, [def]);
+    };
+    // Supabase 활성 쿠폰이 우선 (최근 등록 순이라 매장에 여러 장이면 최신 쿠폰부터)
+    for (const coupon of coupons) add(couponToVendorCoupon(coupon));
+    // 코드 고정 쿠폰은 같은 id 가 아직 없을 때만 보충
+    for (const def of VENDOR_COUPONS) add(def);
     return {
-      getCouponForVendor: (vendorId: string) => byVendor.get(vendorId) ?? null,
+      getCouponsForVendor: (vendorId: string) => byVendor.get(vendorId) ?? EMPTY_VENDOR_COUPONS,
+      getCouponForVendor: (vendorId: string) => byVendor.get(vendorId)?.[0] ?? null,
       getCouponDefinition: (couponId: string) => byId.get(couponId) ?? getStaticCouponById(couponId),
       couponVendorIds: new Set<string>(byVendor.keys()),
     };
@@ -132,12 +139,23 @@ export default function CouponsProvider({ children }: { children: ReactNode }) {
       loading,
       tableMissing,
       error,
+      getCouponsForVendor,
       getCouponForVendor,
       getCouponDefinition,
       couponVendorIds,
       reload,
     }),
-    [coupons, loading, tableMissing, error, getCouponForVendor, getCouponDefinition, couponVendorIds, reload],
+    [
+      coupons,
+      loading,
+      tableMissing,
+      error,
+      getCouponsForVendor,
+      getCouponForVendor,
+      getCouponDefinition,
+      couponVendorIds,
+      reload,
+    ],
   );
 
   return <CouponsContext.Provider value={value}>{children}</CouponsContext.Provider>;
