@@ -108,6 +108,8 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
   const [category, setCategory] = useState<CategoryFilter>(initialCategory);
   /** 예식장 카테고리 안에서 `일반 예식장` · `호텔 예식장` 만 골라 보는 보조 필터 */
   const [hallTypeFilter, setHallTypeFilter] = useState<HallTypeFilter>('all');
+  /** 지도 화면을 보는 중에 업종만 바꿀 때 지도 중심·줌을 그대로 유지하기 위한 신호 (NaverMap 에 전달) */
+  const [preserveMapView, setPreserveMapView] = useState(false);
   /** 추천 마법사에서 넘어온 복수 카테고리(/?cats=suit,makeup) — 설정되면 업종 드롭다운 대신 이 카테고리들만 보여 줍니다 */
   const [multiCats, setMultiCats] = useState<CategoryId[] | null>(null);
   const [query, setQuery] = useState('');
@@ -594,6 +596,7 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
     setQuery('');
     setMultiCats(null);
     setHallTypeFilter('all');
+    setPreserveMapView(false);
     setFavOnly(false);
     setNearby(false);
     setSort('recommended');
@@ -618,6 +621,7 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
     setQuery('');
     setMultiCats(null);
     setHallTypeFilter('all');
+    setPreserveMapView(false);
     setFavOnly(false);
     setNearby(false);
     setSort('recommended');
@@ -666,6 +670,8 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
   /** 검색창을 직접 비워 첫 화면으로 돌아가는 경우를 처리 */
   const handleQueryChange = useCallback(
     (value: string) => {
+      // 검색어가 바뀌면 새 결과에 맞춰 지도 범위를 다시 맞춥니다.
+      setPreserveMapView(false);
       setQuery(value);
       const trimmed = value.trim();
       // 새 검색어를 입력하면 결과 화면을 열고(랜딩이면 진입), 이전 지도 영역 필터는 해제합니다.
@@ -742,6 +748,7 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
   const handleNearbyClick = useCallback(() => {
     if (nearby) {
       setNearby(false);
+      setPreserveMapView(false);
       // 내 위치 기준을 끄면: 다른 조건(검색어·업종·찜·지도 영역)이 없을 때만 첫 화면으로 돌아갑니다.
       if (normalizedQuery === '' && !favOnly && category === 'all' && multiCats === null && boundsFilter === null) {
         goHome();
@@ -766,6 +773,7 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
         });
         setNearby(true);
         setBoundsFilter(null);
+        setPreserveMapView(false);
         setGeoStatus('ready');
         setGeoMessage('');
         // 내 위치 기준 = 예전처럼 가까운 순 정렬 (정렬 메뉴에도 '가까운순'으로 표시)
@@ -807,6 +815,7 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
         });
         setNearby(true);
         setBoundsFilter(null);
+        setPreserveMapView(false);
         setGeoStatus('ready');
         setGeoMessage('');
         setSort('distance');
@@ -879,6 +888,10 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
     (next: CategoryFilter) => {
       // 업종을 바꾸면 검색창 포커스를 풉니다 (iOS 키보드가 결과·지도를 가리는 문제 방지).
       blurActiveTextInput();
+      // 결과·지도 화면을 보는 중에 업종만 바꾸면(검색어·내 위치 기준 변화 없음) 보고 있던 지도 중심·줌을 그대로 두고
+      // 핀만 새 카테고리로 바꿉니다. 첫 화면에서 업종을 고르거나 새 검색어를 입력할 때는 새 결과에 맞춰 지도를 맞춥니다.
+      const isDesktopLayout = typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches;
+      setPreserveMapView(entered && !isLanding && (isDesktopLayout || mobileView === 'map'));
       setCategory(next);
       // 업종 드롭다운에서 직접 고르면 추천 마법사의 복수 카테고리 필터는 해제합니다.
       setMultiCats(null);
@@ -908,7 +921,7 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
         return target ? current : null;
       });
     },
-    [vendorsByCategory, entered, mobileView],
+    [vendorsByCategory, entered, isLanding, mobileView],
   );
 
   /**
@@ -935,6 +948,7 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
     setFavOnly(false);
     setNearby(false);
     setSelectedId(null);
+    setPreserveMapView(false);
     setBoundsFilter(bounds);
     setEntered(true);
     syncUrlParams((params) => {
@@ -1153,6 +1167,9 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
                           type="button"
                           onClick={() => {
                             blurActiveTextInput();
+                            // 데스크톱(지도가 옆에 보이는 화면)에서는 보던 지도 범위를 유지한 채 핀만 거릅니다.
+                            const isDesktopLayout = typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches;
+                            setPreserveMapView(isDesktopLayout || mobileView === 'map');
                             setHallTypeFilter(option.value);
                           }}
                           aria-pressed={active}
@@ -1301,6 +1318,7 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
                 locating={geoStatus === 'locating'}
                 onSearchInBounds={handleSearchInBounds}
                 keepView={boundsFilter !== null}
+                preserveView={preserveMapView}
               />
             </div>
 

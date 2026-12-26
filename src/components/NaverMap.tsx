@@ -31,6 +31,8 @@ interface NaverMapProps {
   onSearchInBounds: (bounds: MapBounds) => void;
   /** 결과가 바뀌어도 지도를 결과 전체에 자동으로 맞추지 않고 보던 영역을 유지할지 ('현 지도에서 검색' 결과) */
   keepView?: boolean;
+  /** 업종만 바꾼 경우처럼 보고 있던 지도 중심·줌을 그대로 둘지 (핀·클러스터만 새로 고침) */
+  preserveView?: boolean;
 }
 
 type MapStatus = 'no-key' | 'loading' | 'ready' | 'error';
@@ -133,9 +135,12 @@ export default function NaverMap({
   locating,
   onSearchInBounds,
   keepView = false,
+  preserveView = false,
 }: NaverMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<NaverMaps>(null);
+  /** 지도를 한 번이라도 배치(맞춤·이동)했는지 — 첫 배치는 preserveView 와 무관하게 결과에 맞춥니다 */
+  const hasPositionedRef = useRef(false);
   const markersRef = useRef<Map<string, NaverMarker>>(new Map());
   const clusterMarkersRef = useRef<NaverMarker[]>([]);
   const userOverlayRef = useRef<{ circle: NaverMaps; marker: NaverMarker } | null>(null);
@@ -218,6 +223,7 @@ export default function NaverMap({
         keyboardShortcuts: true,
       });
       mapRef.current = map;
+      hasPositionedRef.current = false;
       setTilesReady(false);
       armTilesFallback();
       naver.maps.Event.addListener(map, 'tilesloaded', () => {
@@ -386,6 +392,20 @@ export default function NaverMap({
       clusterMarkersRef.current = [];
 
       const zoom: number = map.getZoom();
+      // 검증·디버깅용: 현재 지도 중심·줌을 컨테이너 dataset 에 남깁니다 (화면에는 보이지 않음).
+      const mapEl = containerRef.current;
+      if (mapEl) {
+        try {
+          const c = map.getCenter();
+          mapEl.dataset.mapZoom = String(zoom);
+          if (c && typeof c.lat === 'function' && typeof c.lng === 'function') {
+            mapEl.dataset.mapLat = c.lat().toFixed(6);
+            mapEl.dataset.mapLng = c.lng().toFixed(6);
+          }
+        } catch {
+          // noop
+        }
+      }
       if (zoom >= 15) {
         markersRef.current.forEach((marker) => marker.setMap(map));
         return;
@@ -476,6 +496,14 @@ export default function NaverMap({
       map.setCenter(new naver.maps.LatLng(userPos.lat, userPos.lng));
     } else if (keepView) {
       // '현 지도에서 검색' 결과: 사용자가 보고 있던 지도 영역을 그대로 유지합니다.
+    } else if (preserveView && hasPositionedRef.current) {
+      // 업종만 바꾼 경우: 보고 있던 지도 중심·줌을 그대로 두고 핀·클러스터만 새 카테고리로 바꿉니다.
+      // (전국에 핀이 하나도 없는 카테고리라면 기본 전국 화면으로 돌아갑니다)
+      if (points.length === 0) {
+        markProgrammaticMove();
+        map.setCenter(new naver.maps.LatLng(36.4, 127.8));
+        map.setZoom(7);
+      }
     } else if (points.length === 0) {
       markProgrammaticMove();
       map.setCenter(new naver.maps.LatLng(36.4, 127.8));
@@ -511,6 +539,7 @@ export default function NaverMap({
     }
 
     // fitBounds/setCenter 직후 바뀐 줌·중심을 바로 반영 (idle 이벤트가 늦거나 오지 않을 때 대비)
+    hasPositionedRef.current = true;
     requestAnimationFrame(() => {
       if (active) refreshClusters();
     });
@@ -542,7 +571,7 @@ export default function NaverMap({
       });
       markersRef.current.clear();
     };
-  }, [status, vendors, userPos, nearbyActive, filter, keepView]);
+  }, [status, vendors, userPos, nearbyActive, filter, keepView, preserveView]);
 
   /* 3) 선택 변경 → 마커 강조 + 해당 위치로 이동 */
   useEffect(() => {
@@ -661,7 +690,7 @@ export default function NaverMap({
 
   return (
     <div className="relative h-full w-full overflow-hidden bg-[#F4F2EA]">
-      <div ref={containerRef} className="h-full w-full" style={{ width: '100%', height: '100%' }} />
+      <div ref={containerRef} data-testid="naver-map" className="h-full w-full" style={{ width: '100%', height: '100%' }} />
 
       {/* 지도 상단 가운데 '현 지도에서 검색' — 사용자가 지도를 직접 움직였을 때만 표시 */}
       {status === 'ready' && pendingBounds && (
