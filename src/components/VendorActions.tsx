@@ -13,7 +13,7 @@ import { currentLoginPath, useAuth } from './AuthProvider';
 import CouponStackingBadge from './CouponStackingBadge';
 import { useCoupons } from './CouponsProvider';
 import { useFavoritesStore } from './FavoritesProvider';
-import { IconBlogPost, IconCheck, IconClose, IconExternalLink, IconHeart, IconHeartFilled, IconInstagramCamera, IconNavigation, IconPhone, IconShare, IconTicket } from './icons';
+import { IconBlogPost, IconCheck, IconClose, IconExternalLink, IconHeart, IconHeartFilled, IconHome, IconInstagramCamera, IconNavigation, IconPhone, IconShare, IconTicket } from './icons';
 
 interface VendorActionsProps {
   vendor: Vendor;
@@ -36,6 +36,9 @@ const tmapBtn =
 /* 매장 자세히 보기(네이버 플레이스) — 흰 배경 + 네이버 그린(#03C75A) 테두리, 읽기 좋은 진한 그린 글씨 */
 const naverDetailBtn =
   'inline-flex h-11 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#03C75A] bg-white px-3 text-[13.5px] font-semibold text-[#02994A] transition hover:bg-[#E8FBF0] active:scale-[0.98]';
+/* 홈페이지 — 따뜻한 브론즈/골드 계열 (매장 자세히 보기·블로그의 초록과 구분, homepageUrl 이 있는 매장만 노출) */
+const homepageBtn =
+  'inline-flex h-11 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#C8A464] bg-[#FBF6EA] px-3 text-[13.5px] font-semibold text-[#6B4F1D] transition hover:bg-[#F5EBD2] active:scale-[0.98]';
 /* 인스타그램 — 인스타그램 그라데이션을 닮은 핑크 테두리·글씨 (instagramUrl 이 있는 매장만 노출) */
 const instagramBtn =
   'inline-flex h-11 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#E1306C]/60 bg-white px-3 text-[13.5px] font-semibold text-[#C13584] transition hover:bg-[#FDECF3] active:scale-[0.98]';
@@ -390,10 +393,10 @@ export default function VendorActions({ vendor, isFavorite, onToggleFavorite, on
                 href={homepageUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`${naverDetailBtn}${detailSpan('homepage')}`}
+                className={`${homepageBtn}${detailSpan('homepage')}`}
                 aria-label={`${vendor.name} 홈페이지 (새 창)`}
               >
-                <IconExternalLink className="h-4 w-4" />
+                <IconHome className="h-4 w-4" />
                 홈페이지
               </a>
             )}

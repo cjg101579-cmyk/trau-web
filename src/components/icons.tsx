@@ -220,6 +220,17 @@ export function IconInstagramCamera(props: IconProps) {
   );
 }
 
+/** 홈페이지 — 지붕·문이 있는 집 아웃라인 아이콘 */
+export function IconHome(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M3.5 10.5 12 3.5l8.5 7" />
+      <path d="M5.5 9.5V20a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V9.5" />
+      <path d="M9.8 21v-5.5a1 1 0 0 1 1-1h2.4a1 1 0 0 1 1 1V21" />
+    </Svg>
+  );
+}
+
 /** 블로그 — 글줄이 있는 글쓰기(포스트) 아이콘 */
 export function IconBlogPost(props: IconProps) {
   return (
