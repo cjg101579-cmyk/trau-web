@@ -11,6 +11,7 @@ import VendorReviews from '@/components/VendorReviews';
 import VendorSummaryBox from '@/components/VendorSummaryBox';
 import DressTypeBadge from '@/components/DressTypeBadge';
 import HallTypeBadge from '@/components/HallTypeBadge';
+import SuitTypeBadge from '@/components/SuitTypeBadge';
 import { IconArrowUpRight, IconClock, IconMapPin, IconPhone } from '@/components/icons';
 import { useVendorChanges } from '@/components/VendorChangesProvider';
 import { CATEGORY_BY_ID } from '@/config/categories';
@@ -115,6 +116,7 @@ export default function VendorDetailClient({
             <p className="text-[12px] font-semibold tracking-wide text-brass-ink">{regionLabel(vendor)}</p>
             {vendor.hallType && <HallTypeBadge hallType={vendor.hallType} />}
             {vendor.dressType && <DressTypeBadge dressType={vendor.dressType} />}
+            {vendor.suitType && <SuitTypeBadge suitType={vendor.suitType} />}
           </div>
           <h1 className="mt-1.5 font-serif text-[30px] font-semibold leading-[1.2] text-ink sm:text-[36px]">
             {vendor.name}

@@ -6,7 +6,7 @@ import makeupRaw from '@/data/makeup.json';
 import studioRaw from '@/data/studio.json';
 import suitsRaw from '@/data/suits.json';
 import { CATEGORIES, ENABLED_CATEGORIES, type CategoryConfig } from '@/config/categories';
-import type { AiSummary, CategoryId, DressType, HallType, RawNaverRecord, Vendor } from './types';
+import type { AiSummary, CategoryId, DressType, HallType, RawNaverRecord, SuitType, Vendor } from './types';
 
 /** 공개 웹·공식 채널 기반 AI 분석 요약 (src/data/ai_summaries.json) — id 로 조회 */
 const AI_SUMMARIES: Record<string, AiSummary> = (aiSummariesRaw ?? {}) as Record<string, AiSummary>;
@@ -35,11 +35,12 @@ function toHallType(value: unknown): HallType | undefined {
   return (HALL_TYPES as string[]).includes(text) ? (text as HallType) : undefined;
 }
 
-const DRESS_TYPES: DressType[] = ['rental', 'custom', 'both'];
+const SUB_TYPES = ['rental', 'custom', 'both'] as const;
 
-function toDressType(value: unknown): DressType | undefined {
+/** dress·suit 공통 subType 정규화 (rental · custom · both 이외의 값은 무시) */
+function toSubType<T extends DressType | SuitType>(value: unknown): T | undefined {
   const text = toStr(value);
-  return (DRESS_TYPES as string[]).includes(text) ? (text as DressType) : undefined;
+  return (SUB_TYPES as readonly string[]).includes(text) ? (text as T) : undefined;
 }
 
 /** http(s) 주소만 홈페이지 링크로 노출합니다. */
@@ -93,7 +94,8 @@ function normalizeRecord(
   const homepageUrl = toHttpUrl(raw.homepage_url ?? raw.homepageUrl ?? raw.homepage);
   const blogUrl = toHttpUrl(raw.blog_url ?? raw.blogUrl ?? raw.blog);
   const hallType = category === 'hall' ? toHallType(raw.hallType) : undefined;
-  const dressType = category === 'dress' ? toDressType(raw.subType) : undefined;
+  const dressType = category === 'dress' ? toSubType<DressType>(raw.subType) : undefined;
+  const suitType = category === 'suit' ? toSubType<SuitType>(raw.subType) : undefined;
 
   return {
     id,
@@ -110,6 +112,7 @@ function normalizeRecord(
     ...(blogUrl ? { blogUrl } : {}),
     ...(hallType ? { hallType } : {}),
     ...(dressType ? { dressType } : {}),
+    ...(suitType ? { suitType } : {}),
     naverPlaceId: placeId,
     lat: toNum(raw.latitude ?? raw.lat),
     lng: toNum(raw.longitude ?? raw.lng),
