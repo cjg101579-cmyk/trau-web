@@ -221,11 +221,19 @@ export function IconInstagramCamera(props: IconProps) {
 }
 
 /** 네이버 플레이스 — 네이버 N 레터마크(굵은 대각선 N) */
-export function IconNaverN(props: IconProps) {
+/** 네이버 N — 공식 로고처럼 꽉 찬(굵은) 초록 N 실루엣 (24 격자 가득 차므로 쓰는 쪽에서 13px로 조금 작게) */
+export function IconNaverN({ className, ...rest }: IconProps) {
   return (
-    <Svg strokeWidth={2.2} {...props}>
-      <path d="M6 19V5l12 14V5" />
-    </Svg>
+    <svg
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      stroke="none"
+      aria-hidden="true"
+      className={className ?? 'h-4 w-4'}
+      {...rest}
+    >
+      <path d="M16.273 12.845 7.376 0H0v24h7.727V11.155L16.624 24H24V0h-7.727v12.845Z" />
+    </svg>
   );
 }
 
