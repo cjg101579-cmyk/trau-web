@@ -13,7 +13,7 @@ import { currentLoginPath, useAuth } from './AuthProvider';
 import CouponStackingBadge from './CouponStackingBadge';
 import { useCoupons } from './CouponsProvider';
 import { useFavoritesStore } from './FavoritesProvider';
-import { IconBlogPost, IconCheck, IconClose, IconExternalLink, IconHeart, IconHeartFilled, IconHome, IconInstagramCamera, IconNavigation, IconPhone, IconShare, IconTicket } from './icons';
+import { IconBlogPost, IconCheck, IconClose, IconHeart, IconHeartFilled, IconHome, IconInstagramCamera, IconNaverN, IconNavigation, IconPhone, IconShare, IconTicket } from './icons';
 
 interface VendorActionsProps {
   vendor: Vendor;
@@ -33,10 +33,10 @@ const kakaoBtn =
   'inline-flex h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#F2D900] bg-[#FEE500] px-3 text-[13px] font-semibold text-[#3D1C02] transition hover:brightness-95 active:scale-[0.98]';
 const tmapBtn =
   'inline-flex h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-transparent bg-[#0064FF] px-3 text-[13px] font-semibold text-white transition hover:bg-[#0052D6] active:scale-[0.98]';
-/* 매장 자세히 보기(네이버 플레이스) — 흰 배경 + 네이버 그린(#03C75A) 테두리, 읽기 좋은 진한 그린 글씨 */
+/* 네이버 플레이스 — 네이버 공식 그린(#03C75A) 단색 버튼 + 흰 아이콘·글씨 */
 const naverDetailBtn =
-  'inline-flex h-11 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#03C75A] bg-white px-3 text-[13.5px] font-semibold text-[#02994A] transition hover:bg-[#E8FBF0] active:scale-[0.98]';
-/* 홈페이지 — 따뜻한 브론즈/골드 계열 (매장 자세히 보기·블로그의 초록과 구분, homepageUrl 이 있는 매장만 노출) */
+  'inline-flex h-11 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#03C75A] bg-[#03C75A] px-3 text-[13.5px] font-semibold text-white transition hover:bg-[#02B351] active:scale-[0.98]';
+/* 홈페이지 — 따뜻한 브론즈/골드 계열 (네이버 플레이스·블로그의 초록과 구분, homepageUrl 이 있는 매장만 노출) */
 const homepageBtn =
   'inline-flex h-11 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#C8A464] bg-[#FBF6EA] px-3 text-[13.5px] font-semibold text-[#6B4F1D] transition hover:bg-[#F5EBD2] active:scale-[0.98]';
 /* 인스타그램 — 인스타그램 그라데이션을 닮은 핑크 테두리·글씨 (instagramUrl 이 있는 매장만 노출) */
@@ -361,7 +361,7 @@ export default function VendorActions({ vendor, isFavorite, onToggleFavorite, on
           </button>
         )}
 
-        {/* 2행: 매장 자세히 보기 · 인스타그램 · 홈페이지 · 블로그 — 링크가 2개 이상이면 2열, 홀수면 마지막 버튼은 한 줄 전체 */}
+        {/* 2행: 네이버 플레이스 · 인스타그램 · 홈페이지 · 블로그 — 링크가 2개 이상이면 2열, 홀수면 마지막 버튼은 한 줄 전체 */}
         {hasDetailRow && (
           <div className={detailLinkCount > 1 ? 'grid grid-cols-2 gap-2' : undefined}>
             {vendor.naverMapUrl && (
@@ -370,10 +370,10 @@ export default function VendorActions({ vendor, isFavorite, onToggleFavorite, on
                 target="_blank"
                 rel="noopener noreferrer"
                 className={`${naverDetailBtn}${detailSpan('naver')}`}
-                aria-label={`${vendor.name} 매장 자세히 보기 (네이버 플레이스, 새 창)`}
+                aria-label={`${vendor.name} 네이버 플레이스 (새 창)`}
               >
-                <IconExternalLink className="h-4 w-4" />
-                매장 자세히 보기
+                <IconNaverN className="h-4 w-4" />
+                네이버 플레이스
               </a>
             )}
             {instagramUrl && (

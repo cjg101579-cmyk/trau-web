@@ -220,6 +220,15 @@ export function IconInstagramCamera(props: IconProps) {
   );
 }
 
+/** 네이버 플레이스 — 네이버 N 레터마크(굵은 대각선 N) */
+export function IconNaverN(props: IconProps) {
+  return (
+    <Svg strokeWidth={2.2} {...props}>
+      <path d="M6 19V5l12 14V5" />
+    </Svg>
+  );
+}
+
 /** 홈페이지 — 지붕·문이 있는 집 아웃라인 아이콘 */
 export function IconHome(props: IconProps) {
   return (

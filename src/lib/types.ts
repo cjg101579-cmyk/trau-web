@@ -78,7 +78,7 @@ export interface Vendor {
   address: string;
   phone: string;
   naverMapUrl: string;
-  /** 인스타그램 프로필 링크 — 수집된 매장만 값이 있으며, 있으면 '매장 자세히 보기' 옆에 2열로 표시 */
+  /** 인스타그램 프로필 링크 — 수집된 매장만 값이 있으며, 있으면 '네이버 플레이스' 옆에 2열로 표시 */
   instagramUrl?: string | null;
   /** 홈페이지 링크 — 공개 웹에서 확인한 공식 홈페이지(웨딩홀 등) 또는 관리자 페이지에서 입력한 값 */
   homepageUrl?: string | null;
