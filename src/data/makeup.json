@@ -946,25 +946,6 @@
     "blogUrl": "https://blog.naver.com/sulgeecc"
   },
   {
-    "id": "1821741292",
-    "category": "makeup",
-    "sido": "서울특별시",
-    "sigungu": "도봉구",
-    "name": "오르엘",
-    "address": "서울특별시 도봉구 노해로63길 75",
-    "phone": "0507-1324-8402",
-    "naver_map_url": "https://map.naver.com/p/entry/place/1821741292",
-    "naver_place_id": "1821741292",
-    "lat": 37.652765,
-    "lng": 127.0466893,
-    "sub_category": "메이크업",
-    "group": "서울",
-    "order": 70,
-    "instagramUrl": "https://www.instagram.com/yunjin_hair_makeup/",
-    "homepageUrl": "http://smartstore.naver.com/orell1004",
-    "blogUrl": "https://blog.naver.com/commi8484"
-  },
-  {
     "id": "1338621174",
     "category": "makeup",
     "sido": "서울특별시",
@@ -1853,23 +1834,6 @@
     "order": 141,
     "instagramUrl": "https://www.instagram.com/ymghair7256/",
     "blogUrl": "https://blog.naver.com/ymg7256"
-  },
-  {
-    "id": "597600260",
-    "category": "makeup",
-    "sido": "부산광역시",
-    "sigungu": "연제구",
-    "name": "W웨딩 메이크업바이W",
-    "address": "부산광역시 연제구 중앙대로 1000",
-    "phone": "051-668-7272",
-    "naver_map_url": "https://map.naver.com/p/entry/place/597600260",
-    "naver_place_id": "597600260",
-    "lat": 35.1777967,
-    "lng": 129.0756293,
-    "sub_category": "웨딩메이크업",
-    "group": "광역시",
-    "order": 142,
-    "instagramUrl": "https://www.instagram.com/bywmakeup/"
   },
   {
     "id": "1598467026",
@@ -3459,23 +3423,6 @@
     "blogUrl": "https://blog.naver.com/rebello1015"
   },
   {
-    "id": "1682889807",
-    "category": "makeup",
-    "sido": "경기도",
-    "sigungu": "양주시",
-    "name": "메이크오버",
-    "address": "경기도 양주시 삼숭로58번길 38 1층",
-    "phone": "0507-1489-0930",
-    "naver_map_url": "https://map.naver.com/p/entry/place/1682889807",
-    "naver_place_id": "1682889807",
-    "lat": 37.8000404,
-    "lng": 127.103526,
-    "sub_category": "미용실",
-    "group": "중소도시",
-    "order": 283,
-    "instagramUrl": "https://www.instagram.com/makeover_38/"
-  },
-  {
     "id": "1873808642",
     "category": "makeup",
     "sido": "경기도",
@@ -3880,22 +3827,6 @@
     "instagramUrl": "https://www.instagram.com/makeup_robun/"
   },
   {
-    "id": "1228564988",
-    "category": "makeup",
-    "sido": "충청북도",
-    "sigungu": "보은군",
-    "name": "웨딩다담",
-    "address": "충청북도 보은군 보은읍 뱃들3길 6 선덕빌딩203호 웨딩다담",
-    "phone": "0507-1336-0980",
-    "naver_map_url": "https://map.naver.com/p/entry/place/1228564988",
-    "naver_place_id": "1228564988",
-    "lat": 36.4876661,
-    "lng": 127.725498,
-    "sub_category": "웨딩메이크업",
-    "group": "중소도시",
-    "order": 321
-  },
-  {
     "id": "1265781755",
     "category": "makeup",
     "sido": "충청북도",
@@ -4015,23 +3946,6 @@
     "sub_category": "미용실",
     "group": "중소도시",
     "order": 334
-  },
-  {
-    "id": "1861799919",
-    "category": "makeup",
-    "sido": "충청남도",
-    "sigungu": "서산시",
-    "name": "단미메이크업",
-    "address": "충청남도 서산시 음암면 운암로 36 랑카페 2층",
-    "phone": "0507-1389-8218",
-    "naver_map_url": "https://map.naver.com/p/entry/place/1861799919",
-    "naver_place_id": "1861799919",
-    "lat": 36.7813435,
-    "lng": 126.4931134,
-    "sub_category": "웨딩메이크업",
-    "group": "중소도시",
-    "order": 336,
-    "instagramUrl": "https://www.instagram.com/haneunha0707_/"
   },
   {
     "id": "20006036",
@@ -4422,22 +4336,6 @@
     "blogUrl": "https://blog.naver.com/tpfl115"
   },
   {
-    "id": "2003487774",
-    "category": "makeup",
-    "sido": "전라남도",
-    "sigungu": "화순군",
-    "name": "HM 메이크업",
-    "address": "전남광주통합특별시 화순군 화순읍 진각로 166 HM 메이크업",
-    "phone": "0507-1369-8061",
-    "naver_map_url": "https://map.naver.com/p/entry/place/2003487774",
-    "naver_place_id": "2003487774",
-    "lat": 35.0659246,
-    "lng": 126.9875474,
-    "sub_category": "메이크업",
-    "group": "중소도시",
-    "order": 370
-  },
-  {
     "id": "37891702",
     "category": "makeup",
     "sido": "경상북도",
@@ -4542,22 +4440,6 @@
     "group": "중소도시",
     "order": 380,
     "instagramUrl": "https://www.instagram.com/makeup_cho/"
-  },
-  {
-    "id": "1902853350",
-    "category": "makeup",
-    "sido": "경상북도",
-    "sigungu": "예천군",
-    "name": "라포레",
-    "address": "경상북도 예천군 호명읍 양지2길 11 1층",
-    "phone": "0507-1373-6357",
-    "naver_map_url": "https://map.naver.com/p/entry/place/1902853350",
-    "naver_place_id": "1902853350",
-    "lat": 36.5771307,
-    "lng": 128.4790736,
-    "sub_category": "메이크업",
-    "group": "중소도시",
-    "order": 381
   },
   {
     "id": "2070361136",

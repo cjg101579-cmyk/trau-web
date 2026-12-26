@@ -3579,25 +3579,6 @@
     "instagramUrl": "https://www.instagram.com/vivienda_incheon/"
   },
   {
-    "id": "1194378408",
-    "category": "studio",
-    "sido": "인천광역시",
-    "sigungu": "영종구",
-    "name": "스튜디오스낵",
-    "address": "인천광역시 영종구 마장포로 74 스튜디오 스낵",
-    "phone": "0507-1392-4720",
-    "naver_map_url": "https://map.naver.com/p/entry/place/1194378408",
-    "naver_place_id": "1194378408",
-    "lat": 37.5104589,
-    "lng": 126.5476333,
-    "sub_category": "사진,스튜디오",
-    "group": "광역시",
-    "order": 301,
-    "instagramUrl": "https://www.instagram.com/snacksnap_studio/",
-    "homepageUrl": "https://smartstore.naver.com/snacksnap",
-    "blogUrl": "https://blog.naver.com/snacksnap"
-  },
-  {
     "id": "1279273835",
     "category": "studio",
     "sido": "인천광역시",
@@ -5523,23 +5504,6 @@
     "blogUrl": "https://blog.naver.com/signalsuwonyongin"
   },
   {
-    "id": "1500439701",
-    "category": "studio",
-    "sido": "경기도",
-    "sigungu": "의왕시",
-    "name": "터치바이미",
-    "address": "경기도 의왕시 원골로 13",
-    "phone": "0507-1495-1991",
-    "naver_map_url": "https://map.naver.com/p/entry/place/1500439701",
-    "naver_place_id": "1500439701",
-    "lat": 37.3587903,
-    "lng": 126.9676646,
-    "sub_category": "사진,스튜디오",
-    "group": "중소도시",
-    "order": 458,
-    "blogUrl": "https://blog.naver.com/auu751"
-  },
-  {
     "id": "11717189",
     "category": "studio",
     "sido": "경기도",
@@ -6204,24 +6168,6 @@
     "blogUrl": "https://blog.naver.com/sawolae_studio"
   },
   {
-    "id": "1035419392",
-    "category": "studio",
-    "sido": "충청남도",
-    "sigungu": "서산시",
-    "name": "목련스냅",
-    "address": "충청남도 서산시 예천3로 72",
-    "phone": "0507-1356-2042",
-    "naver_map_url": "https://map.naver.com/p/entry/place/1035419392",
-    "naver_place_id": "1035419392",
-    "lat": 36.7714355,
-    "lng": 126.441792,
-    "sub_category": "사진,스튜디오",
-    "group": "중소도시",
-    "order": 521,
-    "instagramUrl": "https://www.instagram.com/mok.yeon_snap/",
-    "blogUrl": "https://blog.naver.com/2sailingboat"
-  },
-  {
     "id": "2002019338",
     "category": "studio",
     "sido": "충청남도",
@@ -6273,23 +6219,6 @@
     "order": 525,
     "instagramUrl": "https://www.instagram.com/babypastelstudio_ca/",
     "homepageUrl": "https://babypastel.com"
-  },
-  {
-    "id": "36333325",
-    "category": "studio",
-    "sido": "충청남도",
-    "sigungu": "예산군",
-    "name": "느린나무스튜디오",
-    "address": "충청남도 예산군 예산읍 예산로 146 2층",
-    "phone": "0507-1416-0804",
-    "naver_map_url": "https://map.naver.com/p/entry/place/36333325",
-    "naver_place_id": "36333325",
-    "lat": 36.6783275,
-    "lng": 126.8412151,
-    "sub_category": "사진,스튜디오",
-    "group": "중소도시",
-    "order": 527,
-    "blogUrl": "https://blog.naver.com/slowmezero"
   },
   {
     "id": "1010654557",
@@ -6908,24 +6837,6 @@
     "homepageUrl": "https://smartstore.naver.com/geudamstudio"
   },
   {
-    "id": "2021005277",
-    "category": "studio",
-    "sido": "경상북도",
-    "sigungu": "경주시",
-    "name": "아마레스튜디오",
-    "address": "경상북도 경주시 양정로 254-5 3층",
-    "phone": "0507-1449-4779",
-    "naver_map_url": "https://map.naver.com/p/entry/place/2021005277",
-    "naver_place_id": "2021005277",
-    "lat": 35.8553775,
-    "lng": 129.2249053,
-    "sub_category": "사진,스튜디오",
-    "group": "중소도시",
-    "order": 576,
-    "instagramUrl": "https://www.instagram.com/amare__film/",
-    "blogUrl": "https://blog.naver.com/amare_film"
-  },
-  {
     "id": "12029069",
     "category": "studio",
     "sido": "경상북도",
@@ -6979,39 +6890,6 @@
     "instagramUrl": "https://www.instagram.com/sajin1788/",
     "homepageUrl": "https://smartstore.naver.com/gumi1",
     "blogUrl": "https://blog.naver.com/ktg2990"
-  },
-  {
-    "id": "1877171843",
-    "category": "studio",
-    "sido": "경상북도",
-    "sigungu": "안동시",
-    "name": "비비앤유",
-    "address": "경상북도 안동시 경동로 404-22 102동 1205호",
-    "phone": "0507-1471-0487",
-    "naver_map_url": "https://map.naver.com/p/entry/place/1877171843",
-    "naver_place_id": "1877171843",
-    "lat": 36.5697363,
-    "lng": 128.7039803,
-    "sub_category": "사진,스튜디오",
-    "group": "중소도시",
-    "order": 581
-  },
-  {
-    "id": "11543737",
-    "category": "studio",
-    "sido": "경상북도",
-    "sigungu": "영주시",
-    "name": "이동기 스튜디오",
-    "address": "경상북도 영주시 중앙로 110 2층",
-    "phone": "0507-1478-1037",
-    "naver_map_url": "https://map.naver.com/p/entry/place/11543737",
-    "naver_place_id": "11543737",
-    "lat": 36.8248629,
-    "lng": 128.6258459,
-    "sub_category": "사진,스튜디오",
-    "group": "중소도시",
-    "order": 582,
-    "blogUrl": "https://blog.naver.com/love070823"
   },
   {
     "id": "1235482227",
@@ -7195,22 +7073,6 @@
     "order": 597,
     "instagramUrl": "https://www.instagram.com/signalstudio.gimhae/",
     "homepageUrl": "https://signalfamily.com/gh111"
-  },
-  {
-    "id": "1387790538",
-    "category": "studio",
-    "sido": "경상남도",
-    "sigungu": "양산시",
-    "name": "조아패밀리 양산점",
-    "address": "경상남도 양산시 동면 석금산로 24",
-    "phone": "0507-1373-2589",
-    "naver_map_url": "https://map.naver.com/p/entry/place/1387790538",
-    "naver_place_id": "1387790538",
-    "lat": 35.3052476,
-    "lng": 129.0281268,
-    "sub_category": "사진,스튜디오",
-    "group": "중소도시",
-    "order": 599
   },
   {
     "id": "1609988751",
