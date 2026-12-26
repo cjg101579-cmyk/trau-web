@@ -9,10 +9,11 @@ import { useAuth } from '@/components/AuthProvider';
 import { KakaoBubbleIcon } from '@/components/AuthButton';
 import AdminCouponsPanel from '@/components/AdminCouponsClient';
 import AdminMembersPanel from '@/components/AdminMembersClient';
+import AdminReviewsPanel from '@/components/AdminReviewsClient';
 import AdminUsagePanel from '@/components/AdminUsageClient';
 import AdminVendorsPanel from '@/components/AdminVendorsPanel';
 import type { AdminVendorOption } from '@/components/AdminVendorSearchInput';
-import { IconArrowLeft, IconList, IconShield, IconTicket, IconUsers } from '@/components/icons';
+import { IconArrowLeft, IconList, IconShield, IconStar, IconTicket, IconUsers } from '@/components/icons';
 import { isAdminEmail } from '@/lib/admin';
 import { replaceUrlSilently } from '@/lib/nav';
 
@@ -20,40 +21,43 @@ interface AdminClientProps {
   vendors: AdminVendorOption[];
 }
 
-type AdminTab = 'coupons' | 'vendors' | 'usage' | 'members';
+type AdminTab = 'coupons' | 'vendors' | 'usage' | 'members' | 'reviews';
 
 const TABS: { id: AdminTab; label: string }[] = [
   { id: 'coupons', label: '쿠폰 관리' },
   { id: 'vendors', label: '업체 관리' },
   { id: 'usage', label: '사용 현황' },
   { id: 'members', label: '회원' },
+  { id: 'reviews', label: '리뷰' },
 ];
 
 function tabIcon(id: AdminTab) {
   if (id === 'coupons') return <IconTicket className="hidden h-4 w-4 shrink-0 sm:block" />;
   if (id === 'vendors') return <IconShield className="hidden h-4 w-4 shrink-0 sm:block" />;
   if (id === 'usage') return <IconList className="hidden h-4 w-4 shrink-0 sm:block" />;
+  if (id === 'reviews') return <IconStar className="hidden h-4 w-4 shrink-0 sm:block" />;
   return <IconUsers className="hidden h-4 w-4 shrink-0 sm:block" />;
 }
 
 /**
- * /admin 관리자 페이지 — 상단 `쿠폰 관리` | `업체 관리` | `사용 현황` | `회원` 4탭.
+ * /admin 관리자 페이지 — 상단 `쿠폰 관리` | `업체 관리` | `사용 현황` | `회원` | `리뷰` 5탭.
  * - 비로그인: 카카오 로그인 안내 카드
  * - 관리자 이메일(cjg1015@nate.com)이 아닌 계정: 접근 권한 없음 안내
  * - 관리자: 탭별 관리 화면 (실제 쓰기 권한은 Supabase RLS 가 같은 이메일로만 허용)
  * - `사용 현황`: 고객이 받은 쿠폰·사용 완료 기록(public.coupon_claims) → 매장별 정산·CSV
  * - `회원`: 가입 회원 목록(public.get_admin_users() RPC, 서버에서도 관리자 이메일 재확인) → 검색·CSV
+ * - `리뷰`: 방문 인증 리뷰(public.vendor_reviews) 숨김/공개·삭제
  */
 export default function AdminClient({ vendors }: AdminClientProps) {
   const { user, loading: authLoading, error: authError, signInWithKakao, signOut } = useAuth();
   const [busy, setBusy] = useState(false);
   const [tab, setTab] = useState<AdminTab>('coupons');
 
-  /* ?tab=vendors · ?tab=usage · ?tab=members 로 바로 열 수 있게 (탭을 바꾸면 주소창도 조용히 맞춰 둡니다) */
+  /* ?tab=vendors · ?tab=usage · ?tab=members · ?tab=reviews 로 바로 열 수 있게 (탭을 바꾸면 주소창도 조용히 맞춰 둡니다) */
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const requested = params.get('tab');
-    if (requested === 'vendors' || requested === 'usage' || requested === 'members') setTab(requested);
+    if (requested === 'vendors' || requested === 'usage' || requested === 'members' || requested === 'reviews') setTab(requested);
   }, []);
 
   const changeTab = (next: AdminTab) => {
@@ -96,8 +100,8 @@ export default function AdminClient({ vendors }: AdminClientProps) {
             </span>
           </div>
           <p className="mt-2 max-w-2xl text-[13.5px] leading-relaxed text-ink/60">
-            쿠폰 등록·수정, 업체 정보 수정·숨김·신규 등록, 고객의 쿠폰 발급·사용 현황 확인과 정산용 CSV 내려받기를 이곳에서
-            바로 할 수 있어요. 바꾸면 지도·목록·검색·상세에 즉시 반영돼요.
+            쿠폰 등록·수정, 업체 정보 수정·숨김·신규 등록, 고객의 쿠폰 발급·사용 현황 확인과 정산용 CSV 내려받기, 방문 인증
+            리뷰 숨김·삭제를 이곳에서 바로 할 수 있어요. 바꾸면 지도·목록·검색·상세에 즉시 반영돼요.
           </p>
         </header>
 
@@ -118,11 +122,11 @@ export default function AdminClient({ vendors }: AdminClientProps) {
           />
         ) : (
           <>
-            {/* 탭: 쿠폰 관리 | 업체 관리 | 사용 현황 | 회원 (모바일 390px 에서도 4칸 한 줄) */}
+            {/* 탭: 쿠폰 관리 | 업체 관리 | 사용 현황 | 회원 | 리뷰 (모바일 390px 에서도 5칸 한 줄) */}
             <div
               role="tablist"
               aria-label="관리자 메뉴"
-              className="mt-6 grid grid-cols-4 gap-1 rounded-full border border-line bg-white/80 p-1 sm:max-w-[620px]"
+              className="mt-6 grid grid-cols-5 gap-1 rounded-full border border-line bg-white/80 p-1 sm:max-w-[760px]"
             >
               {TABS.map((item) => {
                 const active = tab === item.id;
@@ -136,7 +140,7 @@ export default function AdminClient({ vendors }: AdminClientProps) {
                     aria-controls={`admin-panel-${item.id}`}
                     data-testid={`admin-tab-${item.id}`}
                     onClick={() => changeTab(item.id)}
-                    className={`inline-flex h-11 min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-1 text-[12.5px] font-semibold transition sm:px-3 sm:text-[14px] ${
+                    className={`inline-flex h-11 min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-0.5 text-[11.5px] font-semibold transition sm:px-3 sm:text-[14px] ${
                       active ? 'bg-ink text-ivory shadow-card' : 'text-ink/60 hover:text-ink'
                     }`}
                   >
@@ -159,8 +163,10 @@ export default function AdminClient({ vendors }: AdminClientProps) {
                 <AdminVendorsPanel vendors={vendors} email={user.email ?? ''} />
               ) : tab === 'usage' ? (
                 <AdminUsagePanel email={user.email ?? ''} />
-              ) : (
+              ) : tab === 'members' ? (
                 <AdminMembersPanel email={user.email ?? ''} />
+              ) : (
+                <AdminReviewsPanel email={user.email ?? ''} vendors={vendors} />
               )}
             </div>
           </>

@@ -7,6 +7,7 @@ import BackButton from '@/components/BackButton';
 import Footer from '@/components/Footer';
 import SiteHeader from '@/components/SiteHeader';
 import VendorActions from '@/components/VendorActions';
+import VendorReviews from '@/components/VendorReviews';
 import VendorSummaryBox from '@/components/VendorSummaryBox';
 import { IconArrowUpRight, IconClock, IconMapPin, IconPhone } from '@/components/icons';
 import { useVendorChanges } from '@/components/VendorChangesProvider';
@@ -151,6 +152,9 @@ export default function VendorDetailClient({
           매장 정보는 네이버지도 공개 정보를 기준으로 정리했으며, 실제 영업시간·가격·예약 가능 여부는 다를 수 있어요. 방문 전
           매장에 확인해 주세요.
         </p>
+
+        {/* 방문 인증 리뷰 — 이 매장의 제휴 쿠폰을 사용 완료한 고객만 작성 (서버 RLS 강제) */}
+        <VendorReviews vendor={vendor} className="mt-6" />
 
         <section className="mt-9 rounded-[28px] bg-ink px-5 py-6 text-ivory sm:px-7">
           <h2 className="font-serif text-[21px] font-semibold leading-snug">지도에서 주변 매장까지 한눈에</h2>

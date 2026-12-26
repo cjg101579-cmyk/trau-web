@@ -4,6 +4,7 @@ import { formatDistance } from '@/lib/geo';
 import { telHref } from '@/lib/format';
 import type { Vendor } from '@/lib/types';
 import VendorActions from './VendorActions';
+import VendorReviews from './VendorReviews';
 import VendorSummaryBox from './VendorSummaryBox';
 import { IconClock, IconClose, IconMapPin, IconNavigation, IconPhone } from './icons';
 
@@ -69,6 +70,9 @@ export default function VendorDetail({ vendor, isFavorite, onToggleFavorite, onC
       <div className="mt-5">
         <VendorActions vendor={vendor} isFavorite={isFavorite} onToggleFavorite={onToggleFavorite} onNotify={onNotify} />
       </div>
+
+      {/* 방문 인증 리뷰 — 매장 상세 페이지(/vendor/[id])와 같은 섹션 */}
+      <VendorReviews vendor={vendor} embedded className="mt-5" />
     </div>
   );
 }
