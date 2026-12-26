@@ -435,7 +435,6 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
 
   const nearbyPos = nearby && userPos ? userPos : null;
 
-  const hasActiveFilters = queryTokens.length > 0 || favOnly || boundsFilter !== null;
   /** /?saved=1 직접 진입한 비로그인 사용자 — 찜 목록 대신 로그인 안내를 보여 줍니다 */
   const savedLoginRequired = favOnly && !authLoading && !user;
 
@@ -952,18 +951,7 @@ export default function Explorer({ categories, vendorsByCategory: staticVendorsB
                     {nearby && userPos && <span> · 현재 위치에서 가까운 순</span>}
                     {favOnly && <span> · 찜한 매장만</span>}
                   </p>
-                  <div className="flex items-center gap-2.5">
-                    {hasActiveFilters && (
-                      <button
-                        type="button"
-                        onClick={resetFilters}
-                        className="shrink-0 text-[11.5px] font-medium text-brass-ink underline-offset-2 hover:underline"
-                      >
-                        검색 초기화
-                      </button>
-                    )}
-                    <span className="hidden text-[11.5px] text-ink/35 lg:inline">카드나 핀을 누르면 왼쪽에 매장 안내가 열려요</span>
-                  </div>
+                  <span className="hidden text-[11.5px] text-ink/35 lg:inline">카드나 핀을 누르면 왼쪽에 매장 안내가 열려요</span>
                 </div>
                 )}
 
