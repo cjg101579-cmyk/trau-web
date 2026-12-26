@@ -102,7 +102,7 @@ export default function CategorySelect({ options, value, onChange, size = 'defau
           open ? 'bg-[#EEDFB4]' : 'bg-[#F6EBD0] hover:bg-[#EFE0B8]'
         }`}
       >
-        <span className={`flex min-w-0 flex-col items-start ${hero ? 'gap-[4px]' : 'gap-[3px]'}`}>
+        <span className={`flex min-w-0 flex-1 flex-col items-start ${hero ? 'gap-[4px]' : 'gap-[3px]'}`}>
           <span
             className={`font-medium leading-none tracking-[0.02em] text-ink/55 ${
               hero ? 'text-[10.5px] sm:text-[11px]' : 'text-[10px]'
@@ -110,23 +110,23 @@ export default function CategorySelect({ options, value, onChange, size = 'defau
           >
             업종
           </span>
-          <span className={`flex min-w-0 items-center ${hero ? 'gap-1.5 sm:gap-[7px]' : 'gap-1.5'}`}>
+          <span className={`flex w-full min-w-0 items-center ${hero ? 'gap-1.5 sm:gap-[7px]' : 'gap-1.5'}`}>
             <span
               aria-hidden="true"
               className={`shrink-0 rounded-full ring-1 ring-black/10 ${hero ? 'h-2 w-2 sm:h-[9px] sm:w-[9px]' : 'h-2 w-2'}`}
               style={{ backgroundColor: current.dotColor ?? FALLBACK_DOT }}
             />
-            {/* 모바일에서는 긴 업종 이름이 검색 입력칸을 잡아먹지 않게 말줄임, 메뉴에서는 풀네임 표시 */}
+            {/* 닫힌 알약에는 짧은 이름(한복 · 웨딩드레스 …), 펼친 메뉴에는 전체 이름(chipLabel) — 길어도 말줄임으로 화살표와 절대 겹치지 않게 */}
             <span
               className={`min-w-0 truncate font-semibold leading-none text-ink ${hero ? 'text-[14px] sm:text-[14.5px]' : 'text-[12.5px] sm:text-[13px]'}`}
             >
-              {current.label}
+              {current.shortLabel ?? current.label}
             </span>
           </span>
         </span>
         <IconChevronDown
           strokeWidth={2.4}
-          className={`shrink-0 text-ink/75 transition-transform ${hero ? 'h-4 w-4 sm:h-[18px] sm:w-[18px]' : 'h-3.5 w-3.5 sm:h-4 sm:w-4'} ${open ? 'rotate-180' : ''}`}
+          className={`ml-0.5 shrink-0 text-ink/75 transition-transform ${hero ? 'h-4 w-4 sm:h-[18px] sm:w-[18px]' : 'h-3.5 w-3.5 sm:h-4 sm:w-4'} ${open ? 'rotate-180' : ''}`}
         />
       </button>
 

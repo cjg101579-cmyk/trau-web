@@ -13,6 +13,7 @@ export default function HomePage() {
     {
       id: 'all',
       label: ALL_CHIP_CONFIG.label,
+      shortLabel: ALL_CHIP_CONFIG.label,
       dotColor: ALL_CHIP_CONFIG.dot,
       mark: 'dot',
       activeBg: ALL_CHIP_CONFIG.activeBg,
@@ -21,6 +22,7 @@ export default function HomePage() {
     ...ENABLED_CATEGORIES.map((category) => ({
       id: category.id,
       label: category.chipLabel,
+      shortLabel: category.shortLabel,
       dotColor: category.chip.dot,
       mark: category.chip.mark,
       activeBg: category.chip.activeBg,

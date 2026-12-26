@@ -6,6 +6,8 @@ export interface CategoryConfig {
   label: string;
   /** 검색 화면 카테고리 칩에 표시되는 짧은 이름 */
   chipLabel: string;
+  /** 업종 선택 버튼(닫힌 알약)에 표시되는 더 짧은 이름 */
+  shortLabel: string;
   /** 영문 보조 라벨 */
   labelEn: string;
   /** 한 줄 소개 (탭 보조 텍스트·메타 설명에 사용) */
@@ -51,6 +53,7 @@ export const CATEGORIES: CategoryConfig[] = [
     id: 'suit',
     label: '맞춤정장',
     chipLabel: '맞춤 정장/예복, 대여',
+    shortLabel: '맞춤정장',
     labelEn: 'Bespoke Tailors',
     tagline: '네이버지도 기준 맞춤정장·예복 매장',
     dataFile: 'suits.json',
@@ -73,6 +76,7 @@ export const CATEGORIES: CategoryConfig[] = [
     id: 'hanbok',
     label: '맞춤한복',
     chipLabel: '한복 맞춤, 대여',
+    shortLabel: '한복',
     labelEn: 'Hanbok Ateliers',
     tagline: '네이버지도 기준 한복 맞춤·대여 매장',
     dataFile: 'hanbok.json',
@@ -95,6 +99,7 @@ export const CATEGORIES: CategoryConfig[] = [
     id: 'studio',
     label: '촬영 스튜디오',
     chipLabel: '촬영 스튜디오',
+    shortLabel: '스튜디오',
     labelEn: 'Wedding Photo Studios',
     tagline: '네이버지도 기준 웨딩 촬영 스튜디오',
     dataFile: 'studio.json',
@@ -117,6 +122,7 @@ export const CATEGORIES: CategoryConfig[] = [
     id: 'makeup',
     label: '헤어, 메이크업',
     chipLabel: '헤어, 메이크업',
+    shortLabel: '헤어, 메이크업',
     labelEn: 'Hair & Makeup',
     tagline: '네이버지도 기준 헤어·메이크업 매장',
     dataFile: 'makeup.json',
@@ -139,6 +145,7 @@ export const CATEGORIES: CategoryConfig[] = [
     id: 'hall',
     label: '예식장 / 웨딩홀',
     chipLabel: '예식장',
+    shortLabel: '예식장',
     labelEn: 'Wedding Halls',
     tagline: '네이버지도 기준 예식장·웨딩홀',
     dataFile: 'halls.json',
@@ -177,6 +184,7 @@ export const CATEGORIES: CategoryConfig[] = [
     id: 'dress',
     label: '웨딩드레스',
     chipLabel: '웨딩드레스 대여, 맞춤',
+    shortLabel: '웨딩드레스',
     labelEn: 'Bridal Dresses',
     tagline: '네이버지도 기준 웨딩드레스 대여·맞춤 매장',
     dataFile: 'dress.json',

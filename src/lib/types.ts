@@ -137,7 +137,10 @@ export type CategoryFilter = 'all' | CategoryId;
 /** 검색창 앞쪽 업종 선택 드롭다운(전체 · 맞춤 정장/예복, 대여 · 한복 …) 메타 */
 export interface CategoryChipMeta {
   id: CategoryFilter;
+  /** 드롭다운 메뉴에 보이는 전체 이름 (예: 웨딩드레스 대여, 맞춤) */
   label: string;
+  /** 닫힌 선택 버튼(알약)에 보이는 짧은 이름 (예: 웨딩드레스) — 없으면 label 사용 */
+  shortLabel?: string;
   /** 드롭다운 앞 동그란 점 색 (전체 = #3D1C02) */
   dotColor: string | null;
   /** 'dot' = 작은 동그란 점 */
