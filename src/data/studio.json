@@ -609,24 +609,6 @@
     "blogUrl": "https://blog.naver.com/studio_esencia"
   },
   {
-    "id": "2027536452",
-    "category": "studio",
-    "sido": "서울특별시",
-    "sigungu": "강북구",
-    "name": "순도 스튜디오",
-    "address": "서울특별시 강북구 오현로 22 지하1층",
-    "phone": "0507-1357-1598",
-    "naver_map_url": "https://map.naver.com/p/entry/place/2027536452",
-    "naver_place_id": "2027536452",
-    "lat": 37.6163878,
-    "lng": 127.0324166,
-    "sub_category": "사진,스튜디오",
-    "group": "서울",
-    "order": 40,
-    "instagramUrl": "https://www.instagram.com/purity.studi00/",
-    "blogUrl": "https://blog.naver.com/rindaspace"
-  },
-  {
     "id": "1814223685",
     "category": "studio",
     "sido": "서울특별시",
@@ -770,25 +752,6 @@
     "instagramUrl": "https://www.instagram.com/jamsilstudio/",
     "homepageUrl": "http://www.guuidongstudio.com",
     "blogUrl": "https://blog.naver.com/kikismh"
-  },
-  {
-    "id": "1740347539",
-    "category": "studio",
-    "sido": "서울특별시",
-    "sigungu": "구로구",
-    "name": "감성스토리 스튜디오",
-    "address": "서울특별시 구로구 구로중앙로 51 한영빌딩 3층 301호 감성스토리 스튜디오",
-    "phone": "0507-1468-8890",
-    "naver_map_url": "https://map.naver.com/p/entry/place/1740347539",
-    "naver_place_id": "1740347539",
-    "lat": 37.4941841,
-    "lng": 126.8893676,
-    "sub_category": "사진,스튜디오",
-    "group": "서울",
-    "order": 59,
-    "instagramUrl": "https://www.instagram.com/gamsungstory/",
-    "homepageUrl": "http://www.gamsungstory.com",
-    "blogUrl": "https://blog.naver.com/gamsungstory"
   },
   {
     "id": "11833665",
@@ -1561,23 +1524,6 @@
     "group": "서울",
     "order": 153,
     "homepageUrl": "http://www.mui.co.kr"
-  },
-  {
-    "id": "2014582739",
-    "category": "studio",
-    "sido": "서울특별시",
-    "sigungu": "은평구",
-    "name": "원페이지 픽쳐",
-    "address": "서울특별시 은평구 갈현로1길 4 2층",
-    "phone": "0507-1359-4946",
-    "naver_map_url": "https://map.naver.com/p/entry/place/2014582739",
-    "naver_place_id": "2014582739",
-    "lat": 37.5993234,
-    "lng": 126.9097671,
-    "sub_category": "사진,스튜디오",
-    "group": "서울",
-    "order": 155,
-    "instagramUrl": "https://www.instagram.com/1page.picture/"
   },
   {
     "id": "1637128068",

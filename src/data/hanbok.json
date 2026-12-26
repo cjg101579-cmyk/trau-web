@@ -196,25 +196,6 @@
     "blogUrl": "https://blog.naver.com/965lab"
   },
   {
-    "id": "1466075879",
-    "category": "hanbok",
-    "sido": "서울특별시",
-    "sigungu": "서대문구",
-    "name": "조혜한복",
-    "address": "서울특별시 서대문구 독립문공원길 13 독립문극동아파트 상가동 504호",
-    "phone": "02-6398-6583",
-    "naver_map_url": "https://map.naver.com/p/entry/place/1466075879",
-    "naver_place_id": "1466075879",
-    "lat": 37.5719377,
-    "lng": 126.9584986,
-    "sub_category": "한복",
-    "group": "서울",
-    "order": 19,
-    "instagramUrl": "https://www.instagram.com/cho_hye_hanbok/",
-    "homepageUrl": "https://chohye.com",
-    "blogUrl": "https://blog.naver.com/romeow"
-  },
-  {
     "id": "31248200",
     "category": "hanbok",
     "sido": "서울특별시",
@@ -247,25 +228,6 @@
     "group": "서울",
     "order": 25,
     "instagramUrl": "https://www.instagram.com/orimi/"
-  },
-  {
-    "id": "13161671",
-    "category": "hanbok",
-    "sido": "서울특별시",
-    "sigungu": "용산구",
-    "name": "차이김영진한복",
-    "address": "서울특별시 용산구 독서당로20길 1-11",
-    "phone": "0507-1399-6692",
-    "naver_map_url": "https://map.naver.com/p/entry/place/13161671",
-    "naver_place_id": "13161671",
-    "lat": 37.5336621,
-    "lng": 127.009653,
-    "sub_category": "한복",
-    "group": "서울",
-    "order": 26,
-    "instagramUrl": "https://www.instagram.com/tchaikim_official/",
-    "homepageUrl": "http://www.tchaikim.co.kr",
-    "blogUrl": "https://blog.naver.com/isabelleyj"
   },
   {
     "id": "1631022425",
@@ -1542,23 +1504,6 @@
     "group": "서울",
     "order": 156,
     "homepageUrl": "http://talentdress.com/"
-  },
-  {
-    "id": "1664785564",
-    "category": "hanbok",
-    "sido": "서울특별시",
-    "sigungu": "서초구",
-    "name": "선율한복과드레스",
-    "address": "서울특별시 서초구 동작대로 54 2층",
-    "phone": "0507-1423-6687",
-    "naver_map_url": "https://map.naver.com/p/entry/place/1664785564",
-    "naver_place_id": "1664785564",
-    "lat": 37.4812731,
-    "lng": 126.9822472,
-    "sub_category": "한복대여",
-    "group": "서울",
-    "order": 157,
-    "instagramUrl": "https://www.instagram.com/seonyul_hanbok/"
   },
   {
     "id": "1394836283",
